@@ -288,6 +288,7 @@ const CARD_POOL: Card[] = [
   { id: 7, name: 'Fenix Ceniza', cardType: 'normal', element: 'Fuego', atk: 2400, def: 1000, glyph: '♨', effect: 'Renace entre brasas antiguas.' },
   { id: 8, name: 'Tortuga de Cristal', cardType: 'normal', element: 'Agua', atk: 1200, def: 2500, glyph: '❖', effect: 'Su caparazon refleja la luz.' },
   { id: 9, name: 'Cupula Solar', cardType: 'spell', element: 'Luz', atk: 0, def: 0, glyph: '☼', effect: 'Obtén 500 LP' },
+  { id: 11, name: 'Raigeki', cardType: 'spell', spellSubtype: 'normal', element: 'Luz', atk: 0, def: 0, glyph: 'ϟ', effect: 'Destruye todos los monstruos que controle tu adversario.' },
   { id: 10, name: 'Tormenta del Norte', cardType: 'spell', element: 'Viento', atk: 0, def: 0, glyph: '≋', effect: 'Inflige 400 al rival' },
 ]
 const SHOP_CARD_PRICES: Record<number, number> = {
@@ -301,6 +302,7 @@ const SHOP_CARD_PRICES: Record<number, number> = {
   8: 100,
   9: 80,
   10: 85,
+  11: 150,
 }
 
 const CAMPAIGN = [
@@ -989,7 +991,11 @@ function Game() {
     if (turn !== 'player' || phase !== 'Preparación') return
     setPlayerHand(current => current.filter(item => item.boardId !== card.boardId))
     setPlayerGraveyard(current => [...current, card])
-    if (card.name === 'Cupula Solar') {
+    if (card.cardType === 'spell' && card.name.trim().toLowerCase() === 'raigeki') {
+      setEnemyGraveyard(current => [...current, ...enemyField])
+      setEnemyField([])
+      setLog(`Raigeki destruyó ${enemyField.length} monstruo(s) del adversario y fue al cementerio.`)
+    } else if (card.name === 'Cupula Solar') {
       setPlayerLp(value => Math.min(8000, value + 500))
       setLog('Cúpula Solar restauró 500 LP y fue al cementerio.')
     } else if (card.name === 'Tormenta del Norte') {
@@ -1020,7 +1026,11 @@ function Game() {
 
     setPlayerBackrow(current => current.filter(item => item.boardId !== card.boardId))
     setPlayerGraveyard(current => [...current, card])
-    if (card.name === 'Cupula Solar') {
+    if (card.cardType === 'spell' && card.name.trim().toLowerCase() === 'raigeki') {
+      setEnemyGraveyard(current => [...current, ...enemyField])
+      setEnemyField([])
+      setLog(`Raigeki destruyó ${enemyField.length} monstruo(s) del adversario y fue al cementerio.`)
+    } else if (card.name === 'Cupula Solar') {
       setPlayerLp(value => Math.min(8000, value + 500))
       setLog('Cúpula Solar restauró 500 LP y fue al cementerio.')
     } else if (card.name === 'Tormenta del Norte') {
