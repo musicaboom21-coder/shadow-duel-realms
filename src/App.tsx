@@ -380,7 +380,7 @@ function CardView({ card, onClick, compact = false, fullSize = false, faceDown =
       : CARD_TYPE_LABELS[card.cardType]
 
   return (
-    <button className={`card card-${card.cardType} ${card.cardType === 'spell' ? `spell-${spellSubtype}` : ''} ${card.cardType === 'trap' ? `trap-${trapSubtype}` : ''} ${compact ? 'compact' : ''} ${fullSize ? 'full-size' : ''} element-${card.element.toLowerCase()}`} disabled={disabled} onClick={onClick} type="button">
+    <button className={`card card-${card.cardType} ${card.name.toLocaleLowerCase().includes('obelisk') ? 'card-divine-god' : ''} ${card.cardType === 'spell' ? `spell-${spellSubtype}` : ''} ${card.cardType === 'trap' ? `trap-${trapSubtype}` : ''} ${compact ? 'compact' : ''} ${fullSize ? 'full-size' : ''} element-${card.element.toLowerCase()}`} disabled={disabled} onClick={onClick} type="button">
       <span className="card-heading">
         <span className="card-name">{card.name}</span>
         {isMonster && <span className="card-element" aria-label={card.element} title={card.element}>{elementSymbols[card.element]}</span>}
