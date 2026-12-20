@@ -174,3 +174,14 @@ export async function publishCloudCard(card: Record<string, unknown>, image: Fil
   if (!rows[0]) throw new Error('La carta no quedó registrada en la tienda.')
   return rows[0]
 }
+
+export async function updateOwnCloudCard(id: string, card: Record<string, unknown>, price: number): Promise<CloudCard> {
+  const session = await getSession()
+  const rows = await cloudFetch<CloudCard[]>(`/rest/v1/marketplace_cards?id=eq.${encodeURIComponent(id)}&created_by=eq.${session.user.id}`, {
+    method: 'PATCH',
+    headers: { Prefer: 'return=representation' },
+    body: JSON.stringify({ card_data: card, price }),
+  }, session)
+  if (!rows[0]) throw new Error('No se pudo editar la publicación. Comprueba los permisos de la tienda.')
+  return rows[0]
+}
