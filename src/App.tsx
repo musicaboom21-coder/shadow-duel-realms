@@ -1557,7 +1557,7 @@ function Game() {
             </aside>
           </div>
 
-          <section className="saved-cards">
+          <div className="inspect-layout"><div><section className="saved-cards">
             <div className="saved-heading"><div><p className="eyebrow">ADMINISTRACIÓN</p><h3>Cartas base <span>{baseCards.length}</span></h3></div></div>
             <p className="empty-collection">Edita las cartas originales. Los cambios se guardan en este navegador.</p>
             <div className="saved-grid">
@@ -1565,7 +1565,7 @@ function Game() {
                 const key = `base:${card.id}`
                 const modified = savedCards.some(saved => saved.savedKey === key)
                 return <article className="saved-card" key={key}>
-                  <CardView card={card} onClick={() => { inspectCard(card, key); setSelectedCard({ ...card, savedKey: key }) }} />
+                  <CardView card={card} onClick={() => { inspectCard(card, key) }} />
                   <div className="saved-card-actions">
                     <button type="button" onClick={() => editSavedCard({ ...card, savedKey: key })}>EDITAR</button>
                     {modified && <button type="button" onClick={() => {
@@ -1588,7 +1588,7 @@ function Game() {
               : <div className="saved-grid">
                 {customCards.map(card => (
                   <article className="saved-card" key={card.savedKey}>
-                    <CardView card={card} onClick={() => { inspectCard(card, `custom:${card.savedKey}`); setSelectedCard(card) }} />
+                    <CardView card={card} onClick={() => { inspectCard(card, `custom:${card.savedKey}`) }} />
                     <div className="saved-card-actions">
                       <button type="button" onClick={() => editSavedCard(card)}>EDITAR</button>
                       <button type="button" onClick={() => deleteSavedCard(card)}>ELIMINAR</button>
@@ -1597,6 +1597,7 @@ function Game() {
                 ))}
               </div>}
           </section>
+          </div>{cardInspector()}</div>
           <section className="editor-store-entry">
             <div><p className="eyebrow">MERCADO COMPARTIDO</p><h3>SUBIR A TIENDA</h3><p>Publica una carta de tu colección con una imagen JPEG y un precio.</p></div>
             <button className="secondary-button" type="button" onClick={() => {
