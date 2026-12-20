@@ -25,6 +25,7 @@ type Card = {
   trapSubtype?: TrapSubtype
   savedKey?: string
   shopPrice?: number
+  destination?: 'base' | 'library'
 }
 
 type DuelCard = Card & { boardId: number; position?: 'attack' | 'defense'; faceDown?: boolean }
@@ -580,13 +581,13 @@ function Game() {
   const [editorNotice, setEditorNotice] = useState('')
 
   const baseCards = useMemo(() => [
-    ...CARD_POOL.map(card => savedCards.find(saved => saved.savedKey === `base:${card.id}`) ?? card),
-    ...savedCards.filter(card => card.savedKey.startsWith('base-created:')),
+    ...CARD_POOL.map(card => savedCards.find(saved => saved.savedKey === `base:${card.id}`) ?? card).filter(card => card.destination !== 'library'),
+    ...savedCards.filter(card => card.savedKey.startsWith('base-created:') && card.destination !== 'library'),
   ], [savedCards])
-  const customCards = savedCards.filter(card => !card.savedKey.startsWith('base:') && !card.savedKey.startsWith('base-created:'))
+  const customCards = savedCards.filter(card => card.destination === 'library' || (!card.savedKey.startsWith('base:') && !card.savedKey.startsWith('base-created:')))
   const cardCatalog = useMemo(() => [
     ...baseCards.map(card => ({ key: card.savedKey ?? `base:${card.id}`, card })),
-    ...customCards.map(card => ({ key: `custom:${card.savedKey}`, card })),
+    ...customCards.map(card => ({ key: card.savedKey.startsWith('base:') || card.savedKey.startsWith('base-created:') ? card.savedKey : `custom:${card.savedKey}`, card })),
     ...cloudInventory.flatMap(entry => {
       const card = cardFromCloud(entry)
       return card ? [{ key: `cloud:${entry.id}`, card }] : []
@@ -908,6 +909,7 @@ function Game() {
       setEditorError('El precio debe ser un número entero mayor que cero.'); return
     }
     const card: SavedCard = {
+      destination: newCardDestination,
       shopPrice: offerInShop ? Number(offerPrice) : 0,
       id: base?.id ?? previous?.id ?? Date.now(),
       savedKey: editingKey ?? (newCardDestination === 'base' ? `base-created:${crypto.randomUUID()}` : crypto.randomUUID()),
@@ -964,7 +966,7 @@ function Game() {
     setEditingKey(card.savedKey)
     const price = card.shopPrice ?? 0
     setOfferInShop(price > 0); setOfferPrice(String(price || 100))
-    setNewCardDestination(card.savedKey.startsWith('base-created:') || card.savedKey.startsWith('base:') ? 'base' : 'library')
+    setNewCardDestination(card.destination ?? (card.savedKey.startsWith('base-created:') || card.savedKey.startsWith('base:') ? 'base' : 'library'))
     setEditorError('')
     setEditorNotice('')
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -1692,10 +1694,10 @@ function Game() {
           <div className="editor-layout">
             <form className="editor-form" onSubmit={event => { event.preventDefault(); saveDraft() }}>
               <div className="editor-form-title">
-                <div><h3>{editingKey ? 'Editar carta' : 'Crear una carta'}</h3><p>Elige dónde guardar las cartas nuevas.</p></div>
+                <div><h3>{editingKey ? 'Editar carta' : 'Crear una carta'}</h3><p>Elige dónde guardar la carta.</p></div>
                 <button className="editor-reset" onClick={resetDraft} type="button">NUEVA</button>
               </div>
-              {!editingKey && <label className="editor-destination">Guardar en
+              {<label className="editor-destination">Guardar en
                 <select value={newCardDestination} onChange={event => setNewCardDestination(event.target.value as 'base' | 'library')}>
                   <option value="base">Cartas base del juego</option>
                   <option value="library">La Biblioteca</option>
@@ -1857,7 +1859,7 @@ function Game() {
               : <div className="saved-grid">
                 {customCards.map(card => (
                   <article className="saved-card" key={card.savedKey}>
-                    <CardView card={card} onClick={() => { inspectCard(card, `custom:${card.savedKey}`) }} />
+                    <CardView card={card} onClick={() => { inspectCard(card, card.savedKey.startsWith('base:') || card.savedKey.startsWith('base-created:') ? card.savedKey : `custom:${card.savedKey}`) }} />
                     <div className="saved-card-actions">
                       <button type="button" onClick={() => editSavedCard(card)}>EDITAR</button>
                       <button type="button" onClick={() => deleteSavedCard(card)}>ELIMINAR</button>
