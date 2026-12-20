@@ -1441,7 +1441,7 @@ function Game() {
                 </div>
                 <div className="rival-best-card">
                   <p className="eyebrow">MEJOR CARTA</p>
-                  <CardView card={bestRivalCard(campaignSelection)} fullSize />
+                  <CardView card={bestRivalCard(campaignSelection)} fullSize onClick={() => setSelectedCard(bestRivalCard(campaignSelection))} />
                 </div>
               </section>
             </div>
@@ -1484,7 +1484,7 @@ function Game() {
                 </div>
                 <div className="rival-best-card">
                   <p className="eyebrow">MEJOR CARTA</p>
-                  <CardView card={bestRivalCard(duelNowSelection)} fullSize />
+                  <CardView card={bestRivalCard(duelNowSelection)} fullSize onClick={() => setSelectedCard(bestRivalCard(duelNowSelection))} />
                 </div>
               </section>
             </div>
