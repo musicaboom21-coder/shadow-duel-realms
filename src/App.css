@@ -846,3 +846,23 @@
   object-fit:contain !important;
   object-position:center !important;
 }
+
+
+/* Deck activo: darle más espacio real al panel y separar visualmente sus cartas */
+@media (min-width: 901px) {
+  .deck-screen .deck-columns {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, .85fr) !important;
+    gap: 26px !important;
+  }
+  .deck-screen .deck-column:first-child {
+    padding: 30px !important;
+  }
+  .deck-screen .deck-column:first-child .deck-card-grid {
+    grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)) !important;
+    gap: 22px !important;
+    padding: 12px 10px !important;
+  }
+  .deck-screen .deck-column:first-child .deck-card-item {
+    padding: 12px !important;
+  }
+}
