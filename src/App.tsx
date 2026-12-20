@@ -24,6 +24,7 @@ type Card = {
   spellSubtype?: SpellSubtype
   trapSubtype?: TrapSubtype
   savedKey?: string
+  shopPrice?: number
 }
 
 type DuelCard = Card & { boardId: number; position?: 'attack' | 'defense'; faceDown?: boolean }
@@ -573,6 +574,8 @@ function Game() {
   const [draft, setDraft] = useState<CardDraft>(createEmptyDraft)
   const [editingKey, setEditingKey] = useState<string | null>(null)
   const [newCardDestination, setNewCardDestination] = useState<'base' | 'library'>('library')
+  const [offerInShop, setOfferInShop] = useState(false)
+  const [offerPrice, setOfferPrice] = useState('100')
   const [editorError, setEditorError] = useState(cardLibrary.error)
   const [editorNotice, setEditorNotice] = useState('')
 
@@ -691,11 +694,7 @@ function Game() {
   }
 
   function purchaseShopCard(card: Card) {
-    if (cloudStatus === 'ready') {
-      setStoreNotice('Las compras compartidas se realizan con cartas publicadas por jugadores en este catálogo.')
-      return
-    }
-    const price = SHOP_CARD_PRICES[card.id]
+    const price = card.shopPrice ?? SHOP_CARD_PRICES[card.id] ?? 100
     if (!price || shopOwnedKeys.includes(card.id)) return
     if (coins < price) {
       setStoreNotice(`Necesitas ${price - coins} monedas más para comprar ${card.name}.`)
@@ -904,7 +903,11 @@ function Game() {
 
     const previous = editingKey ? savedCards.find(card => card.savedKey === editingKey) : undefined
     const base = editingKey?.startsWith('base:') ? CARD_POOL.find(card => `base:${card.id}` === editingKey) : undefined
+    if (offerInShop && (!Number.isInteger(Number(offerPrice)) || Number(offerPrice) < 1)) {
+      setEditorError('El precio debe ser un número entero mayor que cero.'); return
+    }
     const card: SavedCard = {
+      shopPrice: offerInShop ? Number(offerPrice) : 0,
       id: base?.id ?? previous?.id ?? Date.now(),
       savedKey: editingKey ?? (newCardDestination === 'base' ? `base-created:${crypto.randomUUID()}` : crypto.randomUUID()),
       name,
@@ -934,6 +937,7 @@ function Game() {
       setDraft(createEmptyDraft())
       setEditingKey(null)
       setNewCardDestination('library')
+      setOfferInShop(false); setOfferPrice('100')
       setEditorNotice(previous || base ? 'Carta actualizada y guardada en este navegador.' : `Carta creada y guardada en ${newCardDestination === 'base' ? 'las cartas base del juego' : 'La Biblioteca'}.`)
     }
   }
@@ -957,6 +961,8 @@ function Game() {
       trapSubtype: card.trapSubtype ?? 'normal',
     })
     setEditingKey(card.savedKey)
+    const price = card.shopPrice ?? (card.savedKey.startsWith('base:') ? (SHOP_CARD_PRICES[card.id] ?? 100) : 0)
+    setOfferInShop(price > 0); setOfferPrice(String(price || 100))
     setNewCardDestination(card.savedKey.startsWith('base-created:') || card.savedKey.startsWith('base:') ? 'base' : 'library')
     setEditorError('')
     setEditorNotice('')
@@ -973,6 +979,7 @@ function Game() {
     setDraft(createEmptyDraft())
     setEditingKey(null)
     setNewCardDestination('library')
+    setOfferInShop(false); setOfferPrice('100')
     setEditorError('')
     setEditorNotice('')
   }
@@ -1510,9 +1517,9 @@ function Game() {
           <div className="store-layout">
             <div className="store-catalog">
               <div className="store-card-grid">
-                {baseCards.filter(card => storeCategory === 'all' || (storeCategory === 'monsters' ? isMonsterType(card.cardType) : storeCategory === 'spells' ? card.cardType === 'spell' : card.cardType === 'trap')).map(card => {
+                {baseCards.filter(card => (card.shopPrice ?? SHOP_CARD_PRICES[card.id] ?? 100) > 0).filter(card => storeCategory === 'all' || (storeCategory === 'monsters' ? isMonsterType(card.cardType) : storeCategory === 'spells' ? card.cardType === 'spell' : card.cardType === 'trap')).map(card => {
                   const owned = shopOwnedKeys.includes(card.id)
-                  const price = SHOP_CARD_PRICES[card.id] ?? 100
+                  const price = card.shopPrice ?? SHOP_CARD_PRICES[card.id] ?? 100
                   const active = (inspected?.key ?? `base:${baseCards[0]?.id}`) === `base:${card.id}`
                   return <article className={`store-tile ${active ? 'selected' : ''}`} key={card.id}>
                     <CardView card={card} compact onClick={() => setInspected({ card, key: `base:${card.id}`, owned: owned ? 1 : 0 })} />
@@ -1553,8 +1560,8 @@ function Game() {
                   <p><b>Rareza:</b> {selected.rarity || 'Común'}</p>
                   <p><b>Poseídas:</b> {selectedOwned ? 'Sí' : 'No'}</p>
                 </div>
-                <button className="store-buy-button" type="button" disabled={selectedOwned || (selectedCloudItem ? cloudStatus !== 'ready' : cloudStatus === 'ready')} onClick={() => selectedCloudItem ? void purchaseCloudShopCard(selectedCloudItem) : void purchaseShopCard(selected)}>
-                  {selectedOwned ? 'EN TU BIBLIOTECA' : `✦ COMPRAR · ${(selectedCloudItem?.price ?? SHOP_CARD_PRICES[selected.id] ?? 100).toLocaleString()} MONEDAS`}
+                <button className="store-buy-button" type="button" disabled={selectedOwned || (selectedCloudItem ? cloudStatus !== 'ready' : false)} onClick={() => selectedCloudItem ? void purchaseCloudShopCard(selectedCloudItem) : void purchaseShopCard(selected)}>
+                  {selectedOwned ? 'EN TU BIBLIOTECA' : `✦ COMPRAR · ${(selectedCloudItem?.price ?? selected.shopPrice ?? SHOP_CARD_PRICES[selected.id] ?? 100).toLocaleString()} MONEDAS`}
                 </button>
               </aside>
             })()}
@@ -1691,6 +1698,12 @@ function Game() {
                   <option value="base">Cartas base del juego</option>
                   <option value="library">La Biblioteca</option>
                 </select>
+              </label>}
+              <label className="editor-destination">Guardar en
+                <span><input type="checkbox" checked={offerInShop} onChange={e => setOfferInShop(e.target.checked)} /> Tienda de cartas</span>
+              </label>
+              {offerInShop && <label className="editor-destination">Precio en monedas
+                <input type="number" min="1" step="1" required value={offerPrice} onChange={e => setOfferPrice(e.target.value)} />
               </label>}
               <div className="editor-fields">
                 <label>Nombre de la carta
