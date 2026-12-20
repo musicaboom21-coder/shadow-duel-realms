@@ -313,7 +313,7 @@ const CAMPAIGN = [
 ]
 const RIVAL_ART_FILES = ['kael.svg', 'nyx.svg', 'varek.svg', 'mordran.svg']
 
-function rivalImage(index: number) {
+function defaultRivalImage(index: number) {
   return `${import.meta.env.BASE_URL}duelistas/${RIVAL_ART_FILES[index]}`
 }
 
@@ -427,7 +427,49 @@ function CardFrameDraft() {
   </main>
 }
 
+type RivalOverride = { enemy: string; story: string; image: string; deck: string[] | null }
+const RIVAL_STORAGE = 'shadow-admin-rivals-v1'
+function loadRivalOverrides(): Record<number, RivalOverride> {
+  try { return JSON.parse(localStorage.getItem(RIVAL_STORAGE) || '{}') || {} } catch { return {} }
+}
 function Game() {
+  const [overrides, setOverrides] = useState(loadRivalOverrides)
+  const [profileOpen, setProfileOpen] = useState(false)
+  const [adminOpen, setAdminOpen] = useState(false)
+  const [adminIndex, setAdminIndex] = useState(0)
+  const [adminDraft, setAdminDraft] = useState<RivalOverride | null>(null)
+  const [adminNotice, setAdminNotice] = useState('')
+  const [enemyDeck, setEnemyDeck] = useState<DuelCard[]>([])
+  const rivals = CAMPAIGN.map((r, i) => ({ ...r, enemy: overrides[i]?.enemy || r.enemy, story: overrides[i]?.story ?? r.story }))
+  function rivalImage(i: number) { return overrides[i]?.image || defaultRivalImage(i) }
+  function openAdminRival(i: number) {
+    setAdminIndex(i)
+    setAdminDraft(overrides[i] ? { ...overrides[i], deck: overrides[i].deck ? [...overrides[i].deck!] : null } : { enemy: CAMPAIGN[i].enemy, story: CAMPAIGN[i].story, image: '', deck: null })
+    setAdminNotice('')
+  }
+  function saveAdminRival(reset = false) {
+    if (!adminDraft && !reset) return
+    if (!reset && (!adminDraft!.enemy.trim() || (adminDraft!.deck !== null && adminDraft!.deck.length === 0))) {
+      setAdminNotice('Escribe un nombre y selecciona al menos una carta para el deck.')
+      return
+    }
+    const next = { ...overrides }
+    if (reset) delete next[adminIndex]
+    else next[adminIndex] = { ...adminDraft!, enemy: adminDraft!.enemy.trim() }
+    try {
+      localStorage.setItem(RIVAL_STORAGE, JSON.stringify(next))
+      setOverrides(next)
+      if (reset) setAdminDraft({ enemy: CAMPAIGN[adminIndex].enemy, story: CAMPAIGN[adminIndex].story, image: '', deck: null })
+      setAdminNotice(reset ? 'Duelista restaurado.' : 'Cambios guardados en este navegador.')
+    } catch { setAdminNotice('No se pudieron guardar los cambios. Prueba con una imagen más pequeña.') }
+  }
+  function uploadRival(file?: File) {
+    if (!file) return
+    if (!file.type.startsWith('image/') || file.size > 2 * 1024 * 1024) { setAdminNotice('Selecciona una imagen de hasta 2 MB.'); return }
+    const reader = new FileReader()
+    reader.onload = () => { if (typeof reader.result === 'string') { const image = reader.result; setAdminDraft(d => d ? { ...d, image } : d) } }
+    reader.readAsDataURL(file)
+  }
   const [screen, setScreen] = useState<'menu' | 'campaign' | 'duelNow' | 'deck' | 'store' | 'duel' | 'editor'>('menu')
   const [screenHistory, setScreenHistory] = useState<Array<'menu' | 'campaign' | 'duelNow' | 'deck' | 'store' | 'duel' | 'editor'>>([])
   const [stage, setStage] = useState(0)
@@ -931,8 +973,12 @@ function Game() {
     setPlayerHand(deck.slice(0, 5))
     setPlayerTurnNumber(1)
     setTotalTurnCount(1)
-    const enemyDeck = makeDeck(2, baseCards)
-    setEnemyHand(enemyDeck.slice(0, 5))
+    const rivalCards = overrides[index]?.deck
+      ? overrides[index].deck!.flatMap(key => { const entry = cardCatalog.find(e => e.key === key); return entry ? [entry.card] : [] })
+      : baseCards
+    const rivalDeck = makeDeck(2, rivalCards)
+    setEnemyHand(rivalDeck.slice(0, 5))
+    setEnemyDeck(rivalDeck.slice(5))
     setPlayerField([])
     setEnemyField([])
     setPlayerBackrow([])
@@ -1109,7 +1155,8 @@ function Game() {
   useEffect(() => {
     if (turn !== 'enemy' || winner) return
     const timer = window.setTimeout(() => {
-      const nextEnemyHand = [...enemyHand]
+      const nextEnemyHand = [...enemyHand, ...enemyDeck.slice(0, 1)]
+      setEnemyDeck(current => current.slice(1))
       const nextEnemyField = [...enemyField]
       const nextEnemyBackrow = [...enemyBackrow]
       const nextEnemyGraveyard = [...enemyGraveyard]
@@ -1135,7 +1182,7 @@ function Game() {
         const defender = nextPlayerField[0]
         if (!defender) {
           remainingPlayerLp = Math.max(0, remainingPlayerLp - attacker.atk)
-          setLog(`${CAMPAIGN[stage].enemy} atacó directamente con ${attacker.name} por ${attacker.atk}.`)
+          setLog(`${rivals[stage].enemy} atacó directamente con ${attacker.name} por ${attacker.atk}.`)
           return
         }
         const defenderPosition = defender.position ?? 'attack'
@@ -1179,17 +1226,17 @@ function Game() {
         return rest
       })
       setTotalTurnCount(current => current + 1)
-      if (attackers.length === 0) setLog(`${CAMPAIGN[stage].enemy} pasó sin atacar.`)
+      if (attackers.length === 0) setLog(`${rivals[stage].enemy} pasó sin atacar.`)
     }, 1200)
     return () => window.clearTimeout(timer)
-  }, [turn, winner, enemyHand, enemyField, enemyBackrow, enemyGraveyard, playerField, playerGraveyard, playerLp, enemySummonedThisTurn, stage])
+  }, [turn, winner, enemyHand, enemyDeck, enemyField, enemyBackrow, enemyGraveyard, playerField, playerGraveyard, playerLp, enemySummonedThisTurn, stage])
 
   useEffect(() => {
     if (!winner || resultProcessed.current) return
     resultProcessed.current = true
     if (winner === 'player') {
       const nextProgress = Math.max(progress, stage + 1)
-      const earned = CAMPAIGN[stage].reward
+      const earned = rivals[stage].reward
       setProgress(nextProgress)
       localStorage.setItem('shadow-progress', String(nextProgress))
       if (cloudStatus === 'ready') {
@@ -1227,8 +1274,44 @@ function Game() {
           <span><b>SHADOW</b><i>DUEL REALMS</i></span>
         </button>
         <div className="wallet"><span>MONEDAS</span><b>{coins.toLocaleString()}</b></div>
-        <button className="profile" type="button">P</button>
+        <button className="profile" type="button" aria-label="Abrir perfil" onClick={() => { setProfileOpen(true); setAdminOpen(false); setAdminDraft(null) }}>P</button>
       </header>
+
+      {profileOpen && <div className="card-lightbox" onClick={e => { if (e.target === e.currentTarget) setProfileOpen(false) }}>
+        <section className="card-lightbox-content admin-profile" role="dialog" aria-modal="true" aria-label="Perfil del jugador">
+          <div className="card-lightbox-heading"><div><p className="eyebrow">JUGADOR</p><h2>Mi perfil</h2></div>
+            <button className="card-lightbox-close" type="button" onClick={() => setProfileOpen(false)} aria-label="Cerrar perfil">×</button></div>
+          <p>Monedas: ◈ {coins.toLocaleString()}</p><p>Duelistas derrotados: {defeatedRivals.length}/{CAMPAIGN.length}</p>
+          <p>Cartas en el deck: {activeDeckKeys.length}</p>
+          <button className="secondary-button" type="button" onClick={() => { setAdminOpen(!adminOpen); setAdminDraft(null) }}>ADMINISTRACIÓN</button>
+          {adminOpen && <div className="admin-panel">
+            <p className="eyebrow">PANEL DE ADMINISTRACIÓN LOCAL</p>
+            <p>Selecciona un duelista para modificar su personaje y su deck. Los cambios se guardan en este navegador.</p>
+            <div className="admin-rivals">{rivals.map((r, i) => <button key={i} type="button" onClick={() => openAdminRival(i)}><img src={rivalImage(i)} alt="" />{r.enemy}</button>)}</div>
+            {adminDraft && <div className="admin-editor">
+              <h3>Editar duelista</h3>
+              <img className="admin-portrait" src={adminDraft.image || defaultRivalImage(adminIndex)} alt="Retrato del duelista" />
+              <label>Nombre<input value={adminDraft.enemy} onChange={e => setAdminDraft({ ...adminDraft, enemy: e.target.value })} /></label>
+              <label>Historia / descripción<textarea value={adminDraft.story} onChange={e => setAdminDraft({ ...adminDraft, story: e.target.value })} /></label>
+              <label>Imagen del personaje<input type="file" accept="image/*" onChange={e => uploadRival(e.target.files?.[0])} /></label>
+              <button type="button" onClick={() => setAdminDraft({ ...adminDraft, image: '' })}>Restaurar imagen original</button>
+              <h3>Deck del oponente</h3>
+              <label><input type="checkbox" checked={adminDraft.deck === null} onChange={e => setAdminDraft({ ...adminDraft, deck: e.target.checked ? null : baseCards.map(c => c.savedKey ?? `base:${c.id}`) })} /> Usar deck base</label>
+              {adminDraft.deck !== null && <div className="admin-deck">
+                <p>{adminDraft.deck.length} cartas seleccionadas</p>
+                {cardCatalog.map(({ key, card }) => <div className="admin-deck-row" key={key}>
+                  <span>{card.name}</span><button type="button" onClick={() => { const d = [...adminDraft.deck!]; const i = d.indexOf(key); if (i >= 0) d.splice(i, 1); setAdminDraft({ ...adminDraft, deck: d }) }}>−</button>
+                  <span>{adminDraft.deck!.filter(k => k === key).length}</span>
+                  <button type="button" onClick={() => setAdminDraft({ ...adminDraft, deck: [...adminDraft.deck!, key] })}>+</button>
+                </div>)}
+              </div>}
+              <div className="admin-actions"><button className="primary-button" type="button" onClick={() => saveAdminRival()}>GUARDAR CAMBIOS</button>
+              <button type="button" onClick={() => { if (window.confirm('¿Restaurar este duelista y su deck originales?')) saveAdminRival(true) }}>Restaurar</button></div>
+            </div>}
+            {adminNotice && <p role="status">{adminNotice}</p>}
+          </div>}
+        </section>
+      </div>}
 
       {screen === 'menu' && (
         <section className="menu-screen">
@@ -1257,7 +1340,7 @@ function Game() {
             <div className="campaign-heading-actions"><span>{progress}/{CAMPAIGN.length} sellos</span><button className="secondary-button" onClick={goBack} type="button">← ATRÁS</button></div>
           </div>
           <div className="campaign-grid">
-            {CAMPAIGN.map((mission, index) => {
+            {rivals.map((mission, index) => {
               const locked = index > progress
               return (
                 <button className={`mission-card ${locked ? 'locked' : ''}`} key={mission.name}
@@ -1278,9 +1361,9 @@ function Game() {
                 <button className="card-lightbox-close" onClick={() => setCampaignSelection(null)} type="button" aria-label="Cerrar historia">×</button>
                 <div className={`rival-detail-portrait rival-portrait-${campaignSelection}`} aria-hidden="true"><img src={rivalImage(campaignSelection)} alt="" /></div>
                 <div className="rival-detail-copy">
-                  <p className="eyebrow">DUELISTA · {CAMPAIGN[campaignSelection].name}</p>
-                  <h2 id="rival-detail-title">{CAMPAIGN[campaignSelection].enemy}</h2>
-                  <p>{CAMPAIGN[campaignSelection].story}</p>
+                  <p className="eyebrow">DUELISTA · {rivals[campaignSelection].name}</p>
+                  <h2 id="rival-detail-title">{rivals[campaignSelection].enemy}</h2>
+                  <p>{rivals[campaignSelection].story}</p>
                   <button className="primary-button" onClick={() => {
                     const selected = campaignSelection
                     setCampaignSelection(null)
@@ -1307,7 +1390,7 @@ function Game() {
             ? <p className="empty-collection">Aún no has derrotado a ningún duelista de la campaña. Completa un duelo para desbloquear una revancha.</p>
             : <div className="campaign-grid">
               {defeatedRivals.slice().sort((a, b) => a - b).map(index => {
-                const rival = CAMPAIGN[index]
+                const rival = rivals[index]
                 if (!rival) return null
                 return <button className="defeated-rival-card" key={rival.enemy} onClick={() => setDuelNowSelection(index)} type="button">
                   <img src={rivalImage(index)} alt="" />
@@ -1322,8 +1405,8 @@ function Game() {
                 <div className={`rival-detail-portrait rival-portrait-${duelNowSelection}`} aria-hidden="true"><img src={rivalImage(duelNowSelection)} alt="" /></div>
                 <div className="rival-detail-copy">
                   <p className="eyebrow">REVANCHA · DUELISTA DERROTADO</p>
-                  <h2 id="rematch-title">{CAMPAIGN[duelNowSelection].enemy}</h2>
-                  <p>{CAMPAIGN[duelNowSelection].story}</p>
+                  <h2 id="rematch-title">{rivals[duelNowSelection].enemy}</h2>
+                  <p>{rivals[duelNowSelection].story}</p>
                   <button className="primary-button" onClick={() => {
                     const selected = duelNowSelection
                     setDuelNowSelection(null)
@@ -1732,10 +1815,10 @@ function Game() {
         <section className="duel-screen">
           <aside className="duel-sidebar">
             <button onClick={goBack} type="button">← ATRÁS</button>
-            <p>DESAFÍO</p><h3>{CAMPAIGN[stage].name}</h3>
+            <p>DESAFÍO</p><h3>{rivals[stage].name}</h3>
             <div className="duel-rival-profile">
-              <img src={rivalImage(stage)} alt={`Retrato de ${CAMPAIGN[stage].enemy}`} />
-              <span>OPONENTE · IA</span><b>{CAMPAIGN[stage].enemy}</b>
+              <img src={rivalImage(stage)} alt={`Retrato de ${rivals[stage].enemy}`} />
+              <span>OPONENTE · IA</span><b>{rivals[stage].enemy}</b>
             </div>
           </aside>
           <div className="duel-board">
@@ -1861,7 +1944,7 @@ function Game() {
             <div className="result-overlay"><div className="result-card">
               <span>{winner === 'player' ? 'VICTORIA' : 'DERROTA'}</span>
               <h2>{winner === 'player' ? 'Sello conquistado' : 'La oscuridad prevalece'}</h2>
-              {winner === 'player' && <p>Recompensa: ◈ {CAMPAIGN[stage].reward}</p>}
+              {winner === 'player' && <p>Recompensa: ◈ {rivals[stage].reward}</p>}
               <button className="primary-button" onClick={() => winner === 'player' ? goBack() : startDuel(stage)} type="button">
                 {winner === 'player' ? 'CONTINUAR' : 'REINTENTAR'}
               </button>
