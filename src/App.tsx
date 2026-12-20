@@ -384,15 +384,15 @@ function CardView({ card, onClick, compact = false, fullSize = false, faceDown =
       : CARD_TYPE_LABELS[card.cardType]
 
   return (
-    <button className={`card card-${card.cardType} ${compact ? 'compact' : ''} ${fullSize ? 'full-size' : ''} element-${card.element.toLowerCase()}`} disabled={disabled} onClick={onClick} type="button" title={`${card.name} — ${card.effect}`}>
-      <span className="v2-art">{card.artData ? <img src={card.artData} alt={`Ilustración de ${card.name}`} /> : <b>{card.glyph}</b>}<span className="v2-name">{card.name}</span></span>
+    <button className={`card card-${card.cardType} ${compact ? 'compact' : ''} ${fullSize ? 'full-size' : ''} element-${card.element.toLowerCase()}`} disabled={disabled} onClick={onClick} type="button" aria-label={card.name}>
+      <span className="v2-art">{card.artData ? <img src={card.artData} alt={`Ilustración de ${card.name}`} /> : <b>{card.glyph}</b>}</span>
       <span className="v2-strip">
         <span className="v2-meta">
           {isMonster ? <><span className="v2-stars" aria-label={`${stars} estrellas`}>{Array.from({length: stars}, (_, n) => <i key={n}>★</i>)}</span><span className="v2-element" style={{background: ELEMENT_COLORS[card.element]}} title={card.element}>{elementSymbols[card.element]}</span></> : <span className="v2-kind">{card.cardType === 'spell' ? spellInfo.label : trapInfo.label}</span>}
         </span>
         {isMonster ? <span className="v2-stats"><span>{card.atk}</span><span>{card.def}</span></span> : <span className="v2-effect">{card.effect}</span>}
       </span>
-      {fullSize && <span className="v2-details"><b>{isMonster ? card.race || 'Guardián' : typeDescription}</b> · {card.effect}</span>}
+
     </button>
   )
 }
@@ -456,6 +456,7 @@ function Game() {
   const [activeDeckKeys, setActiveDeckKeys] = useState(() => loadStoredList(DECK_STORAGE_KEY, CARD_POOL.map(card => `base:${card.id}`), 'string'))
   const [deckNotice, setDeckNotice] = useState('')
   const [storeNotice, setStoreNotice] = useState('')
+  const [inspected, setInspected] = useState<{ card: Card; key: string; owned: number } | null>(null)
   const [storeEdit, setStoreEdit] = useState<{ item: CloudCard; card: Card; price: string } | null>(null)
   const [storeEditBusy, setStoreEditBusy] = useState(false)
   const [storeUploadOpen, setStoreUploadOpen] = useState(false)
@@ -525,6 +526,26 @@ function Game() {
     void loadCloudData()
     return () => { active = false }
   }, [])
+
+  function inspectCard(card: Card, key: string) {
+    const owned = key.startsWith('cloud:')
+      ? cloudInventory.filter(item => item.id === key.slice(6)).length
+      : key.startsWith('base:')
+        ? (shopOwnedKeys.includes(card.id) ? 2 : 1)
+        : savedCards.filter(item => item.savedKey === key.slice(7)).length
+    setInspected({ card, key, owned })
+  }
+
+  function cardInspector() {
+    return <aside className="card-inspector" aria-live="polite">
+      {inspected ? <>
+        <h2>{inspected.card.name}</h2>
+        <p><b>Descripción y efecto</b></p><p>{inspected.card.effect}</p>
+        <p><b>Cartas que posees:</b> {inspected.owned}</p>
+        <p className="inspector-serial"><b>Serial:</b> {inspected.card.cardCode || inspected.key}</p>
+      </> : <p>Selecciona una carta para ver sus detalles.</p>}
+    </aside>
+  }
 
   function navigateTo(next: typeof screen) {
     if (screen !== next) setScreenHistory(current => [...current, screen])
@@ -1267,13 +1288,13 @@ function Game() {
           {storeNotice && <p className="store-notice" role="status">{storeNotice}</p>}
           {cloudStatus === 'unconfigured' && <p className="store-notice">La tienda compartida necesita configurar Supabase; las cartas iniciales se pueden comprar en este navegador.</p>}
           {cloudStatus === 'error' && <p className="store-notice" role="alert">No se pudo conectar con la tienda compartida: {cloudError}</p>}
-          <div className="shop-grid">
+          <div className="inspect-layout"><div className="shop-grid">
             {baseCards.map(card => {
               const owned = shopOwnedKeys.includes(card.id)
               const price = SHOP_CARD_PRICES[card.id]
               return <article className="shop-card" key={card.id}>
-                <CardView card={card} compact />
-                <h3>{card.name}</h3>
+                <CardView card={card} compact onClick={() => inspectCard(card, `base:${card.id}`)} />
+                
                 <p>{owned ? 'COMPRADA' : `${price} MONEDAS`}</p>
                 <button className="secondary-button" type="button" disabled={owned || cloudStatus === 'ready'} onClick={() => purchaseShopCard(card)}>
                   {owned ? 'EN TU BIBLIOTECA' : cloudStatus === 'ready' ? 'SOLO LOCAL' : 'COMPRAR'}
@@ -1286,14 +1307,14 @@ function Game() {
               const owned = cloudInventory.some(ownedCard => ownedCard.id === item.id)
               return <article className="shop-card" key={item.id}>
                 <CardView card={card} compact />
-                <h3>{card.name}</h3>
+                
                 <p>{owned ? 'COMPRADA' : `${item.price} MONEDAS`}</p>
                 <button className="secondary-button" type="button" disabled={owned || cloudStatus !== 'ready'} onClick={() => void purchaseCloudShopCard(item)}>
                   {owned ? 'EN TU BIBLIOTECA' : 'COMPRAR'}
                 </button>
               </article>
             })}
-          </div>
+          </div>{cardInspector()}</div>
           {cloudMarketplace.some(item => item.created_by === cloudUserId) && <section className="shop-grid">
             <h3>Mis publicaciones</h3>
             {cloudMarketplace.filter(item => item.created_by === cloudUserId).map(item => {
@@ -1301,7 +1322,7 @@ function Game() {
               if (!card) return null
               return <article className="shop-card" key={item.id}>
                 <CardView card={card} compact />
-                <h3>{card.name}</h3><p>{item.price} MONEDAS</p>
+                <p>{item.price} MONEDAS</p>
                 <button className="secondary-button" type="button" onClick={() => setStoreEdit({ item, card: { ...card }, price: String(item.price) })}>EDITAR PUBLICACIÓN</button>
               </article>
             })}
@@ -1361,7 +1382,7 @@ function Game() {
             </div>
           </div>
           {deckNotice && <p className="deck-notice" role="status">{deckNotice}</p>}
-          <div className="deck-columns">
+          <div className="inspect-layout"><div className="deck-columns">
             <section className="deck-column">
               <h3>Deck activo <span>{activeDeckKeys.length}</span></h3>
               <p>Cartas que usarás en tus próximos duelos.</p>
@@ -1370,7 +1391,7 @@ function Game() {
                 : <div className="deck-card-grid">
                   {activeDeckEntries.map(({ key, card }) => {
                     return <article className="deck-card-item" key={key}>
-                      <CardView card={card} compact onClick={() => setDeckCardPrompt({ card, key, add: false })} />
+                      <CardView card={card} compact onClick={() => inspectCard(card, key)} />
                       <button type="button" onClick={() => setDeckCardPrompt({ card, key, add: false })}>QUITAR DEL DECK</button>
                     </article>
                   })}
@@ -1384,13 +1405,13 @@ function Game() {
                 : <div className="deck-card-grid">
                   {cardCatalog.filter(entry => !activeDeckKeys.includes(entry.key)).map(({ key, card }) => (
                     <article className="deck-card-item" key={key}>
-                      <CardView card={card} compact onClick={() => setDeckCardPrompt({ card, key, add: true })} />
+                      <CardView card={card} compact onClick={() => inspectCard(card, key)} />
                       <button type="button" onClick={() => setDeckCardPrompt({ card, key, add: true })}>AGREGAR AL DECK</button>
                     </article>
                   ))}
                 </div>}
             </section>
-          </div>
+          </div>{cardInspector()}</div>
           {deckCardPrompt && (
             <div className="summon-overlay">
               <section className="deck-card-dialog" role="dialog" aria-modal="true" aria-labelledby="deck-card-title">
