@@ -286,7 +286,7 @@
 .card.compact .card-name { font-size:9px; }
 .card.compact .card-art b { font-size:44px; }
 .card.compact .card-description span { font-size:6px; }
-.card.full-size { width:min(360px,78vw);padding:16px;gap:5px;border-width:4px;grid-template-rows:38px 19px minmax(0,1fr) 18px 130px;box-shadow:0 20px 65px rgba(0,0,0,.7),inset 0 0 0 3px rgba(255,242,196,.45); }
+.card.full-size { width:min(360px,78vw);height:auto;aspect-ratio:1388 / 2048;padding:16px;gap:5px;border-width:4px;grid-template-rows:38px 19px minmax(0,1fr) 18px 130px;box-shadow:0 20px 65px rgba(0,0,0,.7),inset 0 0 0 3px rgba(255,242,196,.45); }
 .card.full-size .card-name { font-size:22px; }
 .card.full-size .card-element,.card.full-size .card-kind { width:34px;height:34px;font-size:22px; }
 .card.full-size .card-stars { font-size:21px;gap:3px; }
@@ -356,8 +356,19 @@
 .saved-card-actions button { padding:8px 10px;border:1px solid #716143;background:transparent;color:#dbc998;font-size:9px;letter-spacing:.8px; }
 .saved-card-actions button:last-child { color:#d5a39a;border-color:#80534d; }
 .card-lightbox { position:fixed;inset:0;z-index:60;display:grid;place-items:center;overflow:auto;padding:28px 16px;background:rgba(3,4,8,.88);backdrop-filter:blur(8px); }
-.card-lightbox-content { display:flex;flex-direction:column;align-items:center;gap:16px;width:min(100%,480px);padding:20px;border:1px solid rgba(196,166,108,.42);background:linear-gradient(145deg,#191b24,#0b0d13);box-shadow:0 30px 100px #000; }
+.card-lightbox-content { display:flex;flex-direction:column;align-items:stretch;gap:16px;width:min(100%,940px);padding:20px;border:1px solid rgba(196,166,108,.42);background:linear-gradient(145deg,#191b24,#0b0d13);box-shadow:0 30px 100px #000; }
 .card-lightbox-heading { display:flex;justify-content:space-between;align-items:center;width:100%;gap:12px; }
+.card-lightbox-content .inspect-layout { display:grid;grid-template-columns:minmax(260px,360px) minmax(0,1fr);align-items:start;gap:26px;width:100%; }
+.card-lightbox-content .card.full-size { width:100%;height:auto;aspect-ratio:1388 / 2048;min-width:0; }
+.card-inspector { min-width:0;max-height:min(72vh,760px);overflow-y:auto;padding:8px 8px 8px 0;color:#c9c1b1;font-size:14px;line-height:1.65;overflow-wrap:anywhere; }
+.card-inspector .eyebrow { margin:0 0 8px;font-size:9px;letter-spacing:2px; }
+.card-inspector h2 { margin:0 0 16px;color:#eee5d1;font-family:Cinzel,Georgia,serif;font-size:clamp(22px,3vw,30px);line-height:1.2; }
+.card-inspector p { margin:8px 0;color:#c9c1b1; }
+.card-inspector p b { color:#e5d2a8; }
+.card-inspector .inspector-description-title { margin-top:20px; }
+.card-inspector .inspector-description { padding:12px 14px;border-left:2px solid #a68a59;background:rgba(255,255,255,.045);white-space:pre-wrap; }
+.card-inspector .inspector-stats { display:flex;gap:18px;flex-wrap:wrap;color:#e7d09c; }
+.card-inspector .inspector-serial { margin-top:18px;color:#a79a7e;font-size:11px; }
 .card-lightbox-heading .eyebrow { margin:0 0 4px;font-size:9px;letter-spacing:2px; }
 .card-lightbox-heading h2 { margin:0;color:#eee7d8;font-family:Cinzel,Georgia,serif;font-size:20px; }
 .card-lightbox-close { flex:none;width:38px;height:38px;border:1px solid #806c48;background:transparent;color:#e5d4ad;font-size:26px;line-height:1; }
@@ -410,7 +421,7 @@
 @media (max-width: 900px) {
   .topbar { padding:0 18px }.menu-screen { grid-template-columns:1fr }.hero-card { display:none }.menu-copy h1{font-size:58px}.campaign-grid{grid-template-columns:1fr}.duel-screen{height:auto;min-height:calc(100vh - 74px);grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(560px,1fr) auto;overflow:visible}.duel-sidebar{display:grid;grid-column:1;grid-row:1;grid-template-columns:minmax(0,1fr) 100px;align-items:center;column-gap:12px;padding:12px 16px;border-right:0;border-bottom:1px solid rgba(178,151,102,.13)}.duel-sidebar>button{grid-column:1;grid-row:1}.duel-sidebar>p{grid-column:1;grid-row:2;margin:7px 0 0}.duel-sidebar>h3{grid-column:1;grid-row:3;margin:4px 0}.duel-rival-profile{grid-column:2;grid-row:1/4;align-items:center;gap:3px;margin:0}.duel-rival-profile img{width:80px;height:88px}.duel-rival-profile span{font-size:7px}.duel-rival-profile b{font-size:11px}.duel-board{grid-column:1;grid-row:2;min-height:560px;padding:8px 12px;grid-template-rows:44px minmax(42px,.5fr) minmax(130px,1fr) 34px minmax(130px,1fr) minmax(42px,.5fr) 44px}.hand-panel{grid-column:1;grid-row:3;border-left:0;border-top:1px solid rgba(178,151,102,.13);min-height:0;height:auto;padding:10px 12px}.hand{height:170px}.phase-actions{width:180px}.life-bar{width:100px}
   .editor-screen { padding:28px 18px 56px; }.editor-layout { grid-template-columns:1fr; }.editor-preview { position:static;order:-1; }.editor-preview .card { width:150px; }.editor-fields { gap:11px; }.editor-heading { align-items:flex-start;gap:12px;flex-direction:column; }.editor-heading h2 { font-size:29px; }
-  .card-lightbox-content { padding:15px; }.card.full-size { width:min(360px,84vw); }
+  .card-lightbox-content { padding:15px; }.card-lightbox-content .inspect-layout { grid-template-columns:minmax(210px,300px) minmax(0,1fr);gap:16px; }.card-lightbox-content .card.full-size { width:100%; }.card.full-size { width:min(360px,84vw); }
   .rival-detail { grid-template-columns:minmax(120px,.65fr) minmax(200px,1fr);gap:18px;padding:24px; }
   .rival-detail-portrait { height:260px;grid-row:span 2; }
   .rival-best-card { grid-column:2; }
@@ -442,7 +453,7 @@
   .deck-card-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .deck-card-dialog,.card-action-dialog { grid-template-columns:1fr;justify-items:center;gap:12px;padding:18px;overflow:auto; }
   .deck-card-dialog>div:last-child,.card-action-content { width:100%;align-items:center;text-align:center; }
-  .card-action-preview .card.full-size,.deck-card-dialog>.card.full-size { width:150px; }
+  .card-lightbox-content .inspect-layout { grid-template-columns:minmax(0,1fr);justify-items:center;gap:12px; }.card-lightbox-content .card.full-size { width:min(270px,78vw); }.card-inspector { width:100%;max-height:32vh;padding:0 4px; }.card-action-preview .card.full-size,.deck-card-dialog>.card.full-size { width:150px; }
   .card-action-effect { max-height:130px;text-align:left; }
   .card-action-buttons { justify-content:center; }
   .editor-store-entry { align-items:flex-start;flex-direction:column; }
