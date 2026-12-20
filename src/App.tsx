@@ -239,8 +239,16 @@ function resizeCardArt(file: File): Promise<string> {
 
 function formatStoreCardImage(file: File): Promise<File> {
   return new Promise((resolve, reject) => {
-    if (!file.type.startsWith('image/')) {
-      reject(new Error('Selecciona un archivo de imagen válido.'))
+    const extension = file.name.split('.').pop()?.toLowerCase() ?? ''
+    const mimeByExtension: Record<string, string> = {
+      jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png',
+      webp: 'image/webp', gif: 'image/gif',
+    }
+    const mime = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type)
+      ? file.type
+      : mimeByExtension[extension]
+    if (!mime) {
+      reject(new Error('Formato no compatible. Utiliza JPG, PNG, WEBP o GIF.'))
       return
     }
     if (file.size > 15 * 1024 * 1024) {
@@ -248,8 +256,10 @@ function formatStoreCardImage(file: File): Promise<File> {
       return
     }
 
-    // Validar que el archivo sea una imagen que el navegador pueda abrir, sin convertirla ni alterar sus dimensiones.
-    const objectUrl = URL.createObjectURL(file)
+    // Se conserva el archivo original: mismos bytes, dimensiones y calidad.
+    // Solo se normaliza el MIME cuando el navegador no lo identifica correctamente.
+    const uploadFile = file.type === mime ? file : new File([file], file.name, { type: mime, lastModified: file.lastModified })
+    const objectUrl = URL.createObjectURL(uploadFile)
     const image = new Image()
     image.onload = () => {
       URL.revokeObjectURL(objectUrl)
@@ -257,7 +267,7 @@ function formatStoreCardImage(file: File): Promise<File> {
         reject(new Error('La imagen no tiene dimensiones válidas.'))
         return
       }
-      resolve(file)
+      resolve(uploadFile)
     }
     image.onerror = () => {
       URL.revokeObjectURL(objectUrl)
@@ -1562,7 +1572,7 @@ function Game() {
                   <textarea value={draft.effect} rows={6} onChange={event => setDraft(current => ({ ...current, effect: event.target.value }))} placeholder="Escribe aquí la descripción o el efecto de la carta." required />
                 </label>
                 <label className="editor-wide">Ilustración
-                  <input type="file" accept="image/*" onChange={event => void handleArtUpload(event.currentTarget.files?.[0])} />
+                  <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={event => void handleArtUpload(event.currentTarget.files?.[0])} />
                   <small>Imágenes hasta 15 MB; se optimizan para guardarse localmente.</small>
                   {draft.artData && <button className="remove-art" onClick={() => setDraft(current => ({ ...current, artData: '' }))} type="button">Quitar ilustración</button>}
                 </label>
