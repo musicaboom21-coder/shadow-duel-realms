@@ -1736,13 +1736,30 @@ function Game() {
                   <div><p className="eyebrow">CARTA EN EL CAMPO</p><h2 id="field-card-title">{selectedFieldCard.name}</h2></div>
                   <button type="button" className="card-lightbox-close" onClick={() => setSelectedFieldCard(null)} aria-label="Cerrar carta ampliada">×</button>
                 </div>
-                <CardView card={selectedFieldCard} fullSize />
+                <div className="inspect-layout">
+                  <CardView card={selectedFieldCard} fullSize />
+                  <aside className="card-inspector" aria-live="polite">
+                    <p className="eyebrow">INFORMACIÓN DE LA CARTA</p>
+                    <h2>{selectedFieldCard.name}</h2>
+                    <p><b>Tipo:</b> {CARD_TYPE_LABELS[selectedFieldCard.cardType]}</p>
+                    <p><b>Atributo:</b> {selectedFieldCard.element}</p>
+                    {isMonsterType(selectedFieldCard.cardType) && <>
+                      <p><b>Tipo de criatura:</b> {selectedFieldCard.race || 'Guardián'}</p>
+                      <p><b>Nivel:</b> {selectedFieldCard.level ?? Math.max(1, Math.ceil(selectedFieldCard.atk / 700))}</p>
+                      <p className="inspector-stats"><b>ATQ:</b> {selectedFieldCard.atk.toLocaleString()} <b>DEF:</b> {selectedFieldCard.def.toLocaleString()}</p>
+                    </>}
+                    <p className="inspector-description-title"><b>Descripción y efecto</b></p>
+                    <p className="inspector-description">{selectedFieldCard.effect}</p>
+                    <p><b>Rareza:</b> {selectedFieldCard.rarity || 'Común'}</p>
+                    <p className="inspector-serial"><b>Serial:</b> {selectedFieldCard.cardCode || selectedFieldCard.id}</p>
+                  </aside>
+                </div>
                 {playerField.some(card => card.boardId === selectedFieldCard.boardId)
                   && selectedFieldCard.position === 'attack'
                   && turn === 'player'
                   && phase === 'Batalla'
                   && !attackedCardIds.includes(selectedFieldCard.boardId)
-                  && <button className="primary-button field-card-attack" type="button" onClick={attackSelectedFieldCard}>ATACAR</button>}
+                  && <button className="primary-button field-card-attack" type="button" onClick={attackSelectedFieldCard}>ATACAR</button>
               </section>
             </div>
           )}
