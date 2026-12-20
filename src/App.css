@@ -1028,3 +1028,17 @@
 /* Selected best card in the duelist editor only; match the enlarged view's width. */
 .admin-best-card-preview { width:min(100%,360px); margin:12px auto; }
 .admin-best-card-preview > .card.full-size { width:100%; max-width:100%; height:auto; aspect-ratio:1388 / 2026; min-width:0; }
+
+/* Match each card's name panel to its description panel. */
+.card .card-heading { border:1px solid #9a76bb; border-radius:3px; }
+.card-spell .card-heading { background:linear-gradient(135deg,#dcefe4,#b9d9c5 58%,#d1e8d8); border-color:#4c815e; }
+.card-trap .card-heading { background:linear-gradient(135deg,#f4d8e3,#e5b4c7 58%,#f0ccda); border-color:#b14a69; }
+.card-normal .card-heading { background:linear-gradient(135deg,#f2e3b6,#dfc98d 58%,#ead8a8); border-color:#9b783b; }
+.card-effect .card-heading { background:linear-gradient(135deg,#f2d4c1,#e4b69a 58%,#f0cdb7); border-color:#a65f3e; }
+.card-fusion .card-heading { background:linear-gradient(135deg,#e9d9ef,#cdb4d9 58%,#e1cde9); border-color:#76518a; }
+.card-ritual .card-heading { background:linear-gradient(135deg,#dce9f7,#b8cde8 58%,#d1e0f2); border-color:#4d77a9; }
+.card-synchro .card-heading { background:linear-gradient(135deg,#f5d7c8,#e9b49b 58%,#f0cbbb); border-color:#a84f36; }
+.card-xyz .card-heading { background:linear-gradient(135deg,#e0deeb,#c2bfd4 58%,#d8d5e5); border-color:#55516f; }
+.card-link .card-heading { background:linear-gradient(135deg,#d5edf6,#a9d3e5 58%,#c9e6f1); border-color:#287da5; }
+.card-pendulum .card-heading { background:linear-gradient(135deg,#eff0c9,#d7dda0 58%,#e8eab9); border-color:#879044; }
+.card-divine-god .card-heading { background:linear-gradient(135deg,#d7eaff,#a9ccef 58%,#c9e1fa); border-color:#286da8; }
