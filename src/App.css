@@ -968,3 +968,14 @@
   .mission-reward { flex-wrap:wrap; gap:4px; }
   .rival-detail-portrait { height:min(45vh,360px); }
 }
+
+/* Duelist detail: keep the portrait panel at its original desktop size
+   and fit the entire image inside it, including uploaded portraits. */
+.rival-detail-portrait { position:relative; width:100%; min-width:0; min-height:0; height:390px; display:block; }
+.rival-detail-portrait img { position:absolute; inset:0; display:block; width:100%; height:100%; max-width:100%; max-height:100%; object-fit:contain; object-position:center; }
+@media (max-width: 850px) {
+  .rival-detail-portrait { height:260px; }
+}
+@media (max-width: 560px) {
+  .rival-detail-portrait { height:min(390px, 48vh); }
+}
