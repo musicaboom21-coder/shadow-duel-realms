@@ -377,11 +377,6 @@ function CardView({ card, onClick, compact = false, fullSize = false, faceDown =
   const spellInfo = SPELL_SUBTYPES[spellSubtype]
   const trapSubtype = card.trapSubtype ?? 'normal'
   const trapInfo = TRAP_SUBTYPES[trapSubtype]
-  const typeDescription = card.cardType === 'spell'
-    ? spellInfo.label
-    : card.cardType === 'trap'
-      ? trapInfo.label
-      : CARD_TYPE_LABELS[card.cardType]
 
   return (
     <button className={`card card-${card.cardType} ${compact ? 'compact' : ''} ${fullSize ? 'full-size' : ''} element-${card.element.toLowerCase()}`} disabled={disabled} onClick={onClick} type="button" aria-label={card.name}>
@@ -390,7 +385,7 @@ function CardView({ card, onClick, compact = false, fullSize = false, faceDown =
         <span className="v2-meta">
           {isMonster ? <><span className="v2-stars" aria-label={`${stars} estrellas`}>{Array.from({length: stars}, (_, n) => <i key={n}>★</i>)}</span><span className="v2-element" style={{background: ELEMENT_COLORS[card.element]}} title={card.element}>{elementSymbols[card.element]}</span></> : <span className="v2-kind">{card.cardType === 'spell' ? spellInfo.label : trapInfo.label}</span>}
         </span>
-        {isMonster ? <span className="v2-stats"><span>{card.atk}</span><span>{card.def}</span></span> : <span className="v2-effect">{card.effect}</span>}
+        {isMonster ? <span className="v2-stats"><span>{card.atk}</span><span>{card.def}</span></span> : <span className="v2-effect">{card.cardType === 'spell' ? spellInfo.label : trapInfo.label}</span>}
       </span>
 
     </button>
@@ -1306,7 +1301,7 @@ function Game() {
               if (!card) return null
               const owned = cloudInventory.some(ownedCard => ownedCard.id === item.id)
               return <article className="shop-card" key={item.id}>
-                <CardView card={card} compact />
+                <CardView card={card} compact onClick={() => inspectCard(card, `cloud:${item.id}`)} />
                 
                 <p>{owned ? 'COMPRADA' : `${item.price} MONEDAS`}</p>
                 <button className="secondary-button" type="button" disabled={owned || cloudStatus !== 'ready'} onClick={() => void purchaseCloudShopCard(item)}>
@@ -1321,7 +1316,7 @@ function Game() {
               const card = cardFromCloud(item)
               if (!card) return null
               return <article className="shop-card" key={item.id}>
-                <CardView card={card} compact />
+                <CardView card={card} compact onClick={() => inspectCard(card, `cloud:${item.id}`)} />
                 <p>{item.price} MONEDAS</p>
                 <button className="secondary-button" type="button" onClick={() => setStoreEdit({ item, card: { ...card }, price: String(item.price) })}>EDITAR PUBLICACIÓN</button>
               </article>
