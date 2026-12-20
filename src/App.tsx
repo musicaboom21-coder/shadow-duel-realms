@@ -456,7 +456,7 @@ function Game() {
   const rivals = missions.map(r => ({ ...r, enemy: overrides[r.id]?.enemy || r.enemy, story: overrides[r.id]?.story ?? r.story }))
   function rivalImage(i: number) { return overrides[missions[i].id]?.image || defaultRivalImage(missions[i].id < RIVAL_ART_FILES.length ? missions[i].id : 0) }
   function openCampaignAdmin() {
-    setCampaignAdmin(true); setAdminDraft(null); setMissionDraft(missions.map(m => ({ ...m }))); setMissionNotice('')
+    setCampaignAdmin(true); setAdminDraft(null); setMissionDraft(missions.map(m => ({ ...m, enemy: overrides[m.id]?.enemy || m.enemy, story: overrides[m.id]?.story ?? m.story }))); setMissionNotice('')
   }
   function saveCampaign() {
     if (!missionDraft.length || missionDraft.some(m => !m.name.trim() || !m.enemy.trim() || !Number.isFinite(m.reward) || m.reward < 0 || !Number.isInteger(m.stars) || m.stars < 1)) {
@@ -466,7 +466,11 @@ function Game() {
     const changedOrder = next.map(m => m.id).join(',') !== missions.map(m => m.id).join(',')
     if (changedOrder && !window.confirm('Cambiar el orden o la cantidad de misiones reiniciará el progreso de campaña de este navegador. ¿Continuar?')) return
     try {
+      const nextOverrides = { ...overrides }
+      next.forEach(m => { if (nextOverrides[m.id]) nextOverrides[m.id] = { ...nextOverrides[m.id], enemy: m.enemy, story: m.story } })
       localStorage.setItem(CAMPAIGN_STORAGE, JSON.stringify(next))
+      localStorage.setItem(RIVAL_STORAGE, JSON.stringify(nextOverrides))
+      setOverrides(nextOverrides)
       if (changedOrder) {
         localStorage.setItem('shadow-progress', '0'); localStorage.setItem(DEFEATED_STORAGE_KEY, '[]')
         setProgress(0); setDefeatedRivals([])
