@@ -77,7 +77,7 @@ create policy "Players update their deck"
   with check (user_id = (select auth.uid()));
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('marketplace-cards', 'marketplace-cards', true, 15728640, array['image/jpeg'])
+values ('marketplace-cards', 'marketplace-cards', true, 15728640, array['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
 on conflict (id) do update
 set public = excluded.public,
     file_size_limit = excluded.file_size_limit,
