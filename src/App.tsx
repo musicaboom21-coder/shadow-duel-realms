@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { updateOwnCloudCard, awardCloudCoins, buyCloudCard, cloudCardImageUrl, cloudConfigured, fetchMarketplace, fetchPlayerDeck, fetchPlayerInventory, initializeCloudPlayer, publishCloudCard, saveCloudDeck, type CloudCard } from './cloud'
+import { removeOwnCloudCard, updateOwnCloudCard, awardCloudCoins, buyCloudCard, cloudCardImageUrl, cloudConfigured, fetchMarketplace, fetchPlayerDeck, fetchPlayerInventory, initializeCloudPlayer, publishCloudCard, saveCloudDeck, type CloudCard } from './cloud'
 import './App.css'
 
 type CardType = 'normal' | 'effect' | 'fusion' | 'ritual' | 'synchro' | 'xyz' | 'link' | 'pendulum' | 'spell' | 'trap'
@@ -634,6 +634,20 @@ function Game() {
       console.error('No se pudo completar la compra de la carta.', error)
       setStoreNotice(error instanceof Error ? error.message : 'No se pudo completar la compra.')
     }
+  }
+
+  async function deleteStorePublication(item: CloudCard) {
+    if (item.created_by !== cloudUserId || storeEditBusy) return
+    if (!window.confirm('¿Retirar esta carta de la tienda? Las copias ya compradas se conservarán.')) return
+    setStoreEditBusy(true)
+    try {
+      await removeOwnCloudCard(item.id)
+      setCloudMarketplace(current => current.filter(card => card.id !== item.id))
+      setStoreEdit(null)
+      setStoreNotice('Publicación retirada de la tienda.')
+    } catch (error) {
+      setStoreNotice(error instanceof Error ? error.message : 'No se pudo retirar la publicación.')
+    } finally { setStoreEditBusy(false) }
   }
 
   async function saveStoreEdit() {
@@ -1330,6 +1344,7 @@ function Game() {
                 <CardView card={card} compact onClick={() => inspectCard(card, `cloud:${item.id}`)} />
                 <p>{item.price} MONEDAS</p>
                 <button className="secondary-button" type="button" onClick={() => setStoreEdit({ item, card: { ...card }, price: String(item.price) })}>EDITAR PUBLICACIÓN</button>
+                <button className="secondary-button" type="button" disabled={storeEditBusy} onClick={() => void deleteStorePublication(item)}>ELIMINAR PUBLICACIÓN</button>
               </article>
             })}
           </section>}
