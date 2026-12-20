@@ -427,7 +427,7 @@ function CardFrameDraft() {
   </main>
 }
 
-type RivalOverride = { enemy: string; story: string; image: string; deck: string[] | null }
+type RivalOverride = { enemy: string; story: string; image: string; deck: string[] | null; bestCardKey?: string }
 const RIVAL_STORAGE = 'shadow-admin-rivals-v1'
 function loadRivalOverrides(): Record<number, RivalOverride> {
   try { return JSON.parse(localStorage.getItem(RIVAL_STORAGE) || '{}') || {} } catch { return {} }
@@ -455,6 +455,10 @@ function Game() {
   const [missionNotice, setMissionNotice] = useState('')
   const rivals = missions.map(r => ({ ...r, enemy: overrides[r.id]?.enemy || r.enemy, story: overrides[r.id]?.story ?? r.story }))
   function rivalImage(i: number) { return overrides[missions[i].id]?.image || defaultRivalImage(missions[i].id < RIVAL_ART_FILES.length ? missions[i].id : 0) }
+  function bestRivalCard(i: number) {
+    const key = overrides[missions[i]?.id]?.bestCardKey
+    return cardCatalog.find(entry => entry.key === key)?.card ?? baseCards.filter(card => isMonsterType(card.cardType))[i % Math.max(1, baseCards.filter(card => isMonsterType(card.cardType)).length)] ?? baseCards[0]
+  }
   function openCampaignAdmin() {
     setCampaignAdmin(true); setAdminDraft(null); setMissionDraft(missions.map(m => ({ ...m, enemy: overrides[m.id]?.enemy || m.enemy, story: overrides[m.id]?.story ?? m.story }))); setMissionNotice('')
   }
@@ -1355,6 +1359,11 @@ function Game() {
               <label>Historia / descripción<textarea value={adminDraft.story} onChange={e => setAdminDraft({ ...adminDraft, story: e.target.value })} /></label>
               <label>Imagen del personaje<input type="file" accept="image/*" onChange={e => uploadRival(e.target.files?.[0])} /></label>
               <button type="button" onClick={() => setAdminDraft({ ...adminDraft, image: '' })}>Restaurar imagen original</button>
+              <label>Mejor carta del duelista<select value={adminDraft.bestCardKey || ""} onChange={e => setAdminDraft({ ...adminDraft, bestCardKey: e.target.value })}>
+                <option value="">Carta predeterminada</option>
+                {cardCatalog.map(({ key, card }) => <option key={key} value={key}>{card.name}</option>)}
+              </select></label>
+              {adminDraft.bestCardKey && cardCatalog.find(e => e.key === adminDraft.bestCardKey) && <CardView card={cardCatalog.find(e => e.key === adminDraft.bestCardKey)!.card} fullSize />}
               <h3>Deck del oponente</h3>
               <label><input type="checkbox" checked={adminDraft.deck === null} onChange={e => setAdminDraft({ ...adminDraft, deck: e.target.checked ? null : baseCards.map(c => c.savedKey ?? `base:${c.id}`) })} /> Usar deck base</label>
               {adminDraft.deck !== null && <div className="admin-deck">
@@ -1432,7 +1441,7 @@ function Game() {
                 </div>
                 <div className="rival-best-card">
                   <p className="eyebrow">MEJOR CARTA</p>
-                  <CardView card={baseCards.filter(card => isMonsterType(card.cardType))[campaignSelection]} fullSize />
+                  <CardView card={bestRivalCard(campaignSelection)} fullSize />
                 </div>
               </section>
             </div>
@@ -1475,7 +1484,7 @@ function Game() {
                 </div>
                 <div className="rival-best-card">
                   <p className="eyebrow">MEJOR CARTA</p>
-                  <CardView card={baseCards.filter(card => isMonsterType(card.cardType))[duelNowSelection]} fullSize />
+                  <CardView card={bestRivalCard(duelNowSelection)} fullSize />
                 </div>
               </section>
             </div>
