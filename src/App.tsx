@@ -536,6 +536,7 @@ function Game() {
         ? (shopOwnedKeys.includes(card.id) ? 1 : 0)
         : savedCards.filter(item => item.savedKey === key.slice(7)).length
     setInspected({ card, key, owned })
+    setSelectedCard(card)
   }
 
   function cardInspector() {
