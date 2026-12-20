@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { awardCloudCoins, buyCloudCard, cloudCardImageUrl, cloudConfigured, fetchMarketplace, fetchPlayerDeck, fetchPlayerInventory, initializeCloudPlayer, publishCloudCard, saveCloudDeck, type CloudCard } from './cloud'
+import { updateOwnCloudCard, awardCloudCoins, buyCloudCard, cloudCardImageUrl, cloudConfigured, fetchMarketplace, fetchPlayerDeck, fetchPlayerInventory, initializeCloudPlayer, publishCloudCard, saveCloudDeck, type CloudCard } from './cloud'
 import './App.css'
 
 type CardType = 'normal' | 'effect' | 'fusion' | 'ritual' | 'synchro' | 'xyz' | 'link' | 'pendulum' | 'spell' | 'trap'
@@ -456,6 +456,8 @@ function Game() {
   const [activeDeckKeys, setActiveDeckKeys] = useState(() => loadStoredList(DECK_STORAGE_KEY, CARD_POOL.map(card => `base:${card.id}`), 'string'))
   const [deckNotice, setDeckNotice] = useState('')
   const [storeNotice, setStoreNotice] = useState('')
+  const [storeEdit, setStoreEdit] = useState<{ item: CloudCard; card: Card; price: string } | null>(null)
+  const [storeEditBusy, setStoreEditBusy] = useState(false)
   const [storeUploadOpen, setStoreUploadOpen] = useState(false)
   const [storeImageFile, setStoreImageFile] = useState<File | null>(null)
   const [storeCardKey, setStoreCardKey] = useState('')
@@ -605,6 +607,26 @@ function Game() {
       console.error('No se pudo completar la compra de la carta.', error)
       setStoreNotice(error instanceof Error ? error.message : 'No se pudo completar la compra.')
     }
+  }
+
+  async function saveStoreEdit() {
+    if (!storeEdit || storeEdit.item.created_by !== cloudUserId || storeEditBusy) return
+    const price = Number(storeEdit.price)
+    if (!storeEdit.card.name.trim() || !Number.isInteger(price) || price < 1) {
+      setStoreNotice('Introduce un nombre y un precio entero mayor que cero.')
+      return
+    }
+    setStoreEditBusy(true)
+    try {
+      const { artData: _artData, ...metadata } = storeEdit.card
+      const updated = await updateOwnCloudCard(storeEdit.item.id, metadata, price)
+      setCloudMarketplace(current => current.map(item => item.id === updated.id ? updated : item))
+      setCloudInventory(current => current.map(item => item.id === updated.id ? updated : item))
+      setStoreEdit(null)
+      setStoreNotice('Publicación actualizada.')
+    } catch (error) {
+      setStoreNotice(error instanceof Error ? error.message : 'No se pudo guardar la publicación.')
+    } finally { setStoreEditBusy(false) }
   }
 
   async function uploadCardToStore() {
@@ -1272,6 +1294,32 @@ function Game() {
               </article>
             })}
           </div>
+          {cloudMarketplace.some(item => item.created_by === cloudUserId) && <section className="shop-grid">
+            <h3>Mis publicaciones</h3>
+            {cloudMarketplace.filter(item => item.created_by === cloudUserId).map(item => {
+              const card = cardFromCloud(item)
+              if (!card) return null
+              return <article className="shop-card" key={item.id}>
+                <CardView card={card} compact />
+                <h3>{card.name}</h3><p>{item.price} MONEDAS</p>
+                <button className="secondary-button" type="button" onClick={() => setStoreEdit({ item, card: { ...card }, price: String(item.price) })}>EDITAR PUBLICACIÓN</button>
+              </article>
+            })}
+          </section>}
+          {storeEdit && <div className="summon-overlay">
+            <section className="store-upload-dialog" role="dialog" aria-modal="true" aria-label="Editar publicación">
+              <h2>Editar publicación</h2>
+              <label>Nombre<input value={storeEdit.card.name} onChange={e => setStoreEdit({ ...storeEdit, card: { ...storeEdit.card, name: e.target.value } })} /></label>
+              <label>Descripción<textarea value={storeEdit.card.effect} onChange={e => setStoreEdit({ ...storeEdit, card: { ...storeEdit.card, effect: e.target.value } })} /></label>
+              {isMonsterType(storeEdit.card.cardType) && <><label>ATQ<input type="number" min="0" value={storeEdit.card.atk} onChange={e => setStoreEdit({ ...storeEdit, card: { ...storeEdit.card, atk: Math.max(0, Number(e.target.value)) } })} /></label>
+              <label>DEF<input type="number" min="0" value={storeEdit.card.def} onChange={e => setStoreEdit({ ...storeEdit, card: { ...storeEdit.card, def: Math.max(0, Number(e.target.value)) } })} /></label>
+              <label>Nivel<input type="number" min="1" max="12" value={storeEdit.card.level ?? Math.max(1, Math.ceil(storeEdit.card.atk / 700))} onChange={e => setStoreEdit({ ...storeEdit, card: { ...storeEdit.card, level: Math.min(12, Math.max(1, Number(e.target.value))) } })} /></label></>}
+              <label>Precio<input type="number" min="1" value={storeEdit.price} onChange={e => setStoreEdit({ ...storeEdit, price: e.target.value })} /></label>
+              <button className="primary-button" disabled={storeEditBusy} onClick={() => void saveStoreEdit()} type="button">GUARDAR CAMBIOS</button>
+              <button className="secondary-button" disabled={storeEditBusy} onClick={() => setStoreEdit(null)} type="button">CANCELAR</button>
+              {storeNotice && <p role="status">{storeNotice}</p>}
+            </section>
+          </div>}
           {storeUploadOpen && (
             <div className="summon-overlay" onClick={event => {
               if (event.target === event.currentTarget) setStoreUploadOpen(false)
