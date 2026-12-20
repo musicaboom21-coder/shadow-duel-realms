@@ -166,7 +166,7 @@
 .board-slot.filled { border:0;background:none;display:grid;place-items:center; }
 .field .card.compact { width:100%;height:100%;min-height:0;aspect-ratio:1388 / 2026;grid-template-rows:20px 10px minmax(0,1fr) 10px 49px; }
 .backrow-field .board-slot { width:min(82%,80px);justify-self:center; }
-.backrow-field .card.compact { width:100%;height:100%;grid-template-rows:20px minmax(0,1fr) 10px 49px; }
+.backrow-field .card.compact { width:100%;height:100%;grid-template-rows:20px 10px minmax(0,1fr) 10px 49px; }
 .defense-slot .card.compact { transform:rotate(90deg) scale(.84); }
 .player-field .card { cursor:zoom-in; }
 .enemy-field .card { cursor:zoom-in; }
@@ -253,7 +253,7 @@
 .card-spell.spell-field { background:linear-gradient(145deg,#91b47b,#4c7547 50%,#a7c58c); }
 .card-spell.spell-equip { background:linear-gradient(145deg,#8db58a,#47724c 50%,#a4c49b); }
 .card-spell.spell-ritual { background:linear-gradient(145deg,#83b09a,#3f7058 50%,#97c3a8); }
-.card-spell,.card-trap { grid-template-rows:20px minmax(0,1fr) 10px 55px; }
+/* Spell and trap cards share the monster artwork grid. */
 .card-spell .card-art { background:radial-gradient(circle at 50% 40%,#dcf4cf,#6ea984 40%,#1b3930 82%); }
 .card-spell.spell-quick-play .card-art { background:radial-gradient(circle at 50% 40%,#e0f5ff,#65a6c4 40%,#203f5b 82%); }
 .card-spell.spell-field .card-art { background:radial-gradient(circle at 50% 40%,#f2f8bd,#91a84c 40%,#394627 82%); }
@@ -303,7 +303,7 @@
 .card.full-size .card-description b { font-size:14px; }
 .card.full-size .card-description span { margin-top:7px;font-size:15px;line-height:1.35; }
 .card.full-size .card-description em { font-size:13px; }
-.card.full-size.card-spell,.card.full-size.card-trap { grid-template-rows:38px minmax(0,1fr) 18px 130px; }
+/* Full-size spell and trap cards share the monster artwork grid. */
 .battle-log { display:none; }
 .field-card-dialog { display:flex;flex-direction:column;align-items:stretch;gap:12px;width:min(900px,96vw);max-height:94vh;overflow:auto;padding:20px;border:1px solid rgba(196,166,108,.42);background:linear-gradient(145deg,#191b24,#0b0d13);box-shadow:0 30px 100px #000; }
 .field-card-dialog .card-lightbox-heading { flex:none; }
@@ -719,7 +719,7 @@
     linear-gradient(145deg,#38204f 0%,#100d1d 48%,#4b2369 100%);
   color:#171321;
 }
-.card-spell,.card-trap { grid-template-rows:20px minmax(0,1fr) 10px 55px; }
+/* Spell and trap cards share the monster artwork grid. */
 .card-spell .card-art,.card-trap .card-art {
   background:radial-gradient(circle at 50% 40%,#674b80,#1a1125 78%);
 }
@@ -757,7 +757,7 @@
 .card.full-size .card-description b { font-size:14px; }
 .card.full-size .card-description span { margin-top:7px;font-size:15px;line-height:1.35; }
 .card.full-size .card-description em { font-size:13px; }
-.card.full-size.card-spell,.card.full-size.card-trap { grid-template-rows:38px minmax(0,1fr) 18px 130px; }
+/* Full-size spell and trap cards share the monster artwork grid. */
 .card-back {
   border-color:#9a72c4;
   background:repeating-linear-gradient(45deg,#171020 0 5px,#39234f 5px 10px);
@@ -929,3 +929,11 @@
 .card-divine-god .card-description { border-color:#286da8; background:linear-gradient(135deg,#d7eaff,#a9ccef 58%,#c9e1fa); }
 .editor-destination { display:flex;flex-direction:column;gap:7px;margin:0 0 14px;color:#c8b68e;font-size:12px; }
 .editor-destination select { width:100%;min-height:42px;padding:9px 12px;border:1px solid rgba(190,160,105,.38);border-radius:7px;background:#171a23;color:#eee4ce; }
+
+/* Keep artwork in the same grid row for every card type, without showing monster stars. */
+.card-stars-spacer { visibility:hidden; pointer-events:none; }
+.card .card-heading { grid-row:1; }
+.card .card-stars { grid-row:2; }
+.card .card-art { grid-row:3; }
+.card .card-code { grid-row:4; }
+.card .card-description { grid-row:5; }
