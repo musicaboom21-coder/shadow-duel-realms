@@ -514,3 +514,14 @@
 .card.full-size .v2-strip{height:auto;min-height:65px}
 .card.full-size .v2-name{font-size:18px}
 .card.full-size .v2-stats span{font-size:26px}
+
+/* Card inspection: keep numbers centered independently of inherited button styles. */
+.card .v2-stats {display:flex; align-items:stretch; justify-content:space-between; min-height:0; padding:0; margin:0}
+.card .v2-stats > span {box-sizing:border-box; display:flex; align-items:center; justify-content:center; text-align:center; padding:0; margin:0; min-width:0; height:100%; font-variant-numeric:lining-nums tabular-nums; line-height:1; white-space:nowrap}
+.inspect-layout {display:grid; grid-template-columns:minmax(0,1fr) minmax(220px,300px); gap:20px; align-items:start}
+.inspect-layout > .shop-grid,.inspect-layout > .deck-columns {min-width:0}
+.card-inspector {position:sticky; top:12px; padding:18px; border:1px solid #9c7741; border-radius:8px; background:#211b23; color:#f5e7c7; overflow-wrap:anywhere}
+.card-inspector h2 {margin:0 0 14px; font-size:1.3rem}
+.card-inspector p {white-space:pre-wrap}
+.card-inspector .inspector-serial {border-top:1px solid #806742; padding-top:12px; margin-top:20px}
+@media(max-width:760px){.inspect-layout{grid-template-columns:minmax(0,1fr)}.card-inspector{position:static;grid-row:1}}
