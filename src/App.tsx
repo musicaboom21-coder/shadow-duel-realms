@@ -531,8 +531,18 @@ function Game() {
   function cardInspector() {
     return <aside className="card-inspector" aria-live="polite">
       {inspected ? <>
+        <p className="eyebrow">INFORMACIÓN DE LA CARTA</p>
         <h2>{inspected.card.name}</h2>
-        <p><b>Descripción y efecto</b></p><p>{inspected.card.effect}</p>
+        <p><b>Tipo:</b> {CARD_TYPE_LABELS[inspected.card.cardType]}</p>
+        <p><b>Atributo:</b> {inspected.card.element}</p>
+        {isMonsterType(inspected.card.cardType) && <>
+          <p><b>Tipo de criatura:</b> {inspected.card.race || 'Guardián'}</p>
+          <p><b>Nivel:</b> {inspected.card.level ?? Math.max(1, Math.ceil(inspected.card.atk / 700))}</p>
+          <p className="inspector-stats"><b>ATQ:</b> {inspected.card.atk.toLocaleString()} <b>DEF:</b> {inspected.card.def.toLocaleString()}</p>
+        </>}
+        <p className="inspector-description-title"><b>Descripción y efecto</b></p>
+        <p className="inspector-description">{inspected.card.effect}</p>
+        <p><b>Rareza:</b> {inspected.card.rarity || 'Común'}</p>
         <p><b>Cartas que posees:</b> {inspected.owned}</p>
         <p className="inspector-serial"><b>Serial:</b> {inspected.card.cardCode || inspected.key}</p>
       </> : <p>Selecciona una carta para ver sus detalles.</p>}
