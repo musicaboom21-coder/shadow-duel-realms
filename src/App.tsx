@@ -384,21 +384,15 @@ function CardView({ card, onClick, compact = false, fullSize = false, faceDown =
       : CARD_TYPE_LABELS[card.cardType]
 
   return (
-    <button className={`card card-${card.cardType} ${card.cardType === 'spell' ? `spell-${spellSubtype}` : ''} ${card.cardType === 'trap' ? `trap-${trapSubtype}` : ''} ${compact ? 'compact' : ''} ${fullSize ? 'full-size' : ''} element-${card.element.toLowerCase()}`} disabled={disabled} onClick={onClick} type="button">
-      <span className="card-heading">
-        <span className="card-name">{card.name}</span>
-        {isMonster && <span className="card-element" aria-label={card.element} title={card.element}>{elementSymbols[card.element]}</span>}
-        {card.cardType === 'spell' && spellInfo.icon && <span className="card-kind" aria-label={spellInfo.label} title={spellInfo.label}>{spellInfo.icon}</span>}
-        {card.cardType === 'trap' && trapInfo.icon && <span className="card-kind" aria-label={trapInfo.label} title={trapInfo.label}>{trapInfo.icon}</span>}
+    <button className={`card card-${card.cardType} ${compact ? 'compact' : ''} ${fullSize ? 'full-size' : ''} element-${card.element.toLowerCase()}`} disabled={disabled} onClick={onClick} type="button" title={`${card.name} — ${card.effect}`}>
+      <span className="v2-art">{card.artData ? <img src={card.artData} alt={`Ilustración de ${card.name}`} /> : <b>{card.glyph}</b>}<span className="v2-name">{card.name}</span></span>
+      <span className="v2-strip">
+        <span className="v2-meta">
+          {isMonster ? <><span className="v2-stars" aria-label={`${stars} estrellas`}>{Array.from({length: stars}, (_, n) => <i key={n}>★</i>)}</span><span className="v2-element" style={{background: ELEMENT_COLORS[card.element]}} title={card.element}>{elementSymbols[card.element]}</span></> : <span className="v2-kind">{card.cardType === 'spell' ? spellInfo.label : trapInfo.label}</span>}
+        </span>
+        {isMonster ? <span className="v2-stats"><span>{card.atk}</span><span>{card.def}</span></span> : <span className="v2-effect">{card.effect}</span>}
       </span>
-      {isMonster && <span className="card-stars" aria-label={`${stars} estrellas`}>{Array.from({ length: stars }, (_, index) => <i key={index}>★</i>)}</span>}
-      <span className="card-art">{card.artData ? <img src={card.artData} alt={`Ilustración de ${card.name}`} /> : <b>{card.glyph}</b>}</span>
-      <span className="card-code">{card.cardCode || 'SHADOW REALMS'} · {(isMonster ? card.rarity || 'Común' : typeDescription).toUpperCase()}</span>
-      <span className="card-description">
-        <b>[{isMonster ? card.race || 'Guardián' : typeDescription.toUpperCase()}]</b>
-        <span>{card.effect}</span>
-        {isMonster && <em>ATQ/{card.atk} · DEF/{card.def}</em>}
-      </span>
+      {fullSize && <span className="v2-details"><b>{isMonster ? card.race || 'Guardián' : typeDescription}</b> · {card.effect}</span>}
     </button>
   )
 }
