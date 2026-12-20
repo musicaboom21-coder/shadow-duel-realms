@@ -151,13 +151,14 @@ export async function awardCloudCoins(amount: number): Promise<number> {
 
 export async function publishCloudCard(card: Record<string, unknown>, image: File, price: number): Promise<CloudCard> {
   const session = await getSession()
-  const imagePath = `${session.user.id}/${crypto.randomUUID()}.jpg`
+  const extension = image.name.match(/\.([a-z0-9]+)$/i)?.[1]?.toLowerCase() || 'img'
+  const imagePath = `${session.user.id}/${crypto.randomUUID()}.${extension}`
   const uploadResponse = await fetch(`${CLOUD_URL}/storage/v1/object/marketplace-cards/${imagePath}`, {
     method: 'POST',
     headers: {
       apikey: CLOUD_KEY,
       Authorization: `Bearer ${session.access_token}`,
-      'Content-Type': 'image/jpeg',
+      'Content-Type': image.type || 'application/octet-stream',
       'x-upsert': 'false',
     },
     body: image,
