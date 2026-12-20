@@ -453,7 +453,7 @@
   .deck-card-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .deck-card-dialog,.card-action-dialog { grid-template-columns:1fr;justify-items:center;gap:12px;padding:18px;overflow:auto; }
   .deck-card-dialog>div:last-child,.card-action-content { width:100%;align-items:center;text-align:center; }
-  .card-lightbox-content .inspect-layout { grid-template-columns:minmax(0,1fr);justify-items:center;gap:12px; }.card-lightbox-content .card.full-size { width:min(270px,78vw); }.card-inspector { width:100%;max-height:32vh;padding:0 4px; }.card-action-preview .card.full-size,.deck-card-dialog>.card.full-size { width:150px; }
+  .card-lightbox-content .inspect-layout { grid-template-columns:minmax(0,.9fr) minmax(0,1fr);align-items:start;gap:10px; }.card-lightbox-content .card.full-size { width:100%;padding:8px;grid-template-rows:20px 10px minmax(0,1fr) 10px 55px; }.card-inspector { width:100%;max-height:58vh;padding:0 2px;font-size:11px;line-height:1.45; }.card-inspector h2 { font-size:17px; }.card-inspector p { margin:6px 0; }.card-action-preview .card.full-size,.deck-card-dialog>.card.full-size { width:150px; }
   .card-action-effect { max-height:130px;text-align:left; }
   .card-action-buttons { justify-content:center; }
   .editor-store-entry { align-items:flex-start;flex-direction:column; }
