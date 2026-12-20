@@ -432,6 +432,15 @@ const RIVAL_STORAGE = 'shadow-admin-rivals-v1'
 function loadRivalOverrides(): Record<number, RivalOverride> {
   try { return JSON.parse(localStorage.getItem(RIVAL_STORAGE) || '{}') || {} } catch { return {} }
 }
+type Mission = { id: number; name: string; enemy: string; story: string; reward: number; stars: number }
+const CAMPAIGN_STORAGE = 'shadow-admin-campaign-v1'
+function loadCampaign(): Mission[] {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CAMPAIGN_STORAGE) || 'null')
+    if (Array.isArray(saved) && saved.length && saved.every(m => typeof m.id === 'number' && typeof m.name === 'string' && typeof m.enemy === 'string' && typeof m.story === 'string' && Number.isFinite(m.reward) && Number.isFinite(m.stars)) && new Set(saved.map(m => m.id)).size === saved.length) return saved
+  } catch { /* use original campaign */ }
+  return CAMPAIGN.map((m, id) => ({ ...m, id }))
+}
 function Game() {
   const [overrides, setOverrides] = useState(loadRivalOverrides)
   const [profileOpen, setProfileOpen] = useState(false)
@@ -440,11 +449,37 @@ function Game() {
   const [adminDraft, setAdminDraft] = useState<RivalOverride | null>(null)
   const [adminNotice, setAdminNotice] = useState('')
   const [enemyDeck, setEnemyDeck] = useState<DuelCard[]>([])
-  const rivals = CAMPAIGN.map((r, i) => ({ ...r, enemy: overrides[i]?.enemy || r.enemy, story: overrides[i]?.story ?? r.story }))
-  function rivalImage(i: number) { return overrides[i]?.image || defaultRivalImage(i) }
+  const [missions, setMissions] = useState(loadCampaign)
+  const [campaignAdmin, setCampaignAdmin] = useState(false)
+  const [missionDraft, setMissionDraft] = useState<Mission[]>([])
+  const [missionNotice, setMissionNotice] = useState('')
+  const rivals = missions.map(r => ({ ...r, enemy: overrides[r.id]?.enemy || r.enemy, story: overrides[r.id]?.story ?? r.story }))
+  function rivalImage(i: number) { return overrides[missions[i].id]?.image || defaultRivalImage(missions[i].id < RIVAL_ART_FILES.length ? missions[i].id : 0) }
+  function openCampaignAdmin() {
+    setCampaignAdmin(true); setAdminDraft(null); setMissionDraft(missions.map(m => ({ ...m }))); setMissionNotice('')
+  }
+  function saveCampaign() {
+    if (!missionDraft.length || missionDraft.some(m => !m.name.trim() || !m.enemy.trim() || !Number.isFinite(m.reward) || m.reward < 0 || !Number.isInteger(m.stars) || m.stars < 1)) {
+      setMissionNotice('Completa los nombres y usa recompensas y estrellas válidas. Debe quedar al menos una misión.'); return
+    }
+    const next = missionDraft.map(m => ({ ...m, name: m.name.trim(), enemy: m.enemy.trim() }))
+    const changedOrder = next.map(m => m.id).join(',') !== missions.map(m => m.id).join(',')
+    if (changedOrder && !window.confirm('Cambiar el orden o la cantidad de misiones reiniciará el progreso de campaña de este navegador. ¿Continuar?')) return
+    try {
+      localStorage.setItem(CAMPAIGN_STORAGE, JSON.stringify(next))
+      if (changedOrder) {
+        localStorage.setItem('shadow-progress', '0'); localStorage.setItem(DEFEATED_STORAGE_KEY, '[]')
+        setProgress(0); setDefeatedRivals([])
+      }
+      setMissions(next); setMissionDraft(next); setAdminIndex(0); setAdminDraft(null)
+      setCampaignSelection(null); setDuelNowSelection(null)
+      setMissionNotice('Campaña guardada en este navegador.')
+    } catch { setMissionNotice('No se pudo guardar la campaña en este navegador.') }
+  }
   function openAdminRival(i: number) {
     setAdminIndex(i)
-    setAdminDraft(overrides[i] ? { ...overrides[i], deck: overrides[i].deck ? [...overrides[i].deck!] : null } : { enemy: CAMPAIGN[i].enemy, story: CAMPAIGN[i].story, image: '', deck: null })
+    const id = missions[i].id
+    setAdminDraft(overrides[id] ? { ...overrides[id], deck: overrides[id].deck ? [...overrides[id].deck!] : null } : { enemy: missions[i].enemy, story: missions[i].story, image: '', deck: null })
     setAdminNotice('')
   }
   function saveAdminRival(reset = false) {
@@ -454,12 +489,12 @@ function Game() {
       return
     }
     const next = { ...overrides }
-    if (reset) delete next[adminIndex]
-    else next[adminIndex] = { ...adminDraft!, enemy: adminDraft!.enemy.trim() }
+    if (reset) delete next[missions[adminIndex].id]
+    else next[missions[adminIndex].id] = { ...adminDraft!, enemy: adminDraft!.enemy.trim() }
     try {
       localStorage.setItem(RIVAL_STORAGE, JSON.stringify(next))
       setOverrides(next)
-      if (reset) setAdminDraft({ enemy: CAMPAIGN[adminIndex].enemy, story: CAMPAIGN[adminIndex].story, image: '', deck: null })
+      if (reset) setAdminDraft({ enemy: missions[adminIndex].enemy, story: missions[adminIndex].story, image: '', deck: null })
       setAdminNotice(reset ? 'Duelista restaurado.' : 'Cambios guardados en este navegador.')
     } catch { setAdminNotice('No se pudieron guardar los cambios. Prueba con una imagen más pequeña.') }
   }
@@ -973,8 +1008,8 @@ function Game() {
     setPlayerHand(deck.slice(0, 5))
     setPlayerTurnNumber(1)
     setTotalTurnCount(1)
-    const rivalCards = overrides[index]?.deck
-      ? overrides[index].deck!.flatMap(key => { const entry = cardCatalog.find(e => e.key === key); return entry ? [entry.card] : [] })
+    const rivalCards = overrides[missions[index].id]?.deck
+      ? overrides[missions[index].id].deck!.flatMap(key => { const entry = cardCatalog.find(e => e.key === key); return entry ? [entry.card] : [] })
       : baseCards
     const rivalDeck = makeDeck(2, rivalCards)
     setEnemyHand(rivalDeck.slice(0, 5))
@@ -1281,12 +1316,33 @@ function Game() {
         <section className="card-lightbox-content admin-profile" role="dialog" aria-modal="true" aria-label="Perfil del jugador">
           <div className="card-lightbox-heading"><div><p className="eyebrow">JUGADOR</p><h2>Mi perfil</h2></div>
             <button className="card-lightbox-close" type="button" onClick={() => setProfileOpen(false)} aria-label="Cerrar perfil">×</button></div>
-          <p>Monedas: ◈ {coins.toLocaleString()}</p><p>Duelistas derrotados: {defeatedRivals.length}/{CAMPAIGN.length}</p>
+          <p>Monedas: ◈ {coins.toLocaleString()}</p><p>Duelistas derrotados: {defeatedRivals.length}/{rivals.length}</p>
           <p>Cartas en el deck: {activeDeckKeys.length}</p>
           <button className="secondary-button" type="button" onClick={() => { setAdminOpen(!adminOpen); setAdminDraft(null) }}>ADMINISTRACIÓN</button>
           {adminOpen && <div className="admin-panel">
             <p className="eyebrow">PANEL DE ADMINISTRACIÓN LOCAL</p>
             <p>Selecciona un duelista para modificar su personaje y su deck. Los cambios se guardan en este navegador.</p>
+            <button className="secondary-button" type="button" onClick={openCampaignAdmin}>EDITAR CAMPAÑA</button>
+            {campaignAdmin && <div className="admin-editor">
+              <h3>Editor de campaña</h3>
+              <p>Agrega, edita, elimina y ordena las misiones. Guarda los cambios para aplicarlos.</p>
+              {missionDraft.map((m, i) => <div className="admin-panel" key={m.id}>
+                <b>Misión {i + 1}</b>
+                <label>Nombre de la misión<input value={m.name} onChange={e => setMissionDraft(a => a.map((v,j) => j === i ? { ...v, name:e.target.value } : v))} /></label>
+                <label>Duelista<input value={m.enemy} onChange={e => setMissionDraft(a => a.map((v,j) => j === i ? { ...v, enemy:e.target.value } : v))} /></label>
+                <label>Historia<textarea value={m.story} onChange={e => setMissionDraft(a => a.map((v,j) => j === i ? { ...v, story:e.target.value } : v))} /></label>
+                <label>Recompensa en monedas<input type="number" min="0" value={m.reward} onChange={e => setMissionDraft(a => a.map((v,j) => j === i ? { ...v, reward:Number(e.target.value) } : v))} /></label>
+                <label>Estrellas<input type="number" min="1" value={m.stars} onChange={e => setMissionDraft(a => a.map((v,j) => j === i ? { ...v, stars:Number(e.target.value) } : v))} /></label>
+                <div className="admin-actions">
+                  <button type="button" disabled={i === 0} onClick={() => setMissionDraft(a => { const b=[...a]; [b[i-1],b[i]]=[b[i],b[i-1]]; return b })}>↑ Subir</button>
+                  <button type="button" disabled={i === missionDraft.length-1} onClick={() => setMissionDraft(a => { const b=[...a]; [b[i+1],b[i]]=[b[i],b[i+1]]; return b })}>↓ Bajar</button>
+                  <button type="button" disabled={missionDraft.length === 1} onClick={() => { if(window.confirm('¿Eliminar esta misión del borrador?')) setMissionDraft(a => a.filter((_,j) => j !== i)) }}>Eliminar</button>
+                </div>
+              </div>)}
+              <button type="button" onClick={() => setMissionDraft(a => [...a, { id: Math.max(...a.map(m => m.id), ...missions.map(m => m.id), ...Object.keys(overrides).map(Number), 3)+1, name:'Nueva misión', enemy:'Nuevo duelista', story:'', reward:100, stars:1 }])}>+ NUEVA MISIÓN</button>
+              <div className="admin-actions"><button className="primary-button" type="button" onClick={saveCampaign}>GUARDAR CAMPAÑA</button><button type="button" onClick={() => { setCampaignAdmin(false); setMissionNotice('') }}>Cerrar editor</button></div>
+              {missionNotice && <p role="status">{missionNotice}</p>}
+            </div>}
             <div className="admin-rivals">{rivals.map((r, i) => <button key={i} type="button" onClick={() => openAdminRival(i)}><img src={rivalImage(i)} alt="" />{r.enemy}</button>)}</div>
             {adminDraft && <div className="admin-editor">
               <h3>Editar duelista</h3>
@@ -1337,7 +1393,7 @@ function Game() {
         <section className="campaign-screen">
           <div className="section-heading">
             <div><p className="eyebrow">MODO CAMPAÑA</p><h2>El Camino de los Sellos</h2></div>
-            <div className="campaign-heading-actions"><span>{progress}/{CAMPAIGN.length} sellos</span><button className="secondary-button" onClick={goBack} type="button">← ATRÁS</button></div>
+            <div className="campaign-heading-actions"><span>{progress}/{rivals.length} sellos</span><button className="secondary-button" onClick={goBack} type="button">← ATRÁS</button></div>
           </div>
           <div className="campaign-grid">
             {rivals.map((mission, index) => {
