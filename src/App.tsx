@@ -1642,6 +1642,7 @@ function Game() {
                   <CardView card={card} onClick={() => { inspectCard(card, key) }} />
                   <div className="saved-card-actions">
                     <button type="button" onClick={() => editSavedCard({ ...card, savedKey: key })}>EDITAR</button>
+                    {key.startsWith('base-created:') && <button type="button" onClick={() => deleteSavedCard({ ...card, savedKey: key })}>ELIMINAR</button>}
                     {modified && <button type="button" onClick={() => {
                       if (window.confirm(`¿Restaurar la carta original "${card.name}"?`)) {
                         if (persistSavedCards(savedCards.filter(saved => saved.savedKey !== key))) {
