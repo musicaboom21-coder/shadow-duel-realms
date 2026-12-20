@@ -197,8 +197,8 @@
   flex: none;
   align-self: start;
   min-height: 0;
-  width: 169px;
-  height: 247px;
+  width: 186px;
+  height: 272px;
   aspect-ratio: auto;
   padding: 8px;
   display: grid;
@@ -286,11 +286,11 @@
 .card.element-tierra .card-element { border-color:#80543a;background:radial-gradient(circle at 35% 30%,#c99a73,#a66f45 65%,#65412d);color:#fff1df; }
 .card.element-viento .card-element { border-color:#398052;background:radial-gradient(circle at 35% 30%,#bdf1cb,#42a96b 65%,#28603c);color:#effff3; }
 .card.element-luz .card-element { border-color:#dcc54e;background:radial-gradient(circle at 35% 30%,#fffdf0,#ffe36e 65%,#b6a22f);color:#5b4e12; }
-.card.compact { width:169px;height:247px;aspect-ratio:auto;padding:7px;grid-template-rows:20px 10px minmax(0,1fr) 10px 49px;gap:2px; }
+.card.compact { width:186px;height:272px;aspect-ratio:auto;padding:7px;grid-template-rows:20px 10px minmax(0,1fr) 10px 49px;gap:2px; }
 .card.compact .card-name { font-size:9px; }
 .card.compact .card-art b { font-size:44px; }
 .card.compact .card-description span { font-size:6px; }
-.card.full-size { width:min(360px,78vw);height:auto;aspect-ratio:1388 / 2026;padding:16px;gap:5px;border-width:4px;grid-template-rows:38px 19px minmax(0,1fr) 18px 130px;box-shadow:0 20px 65px rgba(0,0,0,.7),inset 0 0 0 3px rgba(255,242,196,.45); }
+.card.full-size { width:min(396px,86vw);height:auto;aspect-ratio:1388 / 2026;padding:16px;gap:5px;border-width:4px;grid-template-rows:38px 19px minmax(0,1fr) 18px 130px;box-shadow:0 20px 65px rgba(0,0,0,.7),inset 0 0 0 3px rgba(255,242,196,.45); }
 .card.full-size .card-name { font-size:22px; }
 .card.full-size .card-element,.card.full-size .card-kind { width:34px;height:34px;font-size:22px; }
 .card.full-size .card-stars { font-size:21px;gap:3px; }
@@ -303,9 +303,11 @@
 .card.full-size .card-description em { font-size:13px; }
 .card.full-size.card-spell,.card.full-size.card-trap { grid-template-rows:38px minmax(0,1fr) 18px 130px; }
 .battle-log { display:none; }
-.field-card-dialog { display:flex;flex-direction:column;align-items:center;gap:12px;width:min(460px,94vw);max-height:94vh;overflow:auto;padding:20px;border:1px solid rgba(196,166,108,.42);background:linear-gradient(145deg,#191b24,#0b0d13);box-shadow:0 30px 100px #000; }
+.field-card-dialog { display:flex;flex-direction:column;align-items:stretch;gap:12px;width:min(900px,96vw);max-height:94vh;overflow:auto;padding:20px;border:1px solid rgba(196,166,108,.42);background:linear-gradient(145deg,#191b24,#0b0d13);box-shadow:0 30px 100px #000; }
 .field-card-dialog .card-lightbox-heading { flex:none; }
-.field-card-dialog .card.full-size { flex:none;width:min(360px,78vw);height:auto;aspect-ratio:1388 / 2026; }
+.field-card-dialog .inspect-layout { display:grid;grid-template-columns:minmax(260px,396px) minmax(0,1fr);align-items:start;gap:26px;width:100%; }
+.field-card-dialog .card.full-size { flex:none;width:100%;height:auto;aspect-ratio:1388 / 2026;min-width:0; }
+.field-card-dialog .card-inspector { max-height:70vh; }
 .field-card-attack { flex:none;height:44px; }
 
 .result-overlay { position:absolute;inset:0;z-index:30;display:grid;place-items:center;background:rgba(5,6,9,.72);backdrop-filter:blur(5px)}
