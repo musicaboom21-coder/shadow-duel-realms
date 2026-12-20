@@ -979,3 +979,20 @@
 @media (max-width: 560px) {
   .rival-detail-portrait { height:min(390px, 48vh); }
 }
+
+/* Campaign detail: render the source image in its natural aspect ratio.
+   The portrait itself must not be a fixed-height cropping container. */
+.rival-detail .rival-detail-portrait {
+  display:block; position:relative; width:100%; height:auto;
+  min-height:0; max-height:none; overflow:visible; align-self:center;
+}
+.rival-detail .rival-detail-portrait img {
+  position:static; inset:auto; display:block; width:100%; height:auto;
+  max-width:100%; max-height:none; object-fit:contain; object-position:center;
+}
+@media (min-width:851px) {
+  .rival-detail { grid-template-columns:minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, .7fr); }
+}
+@media (max-width:560px) {
+  .rival-detail .rival-detail-portrait { grid-row:auto; width:100%; }
+}
