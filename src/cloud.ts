@@ -185,3 +185,13 @@ export async function updateOwnCloudCard(id: string, card: Record<string, unknow
   if (!rows[0]) throw new Error('No se pudo editar la publicación. Comprueba los permisos de la tienda.')
   return rows[0]
 }
+
+export async function removeOwnCloudCard(id: string): Promise<void> {
+  const session = await getSession()
+  const rows = await cloudFetch<CloudCard[]>(`/rest/v1/marketplace_cards?id=eq.${encodeURIComponent(id)}&created_by=eq.${session.user.id}`, {
+    method: 'PATCH',
+    headers: { Prefer: 'return=representation' },
+    body: JSON.stringify({ is_active: false }),
+  }, session)
+  if (!rows[0]) throw new Error('No se pudo retirar la publicación. Comprueba los permisos de la tienda.')
+}
