@@ -94,7 +94,7 @@
 .shop-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:22px;align-items:start; }
 .shop-card { display:flex;flex-direction:column;align-items:center;gap:13px;padding:20px 14px;border:1px solid rgba(176,148,98,.2);background:linear-gradient(145deg,#171923,#0d1017); }
 .shop-card>.card { width:min(100%,132px);zoom:1.19; }
-.shop-card>.card .card-art img { transform:scale(1.15); }
+.shop-card>.card .card-art img { transform:scale(1.30); }
 
 .shop-card h3 { margin:2px 0 0;text-align:center;font-family:Cinzel,Georgia,serif;font-size:14px; }
 .shop-card p { margin:0;color:#d1b478;font-size:10px;letter-spacing:1px; }
