@@ -463,14 +463,18 @@ function App() {
   const [editorError, setEditorError] = useState(cardLibrary.error)
   const [editorNotice, setEditorNotice] = useState('')
 
+  const baseCards = useMemo(() => CARD_POOL.map(card =>
+    savedCards.find(saved => saved.savedKey === `base:${card.id}`) ?? card
+  ), [savedCards])
+  const customCards = savedCards.filter(card => !card.savedKey.startsWith('base:'))
   const cardCatalog = useMemo(() => [
-    ...CARD_POOL.map(card => ({ key: `base:${card.id}`, card })),
-    ...savedCards.map(card => ({ key: `custom:${card.savedKey}`, card })),
+    ...baseCards.map(card => ({ key: `base:${card.id}`, card })),
+    ...savedCards.filter(card => !card.savedKey.startsWith('base:')).map(card => ({ key: `custom:${card.savedKey}`, card })),
     ...cloudInventory.flatMap(entry => {
       const card = cardFromCloud(entry)
       return card ? [{ key: `cloud:${entry.id}`, card }] : []
     }),
-  ], [savedCards, cloudInventory])
+  ], [baseCards, savedCards, cloudInventory])
   const activeDeckEntries = cardCatalog.filter(entry => activeDeckKeys.includes(entry.key))
   const activeDeckCards = activeDeckEntries.map(entry => entry.card)
   useEffect(() => {
@@ -720,8 +724,9 @@ function App() {
     }
 
     const previous = editingKey ? savedCards.find(card => card.savedKey === editingKey) : undefined
+    const base = editingKey?.startsWith('base:') ? CARD_POOL.find(card => `base:${card.id}` === editingKey) : undefined
     const card: SavedCard = {
-      id: previous?.id ?? Date.now(),
+      id: base?.id ?? previous?.id ?? Date.now(),
       savedKey: editingKey ?? crypto.randomUUID(),
       name,
       cardType: draft.cardType,
@@ -735,7 +740,7 @@ function App() {
           ? SPELL_SUBTYPES[draft.spellSubtype].label
           : TRAP_SUBTYPES[draft.trapSubtype].label,
       effect,
-      glyph: previous?.glyph ?? '✦',
+      glyph: previous?.glyph ?? base?.glyph ?? '✦',
       cardCode: cardCode || `SR-${String(savedCards.length + 1).padStart(4, '0')}`,
       rarity: draft.rarity,
       artData: draft.artData || undefined,
@@ -749,7 +754,7 @@ function App() {
     if (persistSavedCards(nextCards)) {
       setDraft(createEmptyDraft())
       setEditingKey(null)
-      setEditorNotice(previous ? 'Carta actualizada y guardada en este navegador.' : 'Carta creada y guardada en este navegador.')
+      setEditorNotice(previous || base ? 'Carta actualizada y guardada en este navegador.' : 'Carta creada y guardada en este navegador.')
     }
   }
 
@@ -829,7 +834,7 @@ function App() {
     setPlayerHand(deck.slice(0, 5))
     setPlayerTurnNumber(1)
     setTotalTurnCount(1)
-    const enemyDeck = makeDeck(2)
+    const enemyDeck = makeDeck(2, baseCards)
     setEnemyHand(enemyDeck.slice(0, 5))
     setPlayerField([])
     setEnemyField([])
@@ -1164,7 +1169,7 @@ function App() {
                 </div>
                 <div className="rival-best-card">
                   <p className="eyebrow">MEJOR CARTA</p>
-                  <CardView card={CARD_POOL.filter(card => isMonsterType(card.cardType))[campaignSelection]} fullSize />
+                  <CardView card={baseCards.filter(card => isMonsterType(card.cardType))[campaignSelection]} fullSize />
                 </div>
               </section>
             </div>
@@ -1207,7 +1212,7 @@ function App() {
                 </div>
                 <div className="rival-best-card">
                   <p className="eyebrow">MEJOR CARTA</p>
-                  <CardView card={CARD_POOL.filter(card => isMonsterType(card.cardType))[duelNowSelection]} fullSize />
+                  <CardView card={baseCards.filter(card => isMonsterType(card.cardType))[duelNowSelection]} fullSize />
                 </div>
               </section>
             </div>
@@ -1225,7 +1230,7 @@ function App() {
           {cloudStatus === 'unconfigured' && <p className="store-notice">La tienda compartida necesita configurar Supabase; las cartas iniciales se pueden comprar en este navegador.</p>}
           {cloudStatus === 'error' && <p className="store-notice" role="alert">No se pudo conectar con la tienda compartida: {cloudError}</p>}
           <div className="shop-grid">
-            {CARD_POOL.map(card => {
+            {baseCards.map(card => {
               const owned = shopOwnedKeys.includes(card.id)
               const price = SHOP_CARD_PRICES[card.id]
               return <article className="shop-card" key={card.id}>
@@ -1473,11 +1478,35 @@ function App() {
           </div>
 
           <section className="saved-cards">
-            <div className="saved-heading"><div><p className="eyebrow">TU COLECCIÓN</p><h3>Cartas guardadas <span>{savedCards.length}</span></h3></div></div>
-            {savedCards.length === 0
+            <div className="saved-heading"><div><p className="eyebrow">ADMINISTRACIÓN</p><h3>Cartas base <span>{baseCards.length}</span></h3></div></div>
+            <p className="empty-collection">Edita las cartas originales. Los cambios se guardan en este navegador.</p>
+            <div className="saved-grid">
+              {baseCards.map(card => {
+                const key = `base:${card.id}`
+                const modified = savedCards.some(saved => saved.savedKey === key)
+                return <article className="saved-card" key={key}>
+                  <CardView card={card} onClick={() => setSelectedCard({ ...card, savedKey: key })} />
+                  <div className="saved-card-actions">
+                    <button type="button" onClick={() => editSavedCard({ ...card, savedKey: key })}>EDITAR</button>
+                    {modified && <button type="button" onClick={() => {
+                      if (window.confirm(`¿Restaurar la carta original "${card.name}"?`)) {
+                        if (persistSavedCards(savedCards.filter(saved => saved.savedKey !== key))) {
+                          resetDraft()
+                          setEditorNotice('Carta base restaurada.')
+                        }
+                      }
+                    }}>RESTAURAR</button>}
+                  </div>
+                </article>
+              })}
+            </div>
+          </section>
+          <section className="saved-cards">
+            <div className="saved-heading"><div><p className="eyebrow">TU COLECCIÓN</p><h3>Cartas guardadas <span>{customCards.length}</span></h3></div></div>
+            {customCards.length === 0
               ? <p className="empty-collection">Todavía no has guardado cartas. Crea una arriba para verla aquí.</p>
               : <div className="saved-grid">
-                {savedCards.map(card => (
+                {customCards.map(card => (
                   <article className="saved-card" key={card.savedKey}>
                     <CardView card={card} onClick={() => setSelectedCard(card)} />
                     <div className="saved-card-actions">
