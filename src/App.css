@@ -91,9 +91,9 @@
 .defeated-rival-card b { color:#a99a7a;font-size:8px;letter-spacing:1.6px; }
 .defeated-rival-card strong { font-family:Cinzel,Georgia,serif;font-size:16px; }
 .store-notice { margin:0 0 18px;padding:12px 14px;border:1px solid rgba(176,148,98,.28);background:rgba(13,15,22,.8);color:#d1c3a2;font-size:12px;line-height:1.6; }
-.shop-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px; }
-.shop-card { display:flex;flex-direction:column;align-items:center;gap:9px;padding:14px 10px;border:1px solid rgba(176,148,98,.2);background:linear-gradient(145deg,#171923,#0d1017); }
-.shop-card>.card { width:min(100%,132px); }
+.shop-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:22px;align-items:start; }
+.shop-card { display:flex;flex-direction:column;align-items:center;gap:13px;padding:20px 14px;border:1px solid rgba(176,148,98,.2);background:linear-gradient(145deg,#171923,#0d1017); }
+.shop-card>.card { width:min(100%,132px);zoom:1.4; }
 .shop-card h3 { margin:2px 0 0;text-align:center;font-family:Cinzel,Georgia,serif;font-size:14px; }
 .shop-card p { margin:0;color:#d1b478;font-size:10px;letter-spacing:1px; }
 .shop-card button { width:100%;height:40px;padding:0 8px;font-size:9px; }
