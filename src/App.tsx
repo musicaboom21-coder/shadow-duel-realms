@@ -458,6 +458,7 @@ function Game() {
   const [activeDeckKeys, setActiveDeckKeys] = useState(() => loadStoredList(DECK_STORAGE_KEY, CARD_POOL.map(card => `base:${card.id}`), 'string'))
   const [deckNotice, setDeckNotice] = useState('')
   const [storeNotice, setStoreNotice] = useState('')
+  const [storeCategory, setStoreCategory] = useState<'all' | 'monsters' | 'spells' | 'traps'>('all')
   const [inspected, setInspected] = useState<{ card: Card; key: string; owned: number } | null>(null)
   const [storeEdit, setStoreEdit] = useState<{ item: CloudCard; card: Card; price: string } | null>(null)
   const [storeEditBusy, setStoreEditBusy] = useState(false)
@@ -1308,41 +1309,72 @@ function Game() {
 
       {screen === 'store' && (
         <section className="campaign-screen store-screen">
-          <div className="section-heading">
-            <div><p className="eyebrow">MERCADO DE CARTAS</p><h2>Tienda</h2></div>
-            <div className="campaign-heading-actions"><span>MONEDAS · {coins.toLocaleString()}</span><button className="secondary-button" onClick={goBack} type="button">← ATRÁS</button></div>
+          <div className="store-heading">
+            <div><p className="eyebrow">SHADOW DUEL REALMS · MERCADO</p><h2>Tienda de Cartas</h2></div>
+            <div className="store-heading-actions"><span className="store-wallet">✦ {coins.toLocaleString()} MONEDAS</span><button className="secondary-button" onClick={goBack} type="button">← ATRÁS</button></div>
           </div>
           {storeNotice && <p className="store-notice" role="status">{storeNotice}</p>}
           {cloudStatus === 'unconfigured' && <p className="store-notice">La tienda compartida necesita configurar Supabase; las cartas iniciales se pueden comprar en este navegador.</p>}
           {cloudStatus === 'error' && <p className="store-notice" role="alert">No se pudo conectar con la tienda compartida: {cloudError}</p>}
-          <div className="inspect-layout"><div className="shop-grid">
-            {baseCards.map(card => {
-              const owned = shopOwnedKeys.includes(card.id)
-              const price = SHOP_CARD_PRICES[card.id]
-              return <article className="shop-card" key={card.id}>
-                <CardView card={card} compact onClick={() => inspectCard(card, `base:${card.id}`)} />
-                
-                <p>{owned ? 'COMPRADA' : `${price} MONEDAS`}</p>
-                <button className="secondary-button" type="button" disabled={owned || cloudStatus === 'ready'} onClick={() => purchaseShopCard(card)}>
-                  {owned ? 'EN TU BIBLIOTECA' : cloudStatus === 'ready' ? 'SOLO LOCAL' : 'COMPRAR'}
+          <div className="store-tabs" role="tablist" aria-label="Categorías de cartas">
+            <button className={storeCategory === 'all' ? 'active' : ''} onClick={() => setStoreCategory('all')} type="button">Todas</button>
+            <button className={storeCategory === 'monsters' ? 'active' : ''} onClick={() => setStoreCategory('monsters')} type="button">Monstruos</button>
+            <button className={storeCategory === 'spells' ? 'active' : ''} onClick={() => setStoreCategory('spells')} type="button">Hechizos</button>
+            <button className={storeCategory === 'traps' ? 'active' : ''} onClick={() => setStoreCategory('traps')} type="button">Trampas</button>
+          </div>
+          <div className="store-layout">
+            <div className="store-catalog">
+              <div className="store-card-grid">
+                {baseCards.filter(card => storeCategory === 'all' || (storeCategory === 'monsters' ? isMonsterType(card.cardType) : storeCategory === 'spells' ? card.cardType === 'spell' : card.cardType === 'trap')).map(card => {
+                  const owned = shopOwnedKeys.includes(card.id)
+                  const price = SHOP_CARD_PRICES[card.id] ?? 100
+                  const active = (inspected?.key ?? `base:${baseCards[0]?.id}`) === `base:${card.id}`
+                  return <article className={`store-tile ${active ? 'selected' : ''}`} key={card.id}>
+                    <CardView card={card} compact onClick={() => setInspected({ card, key: `base:${card.id}`, owned: owned ? 1 : 0 })} />
+                    <p>{owned ? 'EN TU BIBLIOTECA' : `✦ ${price.toLocaleString()}`}</p>
+                    <button className="store-tile-select" type="button" onClick={() => setInspected({ card, key: `base:${card.id}`, owned: owned ? 1 : 0 })}>{active ? 'SELECCIONADA' : 'VER CARTA'}</button>
+                  </article>
+                })}
+                {cloudMarketplace.filter(item => item.created_by !== cloudUserId).map(item => {
+                  const card = cardFromCloud(item)
+                  if (!card || (storeCategory !== 'all' && !(storeCategory === 'monsters' ? isMonsterType(card.cardType) : storeCategory === 'spells' ? card.cardType === 'spell' : card.cardType === 'trap'))) return null
+                  const owned = cloudInventory.some(ownedCard => ownedCard.id === item.id)
+                  const active = inspected?.key === `cloud:${item.id}`
+                  return <article className={`store-tile ${active ? 'selected' : ''}`} key={item.id}>
+                    <CardView card={card} compact onClick={() => setInspected({ card, key: `cloud:${item.id}`, owned: owned ? 1 : 0 })} />
+                    <p>{owned ? 'EN TU BIBLIOTECA' : `✦ ${item.price.toLocaleString()}`}</p>
+                    <button className="store-tile-select" type="button" onClick={() => setInspected({ card, key: `cloud:${item.id}`, owned: owned ? 1 : 0 })}>{active ? 'SELECCIONADA' : 'VER CARTA'}</button>
+                  </article>
+                })}
+              </div>
+            </div>
+            {(() => {
+              const selected = inspected?.card ?? baseCards[0]
+              const selectedKey = inspected?.key ?? (baseCards[0] ? `base:${baseCards[0].id}` : '')
+              const selectedCloudItem = selectedKey.startsWith('cloud:') ? cloudMarketplace.find(item => item.id === selectedKey.slice(6)) : undefined
+              const selectedOwned = selectedKey.startsWith('cloud:') ? cloudInventory.some(item => item.id === selectedKey.slice(6)) : selected ? shopOwnedKeys.includes(selected.id) : false
+              if (!selected) return <aside className="store-detail-panel"><p>No hay cartas disponibles.</p></aside>
+              return <aside className="store-detail-panel">
+                <p className="eyebrow">VISTA PREVIA · CARTA SELECCIONADA</p>
+                <div className="store-featured-card"><CardView card={selected} fullSize disabled /></div>
+                <div className="store-detail-data">
+                  <h3>{selected.name}</h3>
+                  <p><b>Tipo:</b> {CARD_TYPE_LABELS[selected.cardType]}</p>
+                  <p><b>Atributo:</b> <span className={`store-attribute element-${selected.element.toLowerCase()}`}>{ELEMENT_SYMBOLS[selected.element]} {selected.element}</span></p>
+                  {isMonsterType(selected.cardType) && <p><b>Nivel:</b> <span className="store-stars">{'★'.repeat(selected.level ?? Math.max(1, Math.ceil(selected.atk / 700)))}</span></p>}
+                  <p className="store-description-label"><b>Descripción / Efecto</b></p>
+                  <p className="store-description">{selected.effect}</p>
+                  {isMonsterType(selected.cardType) && <p className="store-detail-stats"><b>ATQ {selected.atk.toLocaleString()}</b><b>DEF {selected.def.toLocaleString()}</b></p>}
+                  <p><b>Rareza:</b> {selected.rarity || 'Común'}</p>
+                  <p><b>Poseídas:</b> {selectedOwned ? 'Sí' : 'No'}</p>
+                </div>
+                <button className="store-buy-button" type="button" disabled={selectedOwned || (selectedCloudItem ? cloudStatus !== 'ready' : cloudStatus === 'ready')} onClick={() => selectedCloudItem ? void purchaseCloudShopCard(selectedCloudItem) : void purchaseShopCard(selected)}>
+                  {selectedOwned ? 'EN TU BIBLIOTECA' : `✦ COMPRAR · ${(selectedCloudItem?.price ?? SHOP_CARD_PRICES[selected.id] ?? 100).toLocaleString()} MONEDAS`}
                 </button>
-              </article>
-            })}
-            {cloudMarketplace.filter(item => item.created_by !== cloudUserId).map(item => {
-              const card = cardFromCloud(item)
-              if (!card) return null
-              const owned = cloudInventory.some(ownedCard => ownedCard.id === item.id)
-              return <article className="shop-card" key={item.id}>
-                <CardView card={card} compact onClick={() => inspectCard(card, `cloud:${item.id}`)} />
-                
-                <p>{owned ? 'COMPRADA' : `${item.price} MONEDAS`}</p>
-                <button className="secondary-button" type="button" disabled={owned || cloudStatus !== 'ready'} onClick={() => void purchaseCloudShopCard(item)}>
-                  {owned ? 'EN TU BIBLIOTECA' : 'COMPRAR'}
-                </button>
-              </article>
-            })}
-          </div>{cardInspector()}</div>
-          {cloudMarketplace.some(item => item.created_by === cloudUserId) && <section className="shop-grid">
+              </aside>
+            })()}
+          </div>
+          {cloudMarketplace.some(item => item.created_by === cloudUserId) && <section className="shop-grid store-own-list">
             <h3>Mis publicaciones</h3>
             {cloudMarketplace.filter(item => item.created_by === cloudUserId).map(item => {
               const card = cardFromCloud(item)
@@ -1388,12 +1420,9 @@ function Game() {
                   <small>Se aceptan imágenes JPEG de cualquier dimensión. La ilustración conservará sus proporciones y se adaptará al espacio de arte de la carta.</small>
                 </label>
                 <label>Precio en monedas
-                  <input type="number" min="1" step="1" value={storeCardPrice} onChange={event => setStoreCardPrice(event.target.value)} />
+                  <input type="number" min="1" value={storeCardPrice} onChange={event => setStoreCardPrice(event.target.value)} />
                 </label>
-                {storeImageFile && <p className="store-upload-file">{storeImageFile.name}</p>}
-                <button className="primary-button" type="button" disabled={cloudStatus !== 'ready'} onClick={() => void uploadCardToStore()}>PUBLICAR CARTA</button>
-                {storeNotice && <p className="store-notice" role="status">{storeNotice}</p>}
-                {cloudStatus !== 'ready' && <small>La publicación compartida requiere una conexión configurada con Supabase.</small>}
+                <button className="primary-button" disabled={!storeCardKey || !storeImageFile} onClick={() => void publishStoreCard()} type="button">PUBLICAR CARTA</button>
               </section>
             </div>
           )}
