@@ -479,3 +479,17 @@
 .fd-description>b{font-variant:small-caps;font-size:1.15em}
 .fd-description footer{margin-top:auto;border-top:1px solid #25180c;text-align:right;font-weight:bold;font-size:1.1em}
 .fd-bottom{display:flex;justify-content:space-between;font-size:.7em}
+
+/* Second isolated frame study: artwork above a compact orange stat strip. */
+.fd2-card{box-sizing:border-box;width:min(94vw,420px);aspect-ratio:419/611;display:flex;flex-direction:column;background:#555;border:6px ridge #888;box-shadow:0 3px 12px #0009;font-family:Georgia,'Times New Roman',serif;color:#120900}
+.fd2-art{min-height:0;flex:1;display:grid;place-items:center;overflow:hidden;background:#17111d;border-bottom:6px ridge #777}
+.fd2-art img{width:100%;height:100%;object-fit:cover}
+.fd2-art>b{font-size:5rem;color:#fff}
+.fd2-bottom{height:25%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-around;padding:2% 4% 3%;background:radial-gradient(ellipse at 55% 60%,#ffce4e,#e9980b 65%,#a95405);border:2px solid #b97915}
+.fd2-meta{display:flex;align-items:center;justify-content:center;position:relative;min-height:28%}
+.fd2-stars{display:flex;justify-content:center;gap:2px}
+.fd2-stars span{width:clamp(13px,4vw,25px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:clamp(10px,2.8vw,18px);color:#ffdb32;background:radial-gradient(circle at 35% 30%,#ffd25b,#e23a13 55%,#761a0b);border:1px solid #c88926}
+.fd2-element{position:absolute;right:0;top:0;display:flex;flex-direction:column;align-items:center;justify-content:center;width:2em;height:2em;border-radius:50%;background:#692477;border:2px solid #d0a14b;color:white;font-size:clamp(14px,4vw,24px);line-height:.85}
+.fd2-element small{font-size:.35em;text-transform:uppercase}
+.fd2-stats{display:flex;justify-content:space-between;gap:7%;height:42%;align-items:stretch}
+.fd2-stats span{width:47%;display:grid;place-items:center;background:linear-gradient(110deg,#fff2c9,#e8c77f);border:4px ridge #a76228;box-shadow:0 1px 2px #6a3b0b;font-size:clamp(26px,8vw,49px);line-height:1}
