@@ -388,6 +388,7 @@ function CardView({ card, onClick, compact = false, fullSize = false, faceDown =
         {card.cardType === 'spell' && spellInfo.icon && <span className="card-kind" aria-label={spellInfo.label} title={spellInfo.label}>{spellInfo.icon}</span>}
         {card.cardType === 'trap' && trapInfo.icon && <span className="card-kind" aria-label={trapInfo.label} title={trapInfo.label}>{trapInfo.icon}</span>}
       </span>
+      {!isMonster && <span className="card-stars card-stars-spacer" aria-hidden="true" />}
       {isMonster && <span className="card-stars" aria-label={`${stars} estrellas`}>{Array.from({ length: stars }, (_, index) => <i key={index}>★</i>)}</span>}
       <span className="card-art">{card.artData ? <img src={card.artData} alt={`Ilustración de ${card.name}`} /> : <b>{card.glyph}</b>}</span>
       <span className="card-code">{card.cardCode || 'SHADOW REALMS'} · {(isMonster ? card.rarity || 'Común' : typeDescription).toUpperCase()}</span>
