@@ -460,3 +460,22 @@
   .hand>.card { flex-basis:112px;width:112px; }
   .field-card-dialog { padding:14px; }
 }
+
+/* Isolated visual study; no catalog or game rules are changed. */
+.frame-draft-page{min-height:100vh;display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px;background:#202a36;color:#fff}
+.frame-draft-page h1,.frame-draft-page p{margin:0;text-align:center}
+.frame-draft-page>button{cursor:pointer;padding:8px 16px}
+.frame-draft-card{box-sizing:border-box;width:min(94vw,460px);aspect-ratio:0.69;padding:3.4%;display:flex;flex-direction:column;gap:1%;color:#160e06;font-family:Georgia,'Times New Roman',serif;background:radial-gradient(ellipse at 20% 20%,#f4df9c 0%,transparent 36%),radial-gradient(ellipse at 75% 60%,#eed797 0%,transparent 40%),linear-gradient(135deg,#bc8e34,#e5c46c 40%,#b88a30 80%,#e2c273);border:5px solid #b58a37;box-shadow:0 0 18px #05090e,inset 0 0 10px #765019}
+.fd-heading{display:flex;align-items:center;justify-content:space-between;border:3px ridge #e5cc83;padding:1% 2%;height:8%;font-variant:small-caps;font-size:clamp(19px,4.7vw,34px);line-height:1}
+.fd-element{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:50%;background:#c5211c;color:white;width:1.8em;height:1.8em;font-size:.8em;border:2px solid #5b2017;line-height:.8}
+.fd-element small{font-size:.38em}
+.fd-stars{display:flex;justify-content:flex-end;gap:3px;height:5%;align-items:center;padding-right:4%}
+.fd-stars span{background:radial-gradient(circle at 35% 30%,#ffac3a,#b41e13 70%,#4c1a13);border-radius:50%;color:#ffe13a;line-height:1.25;text-align:center;width:1.25em}
+.fd-art{aspect-ratio:1;box-sizing:border-box;width:90%;align-self:center;border:7px ridge #566677;background:#332715;display:grid;place-items:center;box-shadow:0 2px 5px #44300f;overflow:hidden}
+.fd-art img{width:100%;height:100%;object-fit:cover}
+.fd-art>b{font-size:5em;color:#ffbd45}
+.fd-code{text-align:right;font-size:.72em;padding-right:4%}
+.fd-description{flex:1;background:linear-gradient(125deg,#f4ead5,#e9d9b6);border:4px ridge #c27b3a;box-shadow:0 1px 3px #6c4017;padding:2%;display:flex;flex-direction:column;font-size:clamp(13px,3vw,19px);line-height:1.12}
+.fd-description>b{font-variant:small-caps;font-size:1.15em}
+.fd-description footer{margin-top:auto;border-top:1px solid #25180c;text-align:right;font-weight:bold;font-size:1.1em}
+.fd-bottom{display:flex;justify-content:space-between;font-size:.7em}
