@@ -472,6 +472,7 @@ function Game() {
   const [storeCardPrice, setStoreCardPrice] = useState('100')
   const storeFileInput = useRef<HTMLInputElement>(null)
   const [shopOwnedKeys, setShopOwnedKeys] = useState(() => loadStoredList<number>('shadow-shop-owned', [], 'number'))
+  const [attackTargeting, setAttackTargeting] = useState<DuelCard | null>(null)
   const [selectedFieldCard, setSelectedFieldCard] = useState<DuelCard | null>(null)
   const [deckCardPrompt, setDeckCardPrompt] = useState<{ card: Card; key: string; add: boolean } | null>(null)
   const resultProcessed = useRef(false)
@@ -1041,8 +1042,12 @@ function Game() {
     }
   }
 
-  function playerAttack(attacker: DuelCard) {
+  function playerAttack(attacker: DuelCard, targetId?: number) {
     if (turn !== 'player' || phase !== 'Batalla' || attacker.position !== 'attack' || attackedCardIds.includes(attacker.boardId)) return
+    if (!playerField.some(card => card.boardId === attacker.boardId)) return
+    const target = enemyField.find(card => card.boardId === targetId)
+    if (enemyField.length > 0 && !target) return
+    if (enemyField.length === 0 && targetId !== undefined) return
     setAttackedCardIds(current => [...current, attacker.boardId])
     if (enemyField.length === 0) {
       const damage = attacker.atk + (attacker.element === 'Luz' ? 100 : 0)
@@ -1050,7 +1055,7 @@ function Game() {
       setLog(`${attacker.name} infligió ${damage} puntos directos.`)
       return
     }
-    const defender = enemyField[0]
+    const defender = target!
     const attack = attacker.element === 'Luz' && defender.element === 'Oscuridad' ? attacker.atk + 300 : attacker.atk
     const defenderPosition = defender.position ?? 'attack'
     const defense = defenderPosition === 'attack' ? defender.atk : defender.def
@@ -1077,8 +1082,19 @@ function Game() {
 
   function attackSelectedFieldCard() {
     if (!selectedFieldCard) return
-    playerAttack(selectedFieldCard)
+    if (enemyField.length === 0) {
+      playerAttack(selectedFieldCard)
+    } else {
+      setAttackTargeting(selectedFieldCard)
+      setLog('Selecciona en el campo al monstruo rival que deseas atacar.')
+    }
     setSelectedFieldCard(null)
+  }
+
+  function selectAttackTarget(target: DuelCard) {
+    if (!attackTargeting) return
+    playerAttack(attackTargeting, target.boardId)
+    setAttackTargeting(null)
   }
 
   function endTurn() {
@@ -1740,10 +1756,11 @@ function Game() {
               {Array.from({ length: 5 }, (_, index) => {
                 const card = enemyField[index]
                 return <div className={`board-slot ${card?.position === 'defense' ? 'defense-slot' : ''} ${card ? 'filled' : ''}`} key={index}>
-                  {card && <CardView card={card} compact faceDown={card.faceDown} onClick={card.faceDown ? undefined : () => setSelectedFieldCard(card)} />}
+                  {card && <CardView card={card} compact faceDown={card.faceDown} onClick={attackTargeting ? () => selectAttackTarget(card) : card.faceDown ? undefined : () => setSelectedFieldCard(card)} />}
                 </div>
               })}
             </div>
+            {attackTargeting && <div className="phase-bar"><b>Selecciona un monstruo rival para atacar</b><button type="button" onClick={() => setAttackTargeting(null)}>Cancelar</button></div>}
             <div className={`phase-bar ${turn}`}><span>TURNO TOTAL {totalTurnCount}</span><b>{phase}</b></div>
             <div className="field monster-field player-field" aria-label="Cinco zonas de monstruos del jugador">
               {Array.from({ length: 5 }, (_, index) => {
@@ -1813,7 +1830,7 @@ function Game() {
                   && turn === 'player'
                   && phase === 'Batalla'
                   && !attackedCardIds.includes(selectedFieldCard.boardId)
-                  && <button className="primary-button field-card-attack" type="button" onClick={attackSelectedFieldCard}>ATACAR</button>}
+                  && <button className="primary-button field-card-attack" type="button" onClick={attackSelectedFieldCard}>{enemyField.length === 0 ? 'ATAQUE DIRECTO' : 'ATACAR'}</button>}
               </section>
             </div>
           )}
