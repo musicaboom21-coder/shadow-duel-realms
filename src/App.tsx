@@ -1517,12 +1517,13 @@ function Game() {
           <div className="store-layout">
             <div className="store-catalog">
               <div className="store-card-grid">
-                {baseCards.filter(card => (card.shopPrice ?? SHOP_CARD_PRICES[card.id] ?? 100) > 0).filter(card => storeCategory === 'all' || (storeCategory === 'monsters' ? isMonsterType(card.cardType) : storeCategory === 'spells' ? card.cardType === 'spell' : card.cardType === 'trap')).map(card => {
+                {[...baseCards, ...customCards.filter(card => (card.shopPrice ?? 0) > 0)].filter(card => (card.shopPrice ?? SHOP_CARD_PRICES[card.id] ?? 100) > 0).filter(card => storeCategory === 'all' || (storeCategory === 'monsters' ? isMonsterType(card.cardType) : storeCategory === 'spells' ? card.cardType === 'spell' : card.cardType === 'trap')).map(card => {
+                  const key = card.savedKey && !card.savedKey.startsWith('base:') && !card.savedKey.startsWith('base-created:') ? `custom:${card.savedKey}` : (card.savedKey ?? `base:${card.id}`)
                   const owned = shopOwnedKeys.includes(card.id)
                   const price = card.shopPrice ?? SHOP_CARD_PRICES[card.id] ?? 100
-                  const active = (inspected?.key ?? `base:${baseCards[0]?.id}`) === `base:${card.id}`
+                  const active = (inspected?.key ?? `base:${baseCards[0]?.id}`) === key
                   return <article className={`store-tile ${active ? 'selected' : ''}`} key={card.id}>
-                    <CardView card={card} compact onClick={() => setInspected({ card, key: `base:${card.id}`, owned: owned ? 1 : 0 })} />
+                    <CardView card={card} compact onClick={() => setInspected({ card, key, owned: owned ? 1 : 0 })} />
                     <p>{owned ? 'EN TU BIBLIOTECA' : `✦ ${price.toLocaleString()}`}</p>
                     <button className="store-tile-select" type="button" onClick={() => setInspected({ card, key: `base:${card.id}`, owned: owned ? 1 : 0 })}>{active ? 'SELECCIONADA' : 'VER CARTA'}</button>
                   </article>
