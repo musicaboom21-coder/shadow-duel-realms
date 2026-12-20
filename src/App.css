@@ -885,3 +885,31 @@
   }
   .deck-screen .deck-column:nth-child(2) .deck-card-item { padding:8px !important; }
 }
+
+
+/* Shadow Duel Realms — colores tomados de las muestras aprobadas */
+.card-normal { background: linear-gradient(145deg,#e7c86f 0%,#b98d43 48%,#e6c978 100%); }
+.card-effect { background: linear-gradient(145deg,#d98a5f 0%,#a85f3e 50%,#e0a17b 100%); }
+.card-fusion { background: linear-gradient(145deg,#a875b9 0%,#68417f 50%,#bd8bca 100%); }
+.card-ritual { background: linear-gradient(145deg,#7ca9dc 0%,#426fa9 50%,#9bbce4 100%); }
+.card-synchro { background: linear-gradient(145deg,#e0784e 0%,#a83e2c 50%,#ed956a 100%); }
+.card-pendulum { background: linear-gradient(145deg,#c6c65a 0%,#8d9c36 50%,#d6d57b 100%); }
+.card-spell,.card-spell.spell-normal { background: linear-gradient(145deg,#75c8bd 0%,#3e928d 50%,#9bddd4 100%); }
+.card-trap,.card-trap.trap-continuous,.card-trap.trap-counter { background: linear-gradient(145deg,#e276ad 0%,#b93c7e 50%,#eea1c5 100%); }
+.card-link {
+  background-color:#17618d;
+  background-image:
+    linear-gradient(30deg,transparent 24%,rgba(111,218,255,.34) 25%,rgba(111,218,255,.34) 26%,transparent 27%,transparent 74%,rgba(111,218,255,.34) 75%,rgba(111,218,255,.34) 76%,transparent 77%),
+    linear-gradient(150deg,transparent 24%,rgba(111,218,255,.28) 25%,rgba(111,218,255,.28) 26%,transparent 27%,transparent 74%,rgba(111,218,255,.28) 75%,rgba(111,218,255,.28) 76%,transparent 77%),
+    linear-gradient(90deg,rgba(28,117,164,.85) 2px,transparent 2px),
+    linear-gradient(145deg,#2a9ac7,#07517f 55%,#55b6d4);
+  background-size:28px 48px,28px 48px,28px 48px,auto;
+  border-color:#3b9cc4;color:#071b2b;
+}
+.card-divine-god {
+  background:linear-gradient(145deg,#258ce0 0%,#0750a2 48%,#48b5f4 100%) !important;
+  border-color:#5fc5ff !important;
+  box-shadow:0 8px 18px rgba(0,0,0,.4),inset 0 0 0 2px rgba(190,232,255,.55),0 0 14px rgba(25,137,230,.35);
+  color:#061b35;
+}
+.card-divine-god::before { border-color:rgba(7,55,112,.7); }
