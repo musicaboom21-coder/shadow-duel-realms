@@ -1759,7 +1759,7 @@ function Game() {
                   && turn === 'player'
                   && phase === 'Batalla'
                   && !attackedCardIds.includes(selectedFieldCard.boardId)
-                  && <button className="primary-button field-card-attack" type="button" onClick={attackSelectedFieldCard}>ATACAR</button>
+                  && <button className="primary-button field-card-attack" type="button" onClick={attackSelectedFieldCard}>ATACAR</button>}
               </section>
             </div>
           )}
