@@ -411,18 +411,19 @@ export default function App() {
 function CardFrameDraft() {
   const card = CARD_POOL[1]
   const [original, setOriginal] = useState(false)
+  const stars = card.level ?? Math.max(1, Math.ceil(card.atk / 700))
   return <main className="frame-draft-page">
-    <h1>Laboratorio de cartas — borrador</h1>
+    <h1>Laboratorio de cartas — diseño 2</h1>
     <p>Vista de prueba: {card.name}. El catálogo original no se modifica.</p>
     <button type="button" onClick={() => setOriginal(!original)}>{original ? 'Ver borrador' : 'Ver carta original'}</button>
-    {original ? <CardView card={card} fullSize /> : <article className="frame-draft-card">
-      <header className="fd-heading"><strong>{card.name}</strong><span className="fd-element"><small>FIRE</small>{ELEMENT_SYMBOLS[card.element]}</span></header>
-      <div className="fd-stars">{Array.from({length: card.level ?? Math.max(1, Math.ceil(card.atk / 700))}, (_, i) => <span key={i}>★</span>)}</div>
-      <div className="fd-art">{card.artData ? <img src={card.artData} alt={card.name}/> : <b>{card.glyph}</b>}</div>
-      <div className="fd-code">{card.cardCode || 'SHADOW REALMS'}</div>
-      <section className="fd-description"><b>[{card.race || 'Guardián'}]</b><div>{card.effect}</div><footer>ATK/ {card.atk} &nbsp; DEF/ {card.def}</footer></section>
-      <div className="fd-bottom">{card.rarity || 'Común'} <span>Shadow Duel Realms</span></div>
+    {original ? <CardView card={card} fullSize /> : <article className="fd2-card">
+      <div className="fd2-art">{card.artData ? <img src={card.artData} alt={card.name}/> : <b>{card.glyph}</b>}</div>
+      <div className="fd2-bottom">
+        <div className="fd2-meta"><div className="fd2-stars">{Array.from({length: stars}, (_, i) => <span key={i}>★</span>)}</div><span className="fd2-element" title={card.element}><small>{card.element}</small>{ELEMENT_SYMBOLS[card.element]}</span></div>
+        <div className="fd2-stats"><span>{card.atk}</span><span>{card.def}</span></div>
+      </div>
     </article>}
+    <p>ATQ / DEF · {card.name}</p>
   </main>
 }
 
