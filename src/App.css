@@ -493,3 +493,24 @@
 .fd2-element small{font-size:.35em;text-transform:uppercase}
 .fd2-stats{display:flex;justify-content:space-between;gap:7%;height:42%;align-items:stretch}
 .fd2-stats span{width:47%;display:grid;place-items:center;background:linear-gradient(110deg,#fff2c9,#e8c77f);border:4px ridge #a76228;box-shadow:0 1px 2px #6a3b0b;font-size:clamp(26px,8vw,49px);line-height:1}
+
+/* Approved frame, shared by collection, store and duel. */
+.card:has(.v2-art){box-sizing:border-box;display:flex;flex-direction:column;gap:0;padding:0;overflow:hidden;border:4px ridge #888;border-radius:0;background:#555;color:#160e06;aspect-ratio:419/611;box-shadow:0 2px 5px #0008;font-family:Georgia,'Times New Roman',serif;position:relative}
+.card .v2-art{display:grid;place-items:center;position:relative;flex:1;min-height:0;width:100%;overflow:hidden;background:#201525;border-bottom:4px ridge #777}
+.card .v2-art img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.card .v2-art>b{font-size:3em;color:#fff}
+.card .v2-name{position:absolute;top:0;left:0;right:0;background:#19131bd9;color:#fff4d2;text-align:center;font-weight:bold;padding:3px;font-size:clamp(9px,1.4vw,18px);line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .v2-strip{box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-around;gap:3%;height:24%;width:100%;padding:2% 3%;background:radial-gradient(ellipse at 55% 60%,#ffce4e,#e9980b 65%,#a95405);border:1px solid #b97915}
+.card .v2-meta{display:flex;align-items:center;justify-content:center;position:relative;min-height:30%;width:100%}
+.card .v2-stars{display:flex;justify-content:center;gap:1px;max-width:75%}
+.card .v2-stars i{font-style:normal;display:grid;place-items:center;aspect-ratio:1;width:clamp(7px,1.7vw,19px);border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd25b,#e23a13 55%,#761a0b);color:#ffdb32;font-size:clamp(6px,1.3vw,14px);line-height:1}
+.card .v2-element{position:absolute;right:0;display:grid;place-items:center;border:1px solid #d0a14b;border-radius:50%;width:1.5em;height:1.5em;color:white;font-size:clamp(9px,2vw,20px);line-height:1}
+.card .v2-stats{display:flex;gap:6%;width:100%;height:48%;align-items:stretch}
+.card .v2-stats span{display:grid;place-items:center;width:47%;background:linear-gradient(110deg,#fff2c9,#e8c77f);border:2px ridge #a76228;font-size:clamp(12px,2.5vw,32px);line-height:1;color:#120900}
+.card .v2-kind,.card .v2-effect{font-size:clamp(8px,1.2vw,14px);text-align:center;overflow:hidden;max-width:100%}
+.card .v2-details{width:100%;box-sizing:border-box;background:#f1dfb7;padding:4px;font-size:12px;line-height:1.2;text-align:left;color:#201509}
+.card.full-size:has(.v2-art){aspect-ratio:auto;min-height:0}
+.card.full-size .v2-art{aspect-ratio:1;flex:none}
+.card.full-size .v2-strip{height:auto;min-height:65px}
+.card.full-size .v2-name{font-size:18px}
+.card.full-size .v2-stats span{font-size:26px}
