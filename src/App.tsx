@@ -239,8 +239,8 @@ function resizeCardArt(file: File): Promise<string> {
 
 function formatStoreCardImage(file: File): Promise<File> {
   return new Promise((resolve, reject) => {
-    if (file.type !== 'image/jpeg') {
-      reject(new Error('La carta debe estar en formato JPEG.'))
+    if (!file.type.startsWith('image/')) {
+      reject(new Error('Selecciona un archivo de imagen válido.'))
       return
     }
     if (file.size > 15 * 1024 * 1024) {
@@ -248,13 +248,13 @@ function formatStoreCardImage(file: File): Promise<File> {
       return
     }
 
-    // Validar que el JPEG pueda abrirse sin alterar sus dimensiones ni su contenido.
+    // Validar que el archivo sea una imagen que el navegador pueda abrir, sin convertirla ni alterar sus dimensiones.
     const objectUrl = URL.createObjectURL(file)
     const image = new Image()
     image.onload = () => {
       URL.revokeObjectURL(objectUrl)
       if (!image.naturalWidth || !image.naturalHeight) {
-        reject(new Error('La imagen JPEG no tiene dimensiones válidas.'))
+        reject(new Error('La imagen no tiene dimensiones válidas.'))
         return
       }
       resolve(file)
@@ -658,7 +658,7 @@ function Game() {
 
   async function uploadCardToStore() {
     if (!storeImageFile || !storeCardKey) {
-      setStoreNotice('Selecciona una carta de tu colección y un archivo JPEG.')
+      setStoreNotice('Selecciona una carta de tu colección y un archivo de imagen.')
       return
     }
     if (cloudStatus !== 'ready') {
@@ -1611,7 +1611,7 @@ function Game() {
           </section>
           </div>{cardInspector()}</div>
           <section className="editor-store-entry">
-            <div><p className="eyebrow">MERCADO COMPARTIDO</p><h3>SUBIR A TIENDA</h3><p>Publica una carta de tu colección con una imagen JPEG y un precio.</p></div>
+            <div><p className="eyebrow">MERCADO COMPARTIDO</p><h3>SUBIR A TIENDA</h3><p>Publica una carta de tu colección con una imagen de cualquier formato y un precio.</p></div>
             <button className="secondary-button" type="button" onClick={() => {
               setStoreNotice('')
               navigateTo('store')
