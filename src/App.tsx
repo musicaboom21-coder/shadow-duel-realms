@@ -23,6 +23,7 @@ type Card = {
   artData?: string
   spellSubtype?: SpellSubtype
   trapSubtype?: TrapSubtype
+  savedKey?: string
 }
 
 type DuelCard = Card & { boardId: number; position?: 'attack' | 'defense'; faceDown?: boolean }
@@ -482,21 +483,23 @@ function Game() {
   const [selectedCard, setSelectedCard] = useState<SavedCard | null>(null)
   const [draft, setDraft] = useState<CardDraft>(createEmptyDraft)
   const [editingKey, setEditingKey] = useState<string | null>(null)
+  const [newCardDestination, setNewCardDestination] = useState<'base' | 'library'>('library')
   const [editorError, setEditorError] = useState(cardLibrary.error)
   const [editorNotice, setEditorNotice] = useState('')
 
-  const baseCards = useMemo(() => CARD_POOL.map(card =>
-    savedCards.find(saved => saved.savedKey === `base:${card.id}`) ?? card
-  ), [savedCards])
-  const customCards = savedCards.filter(card => !card.savedKey.startsWith('base:'))
+  const baseCards = useMemo(() => [
+    ...CARD_POOL.map(card => savedCards.find(saved => saved.savedKey === `base:${card.id}`) ?? card),
+    ...savedCards.filter(card => card.savedKey.startsWith('base-created:')),
+  ], [savedCards])
+  const customCards = savedCards.filter(card => !card.savedKey.startsWith('base:') && !card.savedKey.startsWith('base-created:'))
   const cardCatalog = useMemo(() => [
-    ...baseCards.map(card => ({ key: `base:${card.id}`, card })),
-    ...savedCards.filter(card => !card.savedKey.startsWith('base:')).map(card => ({ key: `custom:${card.savedKey}`, card })),
+    ...baseCards.map(card => ({ key: card.savedKey ?? `base:${card.id}`, card })),
+    ...customCards.map(card => ({ key: `custom:${card.savedKey}`, card })),
     ...cloudInventory.flatMap(entry => {
       const card = cardFromCloud(entry)
       return card ? [{ key: `cloud:${entry.id}`, card }] : []
     }),
-  ], [baseCards, savedCards, cloudInventory])
+  ], [baseCards, customCards, cloudInventory])
   const activeDeckEntries = cardCatalog.filter(entry => activeDeckKeys.includes(entry.key))
   const activeDeckCards = activeDeckEntries.map(entry => entry.card)
   useEffect(() => {
@@ -814,7 +817,7 @@ function Game() {
     const base = editingKey?.startsWith('base:') ? CARD_POOL.find(card => `base:${card.id}` === editingKey) : undefined
     const card: SavedCard = {
       id: base?.id ?? previous?.id ?? Date.now(),
-      savedKey: editingKey ?? crypto.randomUUID(),
+      savedKey: editingKey ?? (newCardDestination === 'base' ? `base-created:${crypto.randomUUID()}` : crypto.randomUUID()),
       name,
       cardType: draft.cardType,
       element: draft.element,
@@ -841,7 +844,8 @@ function Game() {
     if (persistSavedCards(nextCards)) {
       setDraft(createEmptyDraft())
       setEditingKey(null)
-      setEditorNotice(previous || base ? 'Carta actualizada y guardada en este navegador.' : 'Carta creada y guardada en este navegador.')
+      setNewCardDestination('library')
+      setEditorNotice(previous || base ? 'Carta actualizada y guardada en este navegador.' : `Carta creada y guardada en ${newCardDestination === 'base' ? 'las cartas base del juego' : 'La Biblioteca'}.`)
     }
   }
 
@@ -864,6 +868,7 @@ function Game() {
       trapSubtype: card.trapSubtype ?? 'normal',
     })
     setEditingKey(card.savedKey)
+    setNewCardDestination(card.savedKey.startsWith('base-created:') || card.savedKey.startsWith('base:') ? 'base' : 'library')
     setEditorError('')
     setEditorNotice('')
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -878,6 +883,7 @@ function Game() {
   function resetDraft() {
     setDraft(createEmptyDraft())
     setEditingKey(null)
+    setNewCardDestination('library')
     setEditorError('')
     setEditorNotice('')
   }
@@ -1498,9 +1504,15 @@ function Game() {
           <div className="editor-layout">
             <form className="editor-form" onSubmit={event => { event.preventDefault(); saveDraft() }}>
               <div className="editor-form-title">
-                <div><h3>{editingKey ? 'Editar carta' : 'Crear una carta'}</h3><p>Los cambios se guardan en este navegador.</p></div>
+                <div><h3>{editingKey ? 'Editar carta' : 'Crear una carta'}</h3><p>Elige dónde guardar las cartas nuevas.</p></div>
                 <button className="editor-reset" onClick={resetDraft} type="button">NUEVA</button>
               </div>
+              {!editingKey && <label className="editor-destination">Guardar en
+                <select value={newCardDestination} onChange={event => setNewCardDestination(event.target.value as 'base' | 'library')}>
+                  <option value="base">Cartas base del juego</option>
+                  <option value="library">La Biblioteca</option>
+                </select>
+              </label>}
               <div className="editor-fields">
                 <label>Nombre de la carta
                   <input value={draft.name} maxLength={36} onChange={event => setDraft(current => ({ ...current, name: event.target.value }))} placeholder="Ej. Guardián del crepúsculo" required />
@@ -1624,8 +1636,8 @@ function Game() {
             <p className="empty-collection">Edita las cartas originales. Los cambios se guardan en este navegador.</p>
             <div className="saved-grid">
               {baseCards.map(card => {
-                const key = `base:${card.id}`
-                const modified = savedCards.some(saved => saved.savedKey === key)
+                const key = card.savedKey ?? `base:${card.id}`
+                const modified = key.startsWith('base:') && savedCards.some(saved => saved.savedKey === key)
                 return <article className="saved-card" key={key}>
                   <CardView card={card} onClick={() => { inspectCard(card, key) }} />
                   <div className="saved-card-actions">
