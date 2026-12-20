@@ -1024,3 +1024,7 @@
   .rival-detail .rival-best-card { grid-column:1; }
   .rival-detail .rival-detail-portrait { grid-row:auto; }
 }
+
+/* Selected best card in the duelist editor only; match the enlarged view's width. */
+.admin-best-card-preview { width:min(100%,360px); margin:12px auto; }
+.admin-best-card-preview > .card.full-size { width:100%; max-width:100%; height:auto; aspect-ratio:1388 / 2026; min-width:0; }
