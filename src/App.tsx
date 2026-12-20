@@ -526,7 +526,7 @@ function Game() {
     const owned = key.startsWith('cloud:')
       ? cloudInventory.filter(item => item.id === key.slice(6)).length
       : key.startsWith('base:')
-        ? (shopOwnedKeys.includes(card.id) ? 2 : 1)
+        ? (shopOwnedKeys.includes(card.id) ? 1 : 0)
         : savedCards.filter(item => item.savedKey === key.slice(7)).length
     setInspected({ card, key, owned })
   }
@@ -1565,7 +1565,7 @@ function Game() {
                 const key = `base:${card.id}`
                 const modified = savedCards.some(saved => saved.savedKey === key)
                 return <article className="saved-card" key={key}>
-                  <CardView card={card} onClick={() => setSelectedCard({ ...card, savedKey: key })} />
+                  <CardView card={card} onClick={() => { inspectCard(card, key); setSelectedCard({ ...card, savedKey: key }) }} />
                   <div className="saved-card-actions">
                     <button type="button" onClick={() => editSavedCard({ ...card, savedKey: key })}>EDITAR</button>
                     {modified && <button type="button" onClick={() => {
@@ -1588,7 +1588,7 @@ function Game() {
               : <div className="saved-grid">
                 {customCards.map(card => (
                   <article className="saved-card" key={card.savedKey}>
-                    <CardView card={card} onClick={() => setSelectedCard(card)} />
+                    <CardView card={card} onClick={() => { inspectCard(card, `custom:${card.savedKey}`); setSelectedCard(card) }} />
                     <div className="saved-card-actions">
                       <button type="button" onClick={() => editSavedCard(card)}>EDITAR</button>
                       <button type="button" onClick={() => deleteSavedCard(card)}>ELIMINAR</button>
@@ -1617,10 +1617,10 @@ function Game() {
         >
           <section className="card-lightbox-content" role="dialog" aria-modal="true" aria-labelledby="card-lightbox-title">
             <div className="card-lightbox-heading">
-              <div><p className="eyebrow">VISTA AMPLIADA</p><h2 id="card-lightbox-title">{selectedCard.name}</h2></div>
+              <div><p className="eyebrow">VISTA AMPLIADA</p><h2 id="card-lightbox-title">Detalles de la carta</h2></div>
               <button type="button" className="card-lightbox-close" onClick={() => setSelectedCard(null)} aria-label="Cerrar carta ampliada">×</button>
             </div>
-            <CardView card={selectedCard} fullSize />
+            <div className="inspect-layout"><CardView card={selectedCard} fullSize />{cardInspector()}</div>
           </section>
         </div>
       )}
