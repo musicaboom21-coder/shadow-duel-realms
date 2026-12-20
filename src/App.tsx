@@ -1363,7 +1363,7 @@ function Game() {
                 <option value="">Carta predeterminada</option>
                 {cardCatalog.map(({ key, card }) => <option key={key} value={key}>{card.name}</option>)}
               </select></label>
-              {adminDraft.bestCardKey && cardCatalog.find(e => e.key === adminDraft.bestCardKey) && <CardView card={cardCatalog.find(e => e.key === adminDraft.bestCardKey)!.card} fullSize onClick={() => setSelectedCard(cardCatalog.find(e => e.key === adminDraft.bestCardKey)!.card)} />}
+              {adminDraft.bestCardKey && cardCatalog.find(e => e.key === adminDraft.bestCardKey) && <div className="admin-best-card-preview"><CardView card={cardCatalog.find(e => e.key === adminDraft.bestCardKey)!.card} fullSize onClick={() => setSelectedCard(cardCatalog.find(e => e.key === adminDraft.bestCardKey)!.card)} /></div>}
               <h3>Deck del oponente</h3>
               <label><input type="checkbox" checked={adminDraft.deck === null} onChange={e => setAdminDraft({ ...adminDraft, deck: e.target.checked ? null : baseCards.map(c => c.savedKey ?? `base:${c.id}`) })} /> Usar deck base</label>
               {adminDraft.deck !== null && <div className="admin-deck">
