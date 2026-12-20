@@ -703,6 +703,7 @@ function Game() {
 
     const owned: SavedCard = {
       ...card,
+      shopPrice: 0,
       id: Date.now(),
       savedKey: `store-${crypto.randomUUID()}`,
       cardCode: `SR-${String(savedCards.length + 1).padStart(4, '0')}`,
