@@ -694,7 +694,7 @@ function Game() {
   }
 
   function purchaseShopCard(card: Card) {
-    const price = card.shopPrice ?? SHOP_CARD_PRICES[card.id] ?? 100
+    const price = card.shopPrice ?? 0
     if (!price || shopOwnedKeys.includes(card.id)) return
     if (coins < price) {
       setStoreNotice(`Necesitas ${price - coins} monedas más para comprar ${card.name}.`)
@@ -961,7 +961,7 @@ function Game() {
       trapSubtype: card.trapSubtype ?? 'normal',
     })
     setEditingKey(card.savedKey)
-    const price = card.shopPrice ?? (card.savedKey.startsWith('base:') ? (SHOP_CARD_PRICES[card.id] ?? 100) : 0)
+    const price = card.shopPrice ?? 0
     setOfferInShop(price > 0); setOfferPrice(String(price || 100))
     setNewCardDestination(card.savedKey.startsWith('base-created:') || card.savedKey.startsWith('base:') ? 'base' : 'library')
     setEditorError('')
@@ -1517,10 +1517,10 @@ function Game() {
           <div className="store-layout">
             <div className="store-catalog">
               <div className="store-card-grid">
-                {[...baseCards, ...customCards.filter(card => (card.shopPrice ?? 0) > 0)].filter(card => (card.shopPrice ?? SHOP_CARD_PRICES[card.id] ?? 100) > 0).filter(card => storeCategory === 'all' || (storeCategory === 'monsters' ? isMonsterType(card.cardType) : storeCategory === 'spells' ? card.cardType === 'spell' : card.cardType === 'trap')).map(card => {
+                {[...baseCards, ...customCards.filter(card => (card.shopPrice ?? 0) > 0)].filter(card => (card.shopPrice ?? 0) > 0).filter(card => storeCategory === 'all' || (storeCategory === 'monsters' ? isMonsterType(card.cardType) : storeCategory === 'spells' ? card.cardType === 'spell' : card.cardType === 'trap')).map(card => {
                   const key = card.savedKey && !card.savedKey.startsWith('base:') && !card.savedKey.startsWith('base-created:') ? `custom:${card.savedKey}` : (card.savedKey ?? `base:${card.id}`)
                   const owned = shopOwnedKeys.includes(card.id)
-                  const price = card.shopPrice ?? SHOP_CARD_PRICES[card.id] ?? 100
+                  const price = card.shopPrice ?? 0
                   const active = (inspected?.key ?? `base:${baseCards[0]?.id}`) === key
                   return <article className={`store-tile ${active ? 'selected' : ''}`} key={card.id}>
                     <CardView card={card} compact onClick={() => setInspected({ card, key, owned: owned ? 1 : 0 })} />
@@ -1542,8 +1542,8 @@ function Game() {
               </div>
             </div>
             {(() => {
-              const selected = inspected?.card ?? baseCards[0]
-              const selectedKey = inspected?.key ?? (baseCards[0] ? `base:${baseCards[0].id}` : '')
+              const selected = inspected?.card
+              const selectedKey = inspected?.key ?? ''
               const selectedCloudItem = selectedKey.startsWith('cloud:') ? cloudMarketplace.find(item => item.id === selectedKey.slice(6)) : undefined
               const selectedOwned = selectedKey.startsWith('cloud:') ? cloudInventory.some(item => item.id === selectedKey.slice(6)) : selected ? shopOwnedKeys.includes(selected.id) : false
               if (!selected) return <aside className="store-detail-panel"><p>No hay cartas disponibles.</p></aside>
