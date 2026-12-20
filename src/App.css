@@ -540,3 +540,223 @@
  .store-featured-card { width:min(100%,250px); }
  .store-catalog { max-height:none;padding:9px; }
 }
+
+
+/* Plantilla universal Shadow Duel Realms: marco oscuro violeta inspirado en la referencia */
+.card {
+  position:relative;
+  isolation:isolate;
+  box-sizing:border-box;
+  flex:none;
+  align-self:start;
+  min-height:0;
+  width:186px;
+  height:272px;
+  aspect-ratio:459 / 669;
+  padding:7px;
+  display:grid;
+  grid-template-rows:20px 11px minmax(0,1fr) 10px 55px;
+  gap:3px;
+  overflow:hidden;
+  border:3px solid #21142f;
+  border-radius:5px;
+  background:
+    linear-gradient(135deg,rgba(178,128,255,.55),transparent 18%,transparent 78%,rgba(95,43,160,.65)),
+    linear-gradient(145deg,#38204f 0%,#100d1d 48%,#4b2369 100%);
+  color:#171321;
+  text-align:left;
+  box-shadow:0 8px 18px rgba(0,0,0,.48),inset 0 0 0 2px #9a72c4,inset 0 0 0 4px #21152d;
+  font-family:Georgia,'Times New Roman',serif;
+  transition:transform .18s,filter .18s;
+}
+.card::before {
+  content:'';
+  position:absolute;
+  z-index:3;
+  inset:4px;
+  border:1px solid rgba(218,184,255,.82);
+  border-radius:2px;
+  box-shadow:inset 0 0 12px rgba(160,89,255,.22),0 0 8px rgba(130,70,220,.2);
+  pointer-events:none;
+}
+.card::after {
+  content:'✧  ◈  ✧';
+  position:absolute;
+  z-index:3;
+  top:2px;
+  left:7px;
+  color:rgba(222,190,255,.8);
+  font-size:6px;
+  letter-spacing:3px;
+  pointer-events:none;
+}
+.card:hover { transform:translateY(-5px);filter:brightness(1.12);border-color:#c49aff; }
+.card-heading {
+  min-width:0;
+  display:flex;
+  align-items:center;
+  gap:4px;
+  padding:0 4px;
+  border:1px solid #8d6bb1;
+  background:linear-gradient(90deg,#21152f,#39244c 55%,#1a1427);
+  box-shadow:inset 0 0 5px #000;
+}
+.card-name {
+  flex:1;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  color:#f2eaff;
+  font-family:Cinzel,Georgia,serif;
+  font-weight:700;
+  font-size:8px;
+  text-shadow:0 1px 3px #000,0 0 5px #b58aff;
+}
+.card-element,.card-kind {
+  flex:none;
+  width:17px;
+  height:17px;
+  display:grid;
+  place-items:center;
+  border:1px solid #d1b1ff;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 25%,#f4eaff,#9d6dc8 62%,#2b173e);
+  color:#fff;
+  font-family:Georgia,serif;
+  font-size:11px;
+  box-shadow:0 0 6px rgba(196,139,255,.65);
+}
+.card-stars {
+  display:flex;
+  justify-content:flex-end;
+  gap:1px;
+  line-height:1;
+  color:#ffb54d;
+  font-family:Arial,sans-serif;
+  font-size:10px;
+  text-shadow:0 1px 1px #260d18,0 0 4px #ff8c25;
+}
+.card-stars i { font-style:normal; }
+.card-art {
+  width:100%;
+  height:100%;
+  min-height:0;
+  aspect-ratio:auto;
+  justify-self:stretch;
+  align-self:stretch;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  border:3px solid #25172f;
+  outline:1px solid #b18bd4;
+  background:radial-gradient(circle at 50% 40%,#573a70,#15101f 76%);
+  box-shadow:inset 0 0 0 2px rgba(221,190,255,.42),0 0 9px rgba(0,0,0,.75);
+}
+.card-art b {
+  color:#e8d5ff;
+  font-family:Georgia,serif;
+  font-size:43px;
+  line-height:1;
+  text-shadow:0 3px 4px #07111a,0 0 18px rgba(190,139,255,.75);
+}
+.card-art img { display:block;width:100%;height:100%;object-fit:contain; }
+.card-code {
+  overflow:hidden;
+  white-space:nowrap;
+  padding:1px 3px;
+  color:#eadcf7;
+  background:linear-gradient(90deg,transparent,rgba(23,13,34,.88),transparent);
+  font-family:Arial,sans-serif;
+  font-size:5px;
+  letter-spacing:.3px;
+  text-align:right;
+  text-shadow:0 1px 2px #000;
+}
+.card-description {
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  padding:3px 4px;
+  overflow:hidden;
+  border:2px solid #9a76bb;
+  background:linear-gradient(135deg,#eee5f5,#cfc0dc 55%,#e9def0);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.8),0 0 5px #170d20;
+  color:#17121d;
+}
+.card-description b { font-size:6px;line-height:1.1;letter-spacing:.15px; }
+.card-description span {
+  flex:1;
+  min-height:0;
+  margin-top:2px;
+  overflow-y:auto;
+  overflow-wrap:anywhere;
+  scrollbar-width:thin;
+  font-size:7px;
+  line-height:1.15;
+}
+.card-description em {
+  margin-top:auto;
+  white-space:nowrap;
+  text-align:right;
+  color:#21142d;
+  font-family:Arial,sans-serif;
+  font-size:6px;
+  font-style:normal;
+  font-weight:800;
+}
+.card-effect,.card-fusion,.card-ritual,.card-synchro,.card-xyz,.card-link,.card-pendulum,
+.card-spell,.card-trap,.card-trap.trap-continuous,.card-trap.trap-counter,
+.card-spell.spell-normal,.card-spell.spell-continuous,.card-spell.spell-quick-play,
+.card-spell.spell-field,.card-spell.spell-equip,.card-spell.spell-ritual {
+  background:
+    linear-gradient(135deg,rgba(178,128,255,.55),transparent 18%,transparent 78%,rgba(95,43,160,.65)),
+    linear-gradient(145deg,#38204f 0%,#100d1d 48%,#4b2369 100%);
+  color:#171321;
+}
+.card-spell,.card-trap { grid-template-rows:20px minmax(0,1fr) 10px 55px; }
+.card-spell .card-art,.card-trap .card-art {
+  background:radial-gradient(circle at 50% 40%,#674b80,#1a1125 78%);
+}
+.card-spell .card-description,.card-trap .card-description {
+  border-color:#9a76bb;
+  background:linear-gradient(135deg,#eee5f5,#cfc0dc 55%,#e9def0);
+}
+.card-spell .card-code,.card-trap .card-code { color:#eadcf7; }
+.card-spell .card-kind,.card-trap .card-kind {
+  border-color:#d1b1ff;
+  background:radial-gradient(circle at 35% 25%,#f4eaff,#9d6dc8 62%,#2b173e);
+  color:#fff;
+}
+.card.compact { width:186px;height:272px;aspect-ratio:459 / 669;padding:7px;grid-template-rows:20px 10px minmax(0,1fr) 10px 49px;gap:2px; }
+.card.compact .card-name { font-size:9px; }
+.card.compact .card-art b { font-size:44px; }
+.card.compact .card-description span { font-size:6px; }
+.card.full-size {
+  width:min(396px,86vw);
+  height:auto;
+  aspect-ratio:459 / 669;
+  padding:16px;
+  gap:5px;
+  border-width:5px;
+  grid-template-rows:38px 19px minmax(0,1fr) 18px 130px;
+  box-shadow:0 20px 65px rgba(0,0,0,.7),inset 0 0 0 3px #9a72c4,inset 0 0 0 6px #21152d;
+}
+.card.full-size .card-name { font-size:22px; }
+.card.full-size .card-element,.card.full-size .card-kind { width:34px;height:34px;font-size:22px; }
+.card.full-size .card-stars { font-size:21px;gap:3px; }
+.card.full-size .card-art { border-width:6px; }
+.card.full-size .card-art b { font-size:110px; }
+.card.full-size .card-code { font-size:11px;letter-spacing:.8px; }
+.card.full-size .card-description { padding:9px 11px; }
+.card.full-size .card-description b { font-size:14px; }
+.card.full-size .card-description span { margin-top:7px;font-size:15px;line-height:1.35; }
+.card.full-size .card-description em { font-size:13px; }
+.card.full-size.card-spell,.card.full-size.card-trap { grid-template-rows:38px minmax(0,1fr) 18px 130px; }
+.card-back {
+  border-color:#9a72c4;
+  background:repeating-linear-gradient(45deg,#171020 0 5px,#39234f 5px 10px);
+  box-shadow:inset 0 0 0 3px #1c1228,inset 0 0 0 5px #9a72c4,0 4px 10px rgba(0,0,0,.4);
+}
+.card-back::before { content:'✦';z-index:1;inset:30%;display:grid;place-items:center;border:1px solid #c8a6ee;border-radius:50%;color:#ead5ff;font-size:16px; }
+.card:disabled { cursor:not-allowed; }
