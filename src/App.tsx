@@ -247,31 +247,17 @@ function formatStoreCardImage(file: File): Promise<File> {
       reject(new Error('La imagen debe pesar menos de 15 MB.'))
       return
     }
+
+    // Validar que el JPEG pueda abrirse sin alterar sus dimensiones ni su contenido.
     const objectUrl = URL.createObjectURL(file)
     const image = new Image()
     image.onload = () => {
       URL.revokeObjectURL(objectUrl)
-      const canvas = document.createElement('canvas')
-      canvas.width = 1388
-      canvas.height = 2026
-      const context = canvas.getContext('2d')
-      if (!context) {
-        reject(new Error('No se pudo preparar la carta en este navegador.'))
+      if (!image.naturalWidth || !image.naturalHeight) {
+        reject(new Error('La imagen JPEG no tiene dimensiones válidas.'))
         return
       }
-      context.fillStyle = '#fff'
-      context.fillRect(0, 0, canvas.width, canvas.height)
-      const scale = Math.min(canvas.width / image.naturalWidth, canvas.height / image.naturalHeight)
-      const width = image.naturalWidth * scale
-      const height = image.naturalHeight * scale
-      context.drawImage(image, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height)
-      canvas.toBlob(blob => {
-        if (!blob) {
-          reject(new Error('No se pudo convertir la imagen a JPEG.'))
-          return
-        }
-        resolve(new File([blob], `${file.name.replace(/\.jpe?g$/i, '')}.jpg`, { type: 'image/jpeg' }))
-      }, 'image/jpeg', 0.9)
+      resolve(file)
     }
     image.onerror = () => {
       URL.revokeObjectURL(objectUrl)
@@ -1378,7 +1364,7 @@ function Game() {
                 </label>
                 <label>Imagen JPEG
                   <input ref={storeFileInput} type="file" accept="image/jpeg,.jpg,.jpeg" onChange={event => setStoreImageFile(event.currentTarget.files?.[0] ?? null)} />
-                  <small>Se ajustará automáticamente a 1388 × 2026 px.</small>
+                  <small>Se aceptan imágenes JPEG de cualquier dimensión. La ilustración conservará sus proporciones y se adaptará al espacio de arte de la carta.</small>
                 </label>
                 <label>Precio en monedas
                   <input type="number" min="1" step="1" value={storeCardPrice} onChange={event => setStoreCardPrice(event.target.value)} />
