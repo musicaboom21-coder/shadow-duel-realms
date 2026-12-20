@@ -775,3 +775,43 @@
   object-position:center;
   transform:none !important;
 }
+
+
+/* Ajuste definitivo: renderizar la ilustración completa con su proporción natural */
+.card .card-art {
+  min-width:0 !important;
+  min-height:0 !important;
+  width:100% !important;
+  height:100% !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  overflow:hidden !important;
+}
+.card .card-art img {
+  display:block !important;
+  flex:0 1 auto !important;
+  width:auto !important;
+  height:auto !important;
+  min-width:0 !important;
+  min-height:0 !important;
+  max-width:100% !important;
+  max-height:100% !important;
+  object-fit:contain !important;
+  object-position:center center !important;
+  aspect-ratio:auto !important;
+  transform:none !important;
+  clip-path:none !important;
+}
+/* Anular cualquier ampliación antigua aplicada a las cartas de la tienda */
+.shop-card>.card .card-art img,
+.store-tile>.card .card-art img,
+.store-featured-card>.card .card-art img {
+  width:auto !important;
+  height:auto !important;
+  max-width:100% !important;
+  max-height:100% !important;
+  object-fit:contain !important;
+  object-position:center !important;
+  transform:none !important;
+}
