@@ -996,3 +996,31 @@
 @media (max-width:560px) {
   .rival-detail .rival-detail-portrait { grid-row:auto; width:100%; }
 }
+
+/* Show the rival's best card at the same scale as the enlarged card view. */
+.rival-detail { width:min(1320px,96vw); grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,360px); }
+.rival-best-card { grid-column:3; min-width:0; }
+.rival-detail .rival-best-card .card.full-size {
+  width:100%; max-width:360px; height:auto; aspect-ratio:1388 / 2026;
+  padding:16px; gap:5px; border-width:4px;
+  grid-template-rows:38px 19px minmax(0,1fr) 18px 130px;
+}
+.rival-detail .rival-best-card .card.full-size .card-name { font-size:22px; }
+.rival-detail .rival-best-card .card.full-size .card-element,
+.rival-detail .rival-best-card .card.full-size .card-kind { width:34px; height:34px; font-size:22px; }
+.rival-detail .rival-best-card .card.full-size .card-stars { font-size:21px; gap:3px; }
+.rival-detail .rival-best-card .card.full-size .card-code { font-size:11px; }
+.rival-detail .rival-best-card .card.full-size .card-description { padding:9px 11px; }
+.rival-detail .rival-best-card .card.full-size .card-description b { font-size:14px; }
+.rival-detail .rival-best-card .card.full-size .card-description span { margin-top:7px; font-size:15px; line-height:1.35; }
+.rival-detail .rival-best-card .card.full-size .card-description em { font-size:13px; }
+@media(max-width:1050px) {
+  .rival-detail { grid-template-columns:minmax(0,1fr) minmax(0,1fr); max-height:92vh; overflow:auto; }
+  .rival-detail .rival-best-card { grid-column:2; }
+  .rival-detail .rival-detail-portrait { grid-row:span 2; }
+}
+@media(max-width:560px) {
+  .rival-detail { grid-template-columns:minmax(0,1fr); }
+  .rival-detail .rival-best-card { grid-column:1; }
+  .rival-detail .rival-detail-portrait { grid-row:auto; }
+}
