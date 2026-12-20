@@ -193,6 +193,10 @@
 .card {
   position: relative;
   isolation: isolate;
+  box-sizing: border-box;
+  flex: none;
+  align-self: start;
+  min-height: 0;
   width: 118px;
   height: auto;
   aspect-ratio: 1388 / 2026;
