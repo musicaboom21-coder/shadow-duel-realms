@@ -403,11 +403,11 @@ function CardView({ card, onClick, compact = false, fullSize = false, faceDown =
   )
 }
 
-export default function normalizeCardSearch(value: string) {
+function normalizeCardSearch(value: string) {
   return value.toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 }
 
-function App() {
+export default function App() {
   const preview = new URLSearchParams(window.location.search).get('card-draft') === '1'
   return preview ? <CardFrameDraft /> : <Game />
 }
