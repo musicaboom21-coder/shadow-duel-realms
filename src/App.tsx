@@ -1123,8 +1123,8 @@ function Game() {
   }
 
   function startDuel(index = stage) {
-    if (activeDeckCards.length === 0) {
-      setDeckNotice('Tu Deck está vacío. Agrega cartas antes de iniciar un duelo.')
+    if (!activeDeckCards.some(card => card.cardType !== 'fusion')) {
+      setDeckNotice('Tu mazo principal está vacío. Agrega cartas antes de iniciar un duelo.')
       navigateTo('deck')
       return
     }
@@ -1342,7 +1342,7 @@ function Game() {
       const nextPlayerField = [...playerField]
       const nextPlayerGraveyard = [...playerGraveyard]
       const summoned = !enemySummonedThisTurn && nextEnemyField.length < 5
-        ? nextEnemyHand.find(card => isMonsterType(card.cardType))
+        ? nextEnemyHand.find(card => isMonsterType(card.cardType) && card.cardType !== 'fusion')
         : undefined
       if (summoned) {
         nextEnemyField.push({ ...summoned, position: 'attack', faceDown: false })
@@ -1840,6 +1840,7 @@ function Game() {
               {libraryTab === 'deck' && (
                 <section className="deck-column">
                   <h3>Deck activo <span>{activeDeckKeys.length}</span></h3>
+                  <p>Fusión: {activeDeckEntries.filter(e => e.card.cardType === 'fusion').length}/10 · Se separa automáticamente durante el duelo.</p>
                   <p>Cartas que usarás en tus próximos duelos.</p>
                   {activeDeckCards.length === 0 ? <p className="empty-collection">Tu Deck está vacío. Agrega cartas desde La Biblioteca.</p> : (
                     <div className="deck-card-grid">
