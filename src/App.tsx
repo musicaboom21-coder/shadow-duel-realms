@@ -2202,7 +2202,7 @@ function Game() {
           {fusionView && <div className="summon-overlay" onClick={e => { if (e.target === e.currentTarget) { setFusionView(false); setFusionChoice(false) } }}>
             <section className="deck-card-dialog fusion-dialog" style={{ transform: `translateY(${fusionOffset}px)` }} role="dialog" aria-modal="true" aria-label="Tu mazo de fusión">
               <div className="fusion-drag-handle" onPointerDown={e => { if (e.button !== 0) return; fusionDrag.current = { y: e.clientY, offset: fusionOffset }; e.currentTarget.setPointerCapture(e.pointerId) }} onPointerMove={e => { if (fusionDrag.current) setFusionOffset(Math.max(-window.innerHeight * .3, Math.min(window.innerHeight * .3, fusionDrag.current.offset + e.clientY - fusionDrag.current.y))) }} onPointerUp={() => { fusionDrag.current = null }} onPointerCancel={() => { fusionDrag.current = null }}><h2>{fusionChoice ? 'Selecciona un monstruo de fusión' : 'Tu mazo de fusión'}</h2>
-              <p>Solo tú puedes ver estas cartas. {playerFusion.length}/10</p>
+              <p>Solo tú puedes ver estas cartas. {playerFusion.length}/10</p></div>
               <div className="deck-card-grid">{playerFusion.map(card => <article className="deck-card-item" key={card.boardId}>
                 <CardView card={card} compact onClick={() => setFusionInspect(card)} />
                 {fusionChoice && <button type="button" onClick={() => {
@@ -2213,7 +2213,7 @@ function Game() {
                   setFusionView(false); setFusionChoice(false); setFusionInspect(null)
                 }}>INVOCAR POR EFECTO</button>}
               </article>)}</div>
-              <button type="button" onClick={() => { setFusionView(false); setFusionChoice(false); setFusionInspect(null) }}>CERRAR</button></div>
+              <button type="button" onClick={() => { setFusionView(false); setFusionChoice(false); setFusionInspect(null) }}>CERRAR</button>
             </section></div>}
           {fusionInspect && fusionView && <div className="fusion-preview-overlay" onClick={() => setFusionInspect(null)} role="dialog" aria-modal="true" aria-label="Vista ampliada de la carta"><div className="fusion-preview-card"><CardView card={fusionInspect} fullSize onClick={() => setFusionInspect(null)} /></div></div>}
           <section className="enemy-hand-panel" aria-label="Mano del oponente">
