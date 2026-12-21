@@ -1,6 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { removeOwnCloudCard, updateOwnCloudCard, awardCloudCoins, buyCloudCard, cloudCardImageUrl, cloudConfigured, fetchMarketplace, fetchPlayerDeck, fetchPlayerInventory, initializeCloudPlayer, publishCloudCard, saveCloudDeck, type CloudCard } from './cloud'
+import { removeOwnCloudCard, updateOwnCloudCard, awardCloudCoins, buyCloudCard, cloudCardImageUrl, cloudConfigured as cloudAvailable, fetchMarketplace, fetchPlayerDeck, fetchPlayerInventory, initializeCloudPlayer, publishCloudCard, saveCloudDeck, type CloudCard } from './cloud'
 import './App.css'
+
+// The local test profile has its own save slots; shared game content stays unchanged.
+const playerTestMode = new URLSearchParams(window.location.search).get('player-test') === '1'
+const cloudConfigured = cloudAvailable && !playerTestMode
+const playerSaveKeys = new Set(['shadow-progress', 'shadow-coins', 'shadow-defeated-rivals', 'shadow-active-deck', 'shadow-shop-owned'])
+const gameStorage = {
+  getItem(key: string) { return localStorage.getItem(playerTestMode && playerSaveKeys.has(key) ? 'shadow-test:' + key : key) },
+  setItem(key: string, value: string) { localStorage.setItem(playerTestMode && playerSaveKeys.has(key) ? 'shadow-test:' + key : key, value) },
+}
+function switchPlayerTest(enabled: boolean) {
+  const url = new URL(window.location.href)
+  if (enabled) url.searchParams.set('player-test', '1')
+  else url.searchParams.delete('player-test')
+  window.location.assign(url.toString())
+}
 
 type CardType = 'normal' | 'effect' | 'fusion' | 'ritual' | 'synchro' | 'xyz' | 'link' | 'pendulum' | 'spell' | 'trap'
 type Element = 'Oscuridad' | 'Divinidad' | 'Tierra' | 'Fuego' | 'Luz' | 'Agua' | 'Viento'
@@ -188,7 +203,7 @@ function isSavedCard(value: unknown): value is SavedCard {
 
 function loadCardLibrary(): CardLibrary {
   try {
-    const serialized = localStorage.getItem(CARD_STORAGE_KEY)
+    const serialized = gameStorage.getItem(CARD_STORAGE_KEY)
     if (!serialized) return { cards: [], error: '' }
     const parsed: unknown = JSON.parse(serialized)
     if (!Array.isArray(parsed) || !parsed.every(isSavedCard)) {
@@ -356,7 +371,7 @@ function makeDeck(prefix: number, source: Card[] = CARD_POOL): DuelCard[] {
 
 function loadStoredList<T extends string | number>(key: string, fallback: T[], expectedType: 'string' | 'number'): T[] {
   try {
-    const stored: unknown = JSON.parse(localStorage.getItem(key) ?? 'null')
+    const stored: unknown = JSON.parse(gameStorage.getItem(key) ?? 'null')
     return Array.isArray(stored) ? stored.filter((value): value is T => typeof value === expectedType) : fallback
   } catch (error) {
     console.error(`No se pudo cargar ${key}.`, error)
@@ -464,16 +479,16 @@ async function persistRivalOverrides(data: Record<number, RivalOverride>) {
     tx.onabort = () => { db.close(); reject(tx.error) }
   })
   const metadata = Object.fromEntries(Object.entries(data).map(([id, rival]) => [id, { ...rival, image: '' }]))
-  localStorage.setItem(RIVAL_STORAGE, JSON.stringify(metadata))
+  gameStorage.setItem(RIVAL_STORAGE, JSON.stringify(metadata))
 }
 function loadRivalOverrides(): Record<number, RivalOverride> {
-  try { return JSON.parse(localStorage.getItem(RIVAL_STORAGE) || '{}') || {} } catch { return {} }
+  try { return JSON.parse(gameStorage.getItem(RIVAL_STORAGE) || '{}') || {} } catch { return {} }
 }
 type Mission = { id: number; name: string; enemy: string; story: string; reward: number; stars: number }
 const CAMPAIGN_STORAGE = 'shadow-admin-campaign-v1'
 function loadCampaign(): Mission[] {
   try {
-    const saved = JSON.parse(localStorage.getItem(CAMPAIGN_STORAGE) || 'null')
+    const saved = JSON.parse(gameStorage.getItem(CAMPAIGN_STORAGE) || 'null')
     if (Array.isArray(saved) && saved.length && saved.every(m => typeof m.id === 'number' && typeof m.name === 'string' && typeof m.enemy === 'string' && typeof m.story === 'string' && Number.isFinite(m.reward) && Number.isFinite(m.stars)) && new Set(saved.map(m => m.id)).size === saved.length) return saved
   } catch { /* use original campaign */ }
   return CAMPAIGN.map((m, id) => ({ ...m, id }))
@@ -518,11 +533,11 @@ function Game() {
     try {
       const nextOverrides = { ...overrides }
       next.forEach(m => { if (nextOverrides[m.id]) nextOverrides[m.id] = { ...nextOverrides[m.id], enemy: m.enemy, story: m.story } })
-      localStorage.setItem(CAMPAIGN_STORAGE, JSON.stringify(next))
+      gameStorage.setItem(CAMPAIGN_STORAGE, JSON.stringify(next))
       await persistRivalOverrides(nextOverrides)
       setOverrides(nextOverrides)
       if (changedOrder) {
-        localStorage.setItem('shadow-progress', '0'); localStorage.setItem(DEFEATED_STORAGE_KEY, '[]')
+        gameStorage.setItem('shadow-progress', '0'); gameStorage.setItem(DEFEATED_STORAGE_KEY, '[]')
         setProgress(0); setDefeatedRivals([])
       }
       setMissions(next); setMissionDraft(next); setAdminIndex(0); setAdminDraft(null)
@@ -584,10 +599,10 @@ function Game() {
   const [attackedCardIds, setAttackedCardIds] = useState<number[]>([])
   const [pendingCardAction, setPendingCardAction] = useState<{ card: DuelCard; actions: CardAction[] } | null>(null)
   const [log, setLog] = useState('La partida ha comenzado.')
-  const [progress, setProgress] = useState(() => Number(localStorage.getItem('shadow-progress') || 0))
+  const [progress, setProgress] = useState(() => Number(gameStorage.getItem('shadow-progress') || 0))
   const [defeatedRivals, setDefeatedRivals] = useState(() => loadStoredList(
     DEFEATED_STORAGE_KEY,
-    Array.from({ length: Number(localStorage.getItem('shadow-progress') || 0) }, (_, index) => index),
+    Array.from({ length: Number(gameStorage.getItem('shadow-progress') || 0) }, (_, index) => index),
     'number',
   ))
   const [activeDeckKeys, setActiveDeckKeys] = useState(() => loadStoredList(DECK_STORAGE_KEY, CARD_POOL.map(card => `base:${card.id}`), 'string').filter(key => key !== 'base:10'))
@@ -611,7 +626,7 @@ function Game() {
   const [selectedFieldCard, setSelectedFieldCard] = useState<DuelCard | null>(null)
   const [deckCardPrompt, setDeckCardPrompt] = useState<{ card: Card; key: string; add: boolean } | null>(null)
   const resultProcessed = useRef(false)
-  const [coins, setCoins] = useState(() => Number(localStorage.getItem('shadow-coins') || 300))
+  const [coins, setCoins] = useState(() => Number(gameStorage.getItem('shadow-coins') || 300))
   const [cloudStatus, setCloudStatus] = useState<'unconfigured' | 'loading' | 'ready' | 'error'>(cloudConfigured ? 'loading' : 'unconfigured')
   const [cloudError, setCloudError] = useState('')
   const [cloudMarketplace, setCloudMarketplace] = useState<CloudCard[]>([])
@@ -657,7 +672,7 @@ function Game() {
         if (!active) return
         setCloudUserId(userId)
         setCoins(profile.coins)
-        localStorage.setItem('shadow-coins', String(profile.coins))
+        gameStorage.setItem('shadow-coins', String(profile.coins))
         setCloudMarketplace(marketplace)
         setCloudInventory(inventory)
         if (cloudDeck) setActiveDeckKeys(cloudDeck.filter(key => key !== 'base:10'))
@@ -723,7 +738,7 @@ function Game() {
     }
     try {
       if (cloudStatus === 'ready') await saveCloudDeck(activeDeckKeys)
-      localStorage.setItem(DECK_STORAGE_KEY, JSON.stringify(activeDeckKeys))
+      gameStorage.setItem(DECK_STORAGE_KEY, JSON.stringify(activeDeckKeys))
       setDeckNotice(cloudStatus === 'ready'
         ? `Deck guardado en la nube con ${activeDeckKeys.length} cartas.`
         : `Deck guardado solo en este navegador; conecta la base de datos para compartirlo.`)
@@ -762,8 +777,8 @@ function Game() {
     const nextOwned = [...shopOwnedKeys, card.id]
     setCoins(balance)
     setShopOwnedKeys(nextOwned)
-    localStorage.setItem('shadow-coins', String(balance))
-    localStorage.setItem('shadow-shop-owned', JSON.stringify(nextOwned))
+    gameStorage.setItem('shadow-coins', String(balance))
+    gameStorage.setItem('shadow-shop-owned', JSON.stringify(nextOwned))
     setStoreNotice(`${card.name} se agregó a La Biblioteca. Esta compra se guardó en este navegador.`)
   }
 
@@ -776,7 +791,7 @@ function Game() {
       const profile = await buyCloudCard(item.id)
       const inventory = await fetchPlayerInventory()
       setCoins(profile.coins)
-      localStorage.setItem('shadow-coins', String(profile.coins))
+      gameStorage.setItem('shadow-coins', String(profile.coins))
       setCloudInventory(inventory)
       setStoreNotice(`${String(item.card_data.name ?? 'Carta')} se agregó a La Biblioteca.`)
     } catch (error) {
@@ -920,7 +935,7 @@ function Game() {
 
   function persistSavedCards(nextCards: SavedCard[]) {
     try {
-      localStorage.setItem(CARD_STORAGE_KEY, JSON.stringify(nextCards))
+      gameStorage.setItem(CARD_STORAGE_KEY, JSON.stringify(nextCards))
       setCardLibrary({ cards: nextCards, error: '' })
       setEditorError('')
       return true
@@ -1385,24 +1400,24 @@ function Game() {
       const nextProgress = Math.max(progress, stage + 1)
       const earned = rivals[stage].reward
       setProgress(nextProgress)
-      localStorage.setItem('shadow-progress', String(nextProgress))
+      gameStorage.setItem('shadow-progress', String(nextProgress))
       if (cloudStatus === 'ready') {
         void awardCloudCoins(earned).then(balance => {
           setCoins(balance)
-          localStorage.setItem('shadow-coins', String(balance))
+          gameStorage.setItem('shadow-coins', String(balance))
         }).catch(error => {
           console.error('No se pudo guardar la recompensa en la nube.', error)
           setCloudError(error instanceof Error ? error.message : 'No se pudo guardar la recompensa.')
         })
       } else {
         setCoins(value => value + earned)
-        localStorage.setItem('shadow-coins', String(coins + earned))
+        gameStorage.setItem('shadow-coins', String(coins + earned))
       }
       if (!defeatedRivals.includes(stage)) {
         const nextDefeated = [...defeatedRivals, stage]
         setDefeatedRivals(nextDefeated)
         try {
-          localStorage.setItem(DEFEATED_STORAGE_KEY, JSON.stringify(nextDefeated))
+          gameStorage.setItem(DEFEATED_STORAGE_KEY, JSON.stringify(nextDefeated))
         } catch (error) {
           console.error('No se pudo guardar la lista de duelistas derrotados.', error)
         }
@@ -1420,7 +1435,7 @@ function Game() {
           <span className="brand-mark">✦</span>
           <span><b>SHADOW</b><i>DUEL REALMS</i></span>
         </button>
-        {screen !== 'duel' && <div className="wallet"><span>MONEDAS</span><b>{coins.toLocaleString()}</b></div>}
+        {screen !== 'duel' && <div className="wallet"><span>{playerTestMode ? 'PRUEBA · MONEDAS' : 'MONEDAS'}</span><b>{coins.toLocaleString()}</b></div>}
         {screen !== 'duel' && <button className="profile" type="button" aria-label="Abrir perfil" onClick={() => { setProfileOpen(true); setAdminOpen(false); setAdminDraft(null) }}>P</button>}
       </header>
 
@@ -1430,8 +1445,10 @@ function Game() {
             <button className="card-lightbox-close" type="button" onClick={() => setProfileOpen(false)} aria-label="Cerrar perfil">×</button></div>
           <p>Monedas: ◈ {coins.toLocaleString()}</p><p>Duelistas derrotados: {defeatedRivals.length}/{rivals.length}</p>
           <p>Cartas en el deck: {activeDeckKeys.length}</p>
-          <button className="secondary-button" type="button" onClick={() => { setAdminOpen(!adminOpen); setAdminDraft(null) }}>ADMINISTRACIÓN</button>
-          {adminOpen && <div className="admin-panel">
+          {!playerTestMode && <button className="secondary-button" type="button" onClick={() => { setAdminOpen(!adminOpen); setAdminDraft(null) }}>ADMINISTRACIÓN</button>}
+          {!playerTestMode && <button className="secondary-button" type="button" onClick={() => switchPlayerTest(true)}>PROBAR COMO JUGADOR</button>}
+          {playerTestMode && <button className="secondary-button" type="button" onClick={() => switchPlayerTest(false)}>REGRESAR A ADMINISTRACIÓN</button>}
+          {!playerTestMode && adminOpen && <div className="admin-panel">
             <p className="eyebrow">PANEL DE ADMINISTRACIÓN LOCAL</p>
             <p>Selecciona un duelista para modificar su personaje y su deck. Los cambios se guardan en este navegador.</p>
             <button className="secondary-button" type="button" onClick={openCampaignAdmin}>EDITAR CAMPAÑA</button>
@@ -1495,7 +1512,7 @@ function Game() {
             <div className="menu-actions">
               <button className="primary-button" onClick={() => navigateTo('campaign')} type="button">ENTRAR AL MUNDO</button>
               <button className="secondary-button" onClick={() => navigateTo('duelNow')} type="button">DUELAR AHORA</button>
-              <button className="secondary-button editor-entry" onClick={() => { resetDraft(); navigateTo('editor') }} type="button">CREADOR DE CARTAS</button>
+              {!playerTestMode && <button className="secondary-button editor-entry" onClick={() => { resetDraft(); navigateTo('editor') }} type="button">CREADOR DE CARTAS</button>}
               <button className="secondary-button editor-entry" onClick={() => navigateTo('store')} type="button">TIENDA</button>
             </div>
           </div>
@@ -1775,7 +1792,7 @@ function Game() {
         </section>
       )}
 
-      {screen === 'editor' && (
+      {!playerTestMode && screen === 'editor' && (
         <section className="editor-screen">
           <div className="section-heading editor-heading">
             <div><p className="eyebrow">TALLER PERSONAL</p><h2>Creador de cartas</h2></div>
@@ -2001,7 +2018,7 @@ function Game() {
         </section>
       )}
 
-      {screen === 'editor' && selectedCard && (
+      {!playerTestMode && screen === 'editor' && selectedCard && (
         <div
           className="card-lightbox"
           onClick={event => {
