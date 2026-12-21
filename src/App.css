@@ -1151,3 +1151,17 @@
 @media(max-width:560px) {
  .duel-board { grid-template-rows:minmax(38px,.45fr) minmax(120px,1fr) 32px minmax(120px,1fr) minmax(38px,.45fr); }
 }
+
+/* Preserve six columns even on narrow screens. */
+.campaign-grid.rematch-grid:has(.defeated-rival-card) .defeated-rival-card {
+ flex:0 0 calc((100% - 60px)/6); max-width:calc((100% - 60px)/6);
+}
+@media(max-width:650px) {
+ .campaign-grid.rematch-grid:has(.defeated-rival-card) { gap:5px; }
+ .campaign-grid.rematch-grid:has(.defeated-rival-card) .defeated-rival-card {
+  flex-basis:calc((100% - 25px)/6); max-width:calc((100% - 25px)/6);
+  padding:3px; gap:3px;
+ }
+ .rematch-grid .defeated-rival-card span b { font-size:7px; }
+ .rematch-grid .defeated-rival-card span strong { font-size:9px; }
+}
