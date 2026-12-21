@@ -692,7 +692,7 @@ function Game() {
     return true
   }
   const availableCatalog = cardCatalog.filter(entry => !blockedCardKeys.includes(entry.key) && isOwnedCard(entry))
-  const activeDeckEntries = availableCatalog.filter(entry => activeDeckKeys.includes(entry.key))
+  const activeDeckEntries = activeDeckKeys.flatMap(key => { const entry = availableCatalog.find(item => item.key === key); return entry ? [entry] : [] })
   const activeDeckCards = activeDeckEntries.map(entry => entry.card)
   const librarySearchResults = cardSearchText.trim() ? availableCatalog.filter(({card, key}) => cardSearchMode === 'name'
     ? normalizeCardSearch(cardSearchText).split(' ').filter(Boolean).every(word => normalizeCardSearch(card.name).includes(word))
@@ -801,7 +801,7 @@ function Game() {
     if (deckCardPrompt.add && deckCardPrompt.card.cardType === 'fusion' && activeDeckEntries.filter(e => e.card.cardType === 'fusion').length >= 10) { setDeckNotice('El mazo de fusión admite un máximo de 10 cartas.'); setDeckCardPrompt(null); return }
     setActiveDeckKeys(current => deckCardPrompt.add
       ? [...current, deckCardPrompt.key]
-      : current.filter(key => key !== deckCardPrompt.key))
+      : current.filter((key, index) => key !== deckCardPrompt.key || index !== current.indexOf(deckCardPrompt.key)))
     setDeckCardPrompt(null)
     setDeckNotice('')
   }
@@ -2033,8 +2033,8 @@ function Game() {
                   <p>Cartas que usarás en tus próximos duelos.</p>
                   {activeDeckCards.length === 0 ? <p className="empty-collection">Tu Deck está vacío. Agrega cartas desde La Biblioteca.</p> : (
                     <div className="deck-card-grid">
-                      {activeDeckEntries.map(({ key, card }) => (
-                        <article className="deck-card-item" key={key}>
+                      {activeDeckEntries.map(({ key, card }, index) => (
+                        <article className="deck-card-item" key={`${key}-${index}`}>
                           <CardView card={card} compact onClick={() => inspectCard(card, key)} />
                           <button type="button" onClick={() => setDeckCardPrompt({ card, key, add: false })}>QUITAR DEL DECK</button>
                         </article>
