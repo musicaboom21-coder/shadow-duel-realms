@@ -1279,6 +1279,7 @@ function Game() {
       setLog(`${card.name} se activó: ${card.effect}`)
     }
     setPendingCardAction(null)
+    })
   }
 
   function resolvePendingCardAction(action: CardAction) {
@@ -1316,6 +1317,7 @@ function Game() {
     } else {
       setLog(`${card.name} se activó: ${card.effect}`)
     }
+    })
   }
 
   function playerAttack(attacker: DuelCard, targetId?: number) {
