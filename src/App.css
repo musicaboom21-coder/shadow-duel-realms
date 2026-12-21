@@ -1042,3 +1042,8 @@
 .card-link .card-heading { background:linear-gradient(135deg,#d5edf6,#a9d3e5 58%,#c9e6f1); border-color:#287da5; }
 .card-pendulum .card-heading { background:linear-gradient(135deg,#eff0c9,#d7dda0 58%,#e8eab9); border-color:#879044; }
 .card-divine-god .card-heading { background:linear-gradient(135deg,#d7eaff,#a9ccef 58%,#c9e1fa); border-color:#286da8; }
+
+/* Rematches: compact each defeated duelist panel to its content. */
+.campaign-grid:has(.defeated-rival-card) { grid-template-columns:repeat(2,max-content); justify-content:start; }
+.defeated-rival-card { width:fit-content; max-width:100%; }
+@media(max-width:850px) { .campaign-grid:has(.defeated-rival-card) { grid-template-columns:minmax(0,1fr); } }
