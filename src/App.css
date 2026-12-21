@@ -1047,3 +1047,29 @@
 .campaign-grid:has(.defeated-rival-card) { grid-template-columns:repeat(2,max-content); justify-content:start; }
 .defeated-rival-card { width:fit-content; max-width:100%; }
 @media(max-width:850px) { .campaign-grid:has(.defeated-rival-card) { grid-template-columns:minmax(0,1fr); } }
+
+/* Rival status and damage reaction during a duel. */
+.rival-duel-stats { display:flex; flex-direction:column; gap:6px; width:100%; }
+.rival-duel-stats strong { color:#f5e6bd; font-size:19px; font-variant-numeric:tabular-nums; }
+.rival-duel-stats .life-bar { width:100%; }
+.rival-duel-stats span { font-size:10px; letter-spacing:.7px; color:#c9bda6; }
+@keyframes rivalDamage {
+  0%,100% { transform:translateX(0); filter:none; }
+  12%,36%,60% { transform:translateX(-5px) rotate(-2deg); filter:brightness(1.5) sepia(.4); }
+  24%,48%,72% { transform:translateX(5px) rotate(2deg); }
+}
+.duel-rival-profile img.rival-hit { animation:rivalDamage .55s ease-out; }
+.victory-intro { position:fixed; inset:0; z-index:100; display:grid; place-items:center; pointer-events:none; background:radial-gradient(ellipse,rgba(38,25,8,.65),rgba(0,0,0,.78)); }
+.victory-intro > div { text-align:center; color:#ffe6a2; text-shadow:0 0 18px #e99c29,0 3px 8px #000; font-family:Cinzel,Georgia,serif; animation:winnerReveal 3s ease both; }
+.victory-intro strong,.victory-intro span { display:block; }
+.victory-intro strong { font-size:clamp(42px,8vw,110px); line-height:1.1; }
+.victory-intro span { font-size:clamp(24px,4vw,58px); letter-spacing:.08em; }
+@keyframes winnerReveal {
+  0% { opacity:0; transform:scale(1.35); }
+  15%,80% { opacity:1; transform:scale(1); }
+  100% { opacity:0; transform:scale(.95); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .duel-rival-profile img.rival-hit { animation:none; outline:2px solid #e6a25b; }
+  .victory-intro > div { animation:none; }
+}
