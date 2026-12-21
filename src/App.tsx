@@ -700,13 +700,15 @@ function Game() {
     return () => { active = false }
   }, [])
 
+  function ownedCardCount(card: Card, key: string) {
+    if (key.startsWith('cloud:')) return cloudInventory.filter(item => item.id === key.slice(6)).length
+    if (key.startsWith('base:')) return isOwnedCard({ card, key }) ? 1 : 0
+    const savedKey = key.startsWith('custom:') ? key.slice(7) : key
+    return savedCards.filter(item => item.savedKey === savedKey).length
+  }
+
   function inspectCard(card: Card, key: string) {
-    const owned = key.startsWith('cloud:')
-      ? cloudInventory.filter(item => item.id === key.slice(6)).length
-      : key.startsWith('base:')
-        ? (shopOwnedKeys.includes(card.id) ? 1 : 0)
-        : savedCards.filter(item => item.savedKey === key.slice(7)).length
-    setInspected({ card, key, owned })
+    setInspected({ card, key, owned: ownedCardCount(card, key) })
     setSelectedCard(card)
   }
 
@@ -725,7 +727,8 @@ function Game() {
         <p className="inspector-description-title"><b>Descripción y efecto</b></p>
         <p className="inspector-description">{inspected.card.effect}</p>
         <p><b>Rareza:</b> {inspected.card.rarity || 'Común'}</p>
-        <p><b>Cartas que posees:</b> {inspected.owned}</p>
+        <p><b>Cartas que posees:</b> {ownedCardCount(inspected.card, inspected.key)}</p>
+        <p><b>Estado:</b> {blockedCardKeys.includes(inspected.key) ? 'Bloqueada por el administrador' : ownedCardCount(inspected.card, inspected.key) > 0 ? 'Disponible para jugar' : 'No posees esta carta'}</p>
         <p className="inspector-serial"><b>Serial:</b> {inspected.card.cardCode || inspected.key}</p>
       </> : <p>Selecciona una carta para ver sus detalles.</p>}
     </aside>
@@ -1867,9 +1870,7 @@ function Game() {
                 ? normalizeCardSearch(cardSearchText).split(' ').filter(Boolean).every(word => normalizeCardSearch(card.name).includes(word))
                 : !!cardSearchText.replace(/\D/g, '') && (card.cardCode || '').replace(/\D/g, '').includes(cardSearchText.replace(/\D/g, '')))
                 .map(({key, card}) => {
-                  const owned = key.startsWith('cloud:') ? cloudInventory.filter(item => item.id === key.slice(6)).length
-                    : key.startsWith('base:') ? (card.shopPrice ? (shopOwnedKeys.includes(card.id) ? 1 : 0) : 1)
-                    : savedCards.some(item => (item.savedKey.startsWith('base-created:') ? item.savedKey : 'custom:' + item.savedKey) === key) ? 1 : 0
+                  const owned = ownedCardCount(card, key)
                   const inDeck = activeDeckKeys.filter(k => k === key).length
                   return <article key={key} className="card-search-result">
                     <div className={owned ? '' : 'unowned-card'}><CardView card={card} onClick={() => inspectCard(card, key)} /></div>
