@@ -848,6 +848,12 @@ function Game() {
   }
 
   const previousEnemyLp = useRef(8000)
+  const [directAttack, setDirectAttack] = useState<{ card: DuelCard; damage: number; id: number } | null>(null)
+  useEffect(() => {
+    if (!directAttack) return
+    const timer = window.setTimeout(() => setDirectAttack(null), 1600)
+    return () => window.clearTimeout(timer)
+  }, [directAttack])
   const [rivalHit, setRivalHit] = useState(0)
   const [victoryIntro, setVictoryIntro] = useState(false)
   useEffect(() => {
@@ -1207,6 +1213,7 @@ function Game() {
     setAttackedCardIds(current => [...current, attacker.boardId])
     if (enemyField.length === 0) {
       const damage = attacker.atk + (attacker.element === 'Luz' ? 100 : 0)
+      setDirectAttack({ card: attacker, damage, id: Date.now() })
       setEnemyLp(value => Math.max(0, value - damage))
       setLog(`${attacker.name} infligió ${damage} puntos directos.`)
       return
@@ -2084,6 +2091,12 @@ function Game() {
               </section>
             </div>
           )}
+          {directAttack && <div className="direct-attack-fx" key={directAttack.id} role="status" aria-label={`Ataque directo: ${directAttack.damage} puntos de daño`}>
+            <div className="direct-attack-burst" />
+            <div className="direct-attack-damage">−{directAttack.damage.toLocaleString()}</div>
+            <strong>¡ATAQUE DIRECTO!</strong>
+            <div className="direct-attack-card"><CardView card={directAttack.card} compact /></div>
+          </div>}
           {winner && victoryIntro && <div className="victory-intro" role="status"><div><strong>{(winner === 'enemy' ? rivals[stage].enemy : 'JUGADOR').toUpperCase()}</strong><span>GANA EL DUELO</span></div></div>}
           {winner && !victoryIntro && (
             <div className="result-overlay"><div className="result-card">
