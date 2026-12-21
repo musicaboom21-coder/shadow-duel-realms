@@ -847,11 +847,26 @@ function Game() {
     }
   }
 
+  const previousEnemyLp = useRef(8000)
+  const [rivalHit, setRivalHit] = useState(0)
+  const [victoryIntro, setVictoryIntro] = useState(false)
+  useEffect(() => {
+    if (enemyLp < previousEnemyLp.current && screen === 'duel') setRivalHit(n => n + 1)
+    previousEnemyLp.current = enemyLp
+  }, [enemyLp, screen])
+
   const winner = useMemo(() => {
     if (playerLp <= 0) return 'enemy'
     if (enemyLp <= 0) return 'player'
     return null
   }, [playerLp, enemyLp])
+
+  useEffect(() => {
+    if (!winner || screen !== 'duel') { setVictoryIntro(false); return }
+    setVictoryIntro(true)
+    const timer = window.setTimeout(() => setVictoryIntro(false), 3000)
+    return () => window.clearTimeout(timer)
+  }, [winner, screen])
 
   useEffect(() => {
     if (!selectedCard) return
@@ -1368,7 +1383,7 @@ function Game() {
           <span className="brand-mark">✦</span>
           <span><b>SHADOW</b><i>DUEL REALMS</i></span>
         </button>
-        <div className="wallet"><span>MONEDAS</span><b>{coins.toLocaleString()}</b></div>
+        {screen !== 'duel' && <div className="wallet"><span>MONEDAS</span><b>{coins.toLocaleString()}</b></div>}
         <button className="profile" type="button" aria-label="Abrir perfil" onClick={() => { setProfileOpen(true); setAdminOpen(false); setAdminDraft(null) }}>P</button>
       </header>
 
@@ -1945,8 +1960,9 @@ function Game() {
             <button onClick={goBack} type="button">← ATRÁS</button>
             <p>DESAFÍO</p><h3>{rivals[stage].name}</h3>
             <div className="duel-rival-profile">
-              <img src={rivalImage(stage)} alt={`Retrato de ${rivals[stage].enemy}`} />
+              <img key={rivalHit} className={rivalHit ? "rival-hit" : ""} src={rivalImage(stage)} alt={`Retrato de ${rivals[stage].enemy}`} />
               <span>OPONENTE · IA</span><b>{rivals[stage].enemy}</b>
+              <div className="rival-duel-stats"><strong>{enemyLp.toLocaleString()} LP</strong><div className="life-bar"><i style={{ width: `${enemyLp / 80}%` }} /></div><span>MANO: {enemyHand.length} CARTAS</span><span>MAZO: {enemyDeck.length} CARTAS</span></div>
             </div>
           </aside>
           <div className="duel-board">
@@ -2068,7 +2084,8 @@ function Game() {
               </section>
             </div>
           )}
-          {winner && (
+          {winner && victoryIntro && <div className="victory-intro" role="status"><div><strong>{(winner === 'enemy' ? rivals[stage].enemy : 'JUGADOR').toUpperCase()}</strong><span>GANA EL DUELO</span></div></div>}
+          {winner && !victoryIntro && (
             <div className="result-overlay"><div className="result-card">
               <span>{winner === 'player' ? 'VICTORIA' : 'DERROTA'}</span>
               <h2>{winner === 'player' ? 'Sello conquistado' : 'La oscuridad prevalece'}</h2>
