@@ -615,7 +615,7 @@ function Game() {
   const [deckNotice, setDeckNotice] = useState('')
   const [storeNotice, setStoreNotice] = useState('')
   const [storeCategory, setStoreCategory] = useState<'all' | 'monsters' | 'spells' | 'traps'>('all')
-  const [inspected, setInspected] = useState<{ card: Card; key: string; owned: number } | null>(null)
+  const [inspectedState, setInspected] = useState<{ card: Card; key: string; owned: number } | null>(null)
   const [storeEdit, setStoreEdit] = useState<{ item: CloudCard; card: Card; price: string } | null>(null)
   const [storeEditBusy, setStoreEditBusy] = useState(false)
   const [storeUploadOpen, setStoreUploadOpen] = useState(false)
@@ -712,7 +712,11 @@ function Game() {
     setSelectedCard(card)
   }
 
-  function cardInspector() {
+  function cardInspector(cardOverride?: Card) {
+    const matchingEntry = cardOverride ? cardCatalog.find(entry => entry.card === cardOverride || (entry.card.id === cardOverride.id && entry.card.name === cardOverride.name)) : undefined
+    const inspected = cardOverride
+      ? matchingEntry ? { card: cardOverride, key: matchingEntry.key, owned: ownedCardCount(cardOverride, matchingEntry.key) } : null
+      : inspectedState
     return <aside className="card-inspector" aria-live="polite">
       {inspected ? <>
         <p className="eyebrow">INFORMACIÓN DE LA CARTA</p>
@@ -2084,7 +2088,7 @@ function Game() {
               <div><p className="eyebrow">VISTA AMPLIADA</p><h2 id="card-lightbox-title">Detalles de la carta</h2></div>
               <button type="button" className="card-lightbox-close" onClick={() => setSelectedCard(null)} aria-label="Cerrar carta ampliada">×</button>
             </div>
-            <div className="inspect-layout"><CardView card={selectedCard} fullSize />{cardInspector()}</div>
+            <div className="inspect-layout"><CardView card={selectedCard} fullSize />{cardInspector(selectedCard)}</div>
           </section>
         </div>
       )}
