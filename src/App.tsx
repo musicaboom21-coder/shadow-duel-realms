@@ -597,6 +597,8 @@ function Game() {
   const [fusionView, setFusionView] = useState(false)
   const [fusionChoice, setFusionChoice] = useState(false)
   const [fusionInspect, setFusionInspect] = useState<DuelCard | null>(null)
+  const [fusionOffset, setFusionOffset] = useState(0)
+  const fusionDrag = useRef<{ y: number; offset: number } | null>(null)
   const [playerTurnNumber, setPlayerTurnNumber] = useState(1)
   const [totalTurnCount, setTotalTurnCount] = useState(1)
   const [summonedThisTurn, setSummonedThisTurn] = useState(false)
@@ -2195,11 +2197,11 @@ function Game() {
               <div className="rival-duel-stats"><strong>{playerLp.toLocaleString()} LP</strong><div className="life-bar"><i style={{ width: `${playerLp / 80}%` }} /></div><span>MANO: {playerHand.length} CARTAS</span><span>MAZO: {playerDeck.length} CARTAS</span><div className="grave-pile"><b>CEMENTERIO</b><span>{playerGraveyard.length} cartas</span><small>{playerGraveyard.slice(-2).map(card => card.name).join(' · ') || 'Vacío'}</small></div></div>
             </div>
             <div className="duel-deck-stack" aria-label="Tu mazo"><span>MAZO</span><div className="card card-back" /></div>
-            <button type="button" className="duel-deck-stack" onClick={() => { setFusionChoice(false); setFusionInspect(null); setFusionView(true) }}><span>FUSIÓN · {playerFusion.length}/10</span><div className="card card-back" /></button>
+            <button type="button" className="duel-deck-stack" onClick={() => { setFusionChoice(false); setFusionInspect(null); setFusionOffset(0); setFusionView(true) }}><span>FUSIÓN · {playerFusion.length}/10</span><div className="card card-back" /></button>
           </aside>
           {fusionView && <div className="summon-overlay" onClick={e => { if (e.target === e.currentTarget) { setFusionView(false); setFusionChoice(false) } }}>
-            <section className="deck-card-dialog" role="dialog" aria-modal="true" aria-label="Tu mazo de fusión">
-              <div><h2>{fusionChoice ? 'Selecciona un monstruo de fusión' : 'Tu mazo de fusión'}</h2>
+            <section className="deck-card-dialog fusion-dialog" style={{ transform: `translateY(${fusionOffset}px)` }} role="dialog" aria-modal="true" aria-label="Tu mazo de fusión">
+              <div className="fusion-drag-handle" onPointerDown={e => { if (e.button !== 0) return; fusionDrag.current = { y: e.clientY, offset: fusionOffset }; e.currentTarget.setPointerCapture(e.pointerId) }} onPointerMove={e => { if (fusionDrag.current) setFusionOffset(Math.max(-window.innerHeight * .3, Math.min(window.innerHeight * .3, fusionDrag.current.offset + e.clientY - fusionDrag.current.y))) }} onPointerUp={() => { fusionDrag.current = null }} onPointerCancel={() => { fusionDrag.current = null }}><h2>{fusionChoice ? 'Selecciona un monstruo de fusión' : 'Tu mazo de fusión'}</h2>
               <p>Solo tú puedes ver estas cartas. {playerFusion.length}/10</p>
               <div className="deck-card-grid">{playerFusion.map(card => <article className="deck-card-item" key={card.boardId}>
                 <CardView card={card} compact onClick={() => setFusionInspect(card)} />
@@ -2211,9 +2213,9 @@ function Game() {
                   setFusionView(false); setFusionChoice(false); setFusionInspect(null)
                 }}>INVOCAR POR EFECTO</button>}
               </article>)}</div>
-              {fusionInspect && <div><CardView card={fusionInspect} fullSize disabled /><p>{fusionInspect.effect}</p></div>}
               <button type="button" onClick={() => { setFusionView(false); setFusionChoice(false); setFusionInspect(null) }}>CERRAR</button></div>
             </section></div>}
+          {fusionInspect && fusionView && <div className="fusion-preview-overlay" onClick={() => setFusionInspect(null)} role="dialog" aria-modal="true" aria-label="Vista ampliada de la carta"><div className="fusion-preview-card"><CardView card={fusionInspect} fullSize onClick={() => setFusionInspect(null)} /></div></div>}
           <section className="enemy-hand-panel" aria-label="Mano del oponente">
             <div className="enemy-hand">{enemyHand.map(card => <CardView key={card.boardId} card={card} faceDown disabled />)}
               {drawAnimation?.side === 'enemy' && <div className="card card-back incoming-enemy-card" />}</div>
