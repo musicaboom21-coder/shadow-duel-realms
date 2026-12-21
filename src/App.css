@@ -1120,3 +1120,34 @@
 @keyframes attackRays { from{transform:scale(.6);opacity:0} 25%{opacity:1} to{transform:scale(1.3);opacity:0} }
 @keyframes attackCard { 0%{transform:translateY(45px) scale(.75)} 25%,75%{transform:translateY(0) scale(1)} 100%{transform:translateY(-25px) scale(1.08)} }
 @media(prefers-reduced-motion:reduce){.direct-attack-fx,.direct-attack-burst,.direct-attack-card{animation:none}}
+
+/* Rematches: chronological order, centered rows of six. */
+.campaign-grid.rematch-grid:has(.defeated-rival-card) {
+ display:flex; flex-wrap:wrap; justify-content:center; align-items:stretch;
+ gap:12px; width:100%; margin-inline:auto;
+}
+.rematch-grid .defeated-rival-card {
+ flex:0 0 calc((100% - 60px)/6); width:calc((100% - 60px)/6);
+ min-width:0; max-width:calc((100% - 60px)/6);
+}
+.rematch-grid .defeated-rival-card span { min-width:0; overflow-wrap:anywhere; }
+@media(max-width:1100px) {
+ .rematch-grid .defeated-rival-card { flex-basis:calc((100% - 60px)/6); }
+}
+@media(max-width:650px) {
+ .rematch-grid .defeated-rival-card { flex-basis:calc((100% - 12px)/2); max-width:calc((100% - 12px)/2); }
+}
+/* Graveyards now live with hand and deck counts, not over the field. */
+.duel-board { grid-template-rows:minmax(55px,.55fr) minmax(125px,1fr) 34px minmax(125px,1fr) minmax(55px,.55fr); }
+.duel-board .enemy-life { display:none; }
+.duel-board .player-life { align-self:center; }
+.hand-panel .grave-pile,.rival-duel-stats .grave-pile { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.hand-panel .grave-pile small,.rival-duel-stats .grave-pile small { overflow-wrap:anywhere; }
+.victory-intro > div { animation-duration:6s; }
+.card-normal .card-name,.card-effect .card-name { color:#000 !important; }
+@media(max-width:850px) {
+ .duel-board { grid-template-rows:minmax(42px,.5fr) minmax(130px,1fr) 34px minmax(130px,1fr) minmax(42px,.5fr); }
+}
+@media(max-width:560px) {
+ .duel-board { grid-template-rows:minmax(38px,.45fr) minmax(120px,1fr) 32px minmax(120px,1fr) minmax(38px,.45fr); }
+}
