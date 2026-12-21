@@ -633,7 +633,7 @@ function Game() {
   const [starterCardSort, setStarterCardSort] = useState('name')
   const [editingStarter, setEditingStarter] = useState(false)
   const [starterNotice, setStarterNotice] = useState('')
-  const [activeDeckKeys, setActiveDeckKeys] = useState(() => loadStoredList(DECK_STORAGE_KEY, starterDeckKeys, 'string').filter(key => key !== 'base:10'))
+  const [activeDeckKeys, setActiveDeckKeys] = useState(() => (playerTestMode ? starterDeckKeys : loadStoredList(DECK_STORAGE_KEY, starterDeckKeys, 'string')).filter(key => key !== 'base:10'))
   const [blockedCardKeys, setBlockedCardKeys] = useState<string[]>(() => loadStoredList('shadow-blocked-cards', [], 'string'))
   const [libraryTab, setLibraryTab] = useState<'collection' | 'deck' | 'search'>('collection')
   const [cardSearchOpen, setCardSearchOpen] = useState(false)
