@@ -509,6 +509,8 @@ function Game() {
   const [adminIndex, setAdminIndex] = useState(0)
   const [adminDraft, setAdminDraft] = useState<RivalOverride | null>(null)
   const [adminNotice, setAdminNotice] = useState('')
+  const [opponentCardSearch, setOpponentCardSearch] = useState('')
+  const [opponentCardSort, setOpponentCardSort] = useState('name')
   const [enemyDeck, setEnemyDeck] = useState<DuelCard[]>([])
   const [missions, setMissions] = useState(loadCampaign)
   const [campaignAdmin, setCampaignAdmin] = useState(false)
@@ -546,6 +548,8 @@ function Game() {
     } catch { setMissionNotice('No se pudo guardar la campaña en este navegador.') }
   }
   function openAdminRival(i: number) {
+    setOpponentCardSearch('')
+    setOpponentCardSort('name')
     setAdminIndex(i)
     const id = missions[i].id
     setAdminDraft(overrides[id] ? { ...overrides[id], deck: overrides[id].deck ? [...overrides[id].deck!] : null } : { enemy: missions[i].enemy, story: missions[i].story, image: '', deck: null })
@@ -1677,7 +1681,29 @@ function Game() {
               {adminDraft.deck === null ? <p>Actualmente utiliza el deck base. Desmarca la casilla para personalizarlo.</p> : <div className="admin-deck">
                 <p>{adminDraft.deck.length} cartas seleccionadas</p>
                 <button type="button" onClick={() => setAdminDraft({ ...adminDraft, deck: [] })}>Vaciar deck</button>
-                {cardCatalog.map(({ key, card }) => <div className="admin-deck-row" key={key}>
+                <label>Buscar por nombre o serial
+                  <input type="search" placeholder="Nombre o serial de la carta" value={opponentCardSearch} onChange={e => setOpponentCardSearch(e.target.value)} />
+                </label>
+                <label>Ordenar cartas
+                  <select value={opponentCardSort} onChange={e => setOpponentCardSort(e.target.value)}>
+                    <option value="name">Nombre: A–Z</option>
+                    <option value="attack">Ataque: mayor a menor</option>
+                    <option value="defense">Defensa: mayor a menor</option>
+                    <option value="spell">Cartas mágicas primero</option>
+                    <option value="trap">Cartas de trampa primero</option>
+                  </select>
+                </label>
+                {cardCatalog.filter(({ key, card }) => {
+                  const normalize = (v: string) => normalizeCardSearch(v).replace(/\s/g, '')
+                  const query = normalize(opponentCardSearch)
+                  return !query || [card.name, card.cardCode || '', key].some(v => normalize(v).includes(query))
+                }).sort((a, b) => {
+                  const byName = a.card.name.localeCompare(b.card.name, 'es', { sensitivity: 'base' })
+                  if (opponentCardSort === 'attack') return b.card.atk - a.card.atk || byName
+                  if (opponentCardSort === 'defense') return b.card.def - a.card.def || byName
+                  if (opponentCardSort === 'spell' || opponentCardSort === 'trap') return Number(b.card.cardType === opponentCardSort) - Number(a.card.cardType === opponentCardSort) || byName
+                  return byName
+                }).map(({ key, card }) => <div className="admin-deck-row" key={key}>
                   <span>{card.name} · {card.cardCode || key}</span>
                   <button type="button" aria-label={`Quitar ${card.name}`} disabled={!adminDraft.deck!.includes(key)} onClick={() => { const d = [...adminDraft.deck!]; const i = d.indexOf(key); if (i >= 0) d.splice(i, 1); setAdminDraft({ ...adminDraft, deck: d }) }}>−</button>
                   <span>{adminDraft.deck!.filter(k => k === key).length}</span>
