@@ -2071,7 +2071,7 @@ function Game() {
         </section>
       )}
 
-      {!playerTestMode && screen === 'editor' && selectedCard && (
+      {(screen === 'deck' || (!playerTestMode && screen === 'editor')) && selectedCard && (
         <div
           className="card-lightbox"
           onClick={event => {
