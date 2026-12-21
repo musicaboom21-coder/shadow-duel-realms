@@ -1664,13 +1664,13 @@ function Game() {
               <div className="store-card-grid">
                 {[...baseCards, ...customCards.filter(card => (card.shopPrice ?? 0) > 0)].filter(card => (card.shopPrice ?? 0) > 0).filter(card => storeCategory === 'all' || (storeCategory === 'monsters' ? isMonsterType(card.cardType) : storeCategory === 'spells' ? card.cardType === 'spell' : card.cardType === 'trap')).map(card => {
                   const key = card.savedKey && !card.savedKey.startsWith('base:') && !card.savedKey.startsWith('base-created:') ? `custom:${card.savedKey}` : (card.savedKey ?? `base:${card.id}`)
-                  const owned = shopOwnedKeys.includes(card.id)
+                  const owned = ownedCardCount(card, key) > 0
                   const price = card.shopPrice ?? 0
                   const active = (inspectedState?.key ?? `base:${baseCards[0]?.id}`) === key
                   return <article className={`store-tile ${active ? 'selected' : ''}`} key={card.id}>
                     <CardView card={card} compact onClick={() => setInspected({ card, key, owned: owned ? 1 : 0 })} />
                     <p>{owned ? 'EN TU BIBLIOTECA' : `✦ ${price.toLocaleString()}`}</p>
-                    <button className="store-tile-select" type="button" onClick={() => setInspected({ card, key: `base:${card.id}`, owned: owned ? 1 : 0 })}>{active ? 'SELECCIONADA' : 'VER CARTA'}</button>
+                    <button className="store-tile-select" type="button" onClick={() => setInspected({ card, key, owned: owned ? 1 : 0 })}>{active ? 'SELECCIONADA' : 'VER CARTA'}</button>
                   </article>
                 })}
                 {cloudMarketplace.filter(item => item.created_by !== cloudUserId).map(item => {
@@ -1690,7 +1690,7 @@ function Game() {
               const selected = inspectedState?.card
               const selectedKey = inspectedState?.key ?? ''
               const selectedCloudItem = selectedKey.startsWith('cloud:') ? cloudMarketplace.find(item => item.id === selectedKey.slice(6)) : undefined
-              const selectedOwned = selectedKey.startsWith('cloud:') ? cloudInventory.some(item => item.id === selectedKey.slice(6)) : selected ? shopOwnedKeys.includes(selected.id) : false
+              const selectedOwned = selected ? ownedCardCount(selected, selectedKey) > 0 : false
               if (!selected) return <aside className="store-detail-panel"><p>No hay cartas disponibles.</p></aside>
               return <aside className="store-detail-panel">
                 <p className="eyebrow">VISTA PREVIA · CARTA SELECCIONADA</p>
