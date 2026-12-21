@@ -594,6 +594,8 @@ function Game() {
   const [playerDeck, setPlayerDeck] = useState<DuelCard[]>([])
   const [playerFusion, setPlayerFusion] = useState<DuelCard[]>([])
   const [enemyFusion, setEnemyFusion] = useState<DuelCard[]>([])
+  const [effectReveal, setEffectReveal] = useState<DuelCard | null>(null)
+  const effectContinuation = useRef<(() => void) | null>(null)
   const [shuffleEffect, setShuffleEffect] = useState<{ side: 'player' | 'enemy'; source: string } | null>(null)
   const [fusionView, setFusionView] = useState(false)
   const [fusionChoice, setFusionChoice] = useState(false)
@@ -1192,8 +1194,24 @@ function Game() {
     setShuffleEffect({ side, source })
   }
 
+  function revealEffect(card: DuelCard, resolve: () => void) {
+    effectContinuation.current = resolve
+    setEffectReveal(card)
+  }
+
+  useEffect(() => {
+    if (!effectReveal) return
+    const timer = window.setTimeout(() => {
+      const resolve = effectContinuation.current
+      effectContinuation.current = null
+      setEffectReveal(null)
+      resolve?.()
+    }, 4000)
+    return () => window.clearTimeout(timer)
+  }, [effectReveal])
+
   function requestShuffleFromEffect(card: DuelCard, side: 'player' | 'enemy') {
-    if (/baraj(?:a|ar|e|eo|ea|eas|eado|eas|en|amos)?\s+(?:tu|su|el|mi)\s+(?:deck|mazo)/i.test(card.effect)) {
+    if (/baraj(?:a|ar|e|eo|ea|eas|eado|en|amos)?\s+(?:tu|su|el|mi)\s+(?:deck|mazo)/i.test(card.effect)) {
       startDeckShuffle(side, card.name)
     }
   }
@@ -1213,7 +1231,7 @@ function Game() {
       else setEnemyDeck(shuffle)
       setLog(shuffleEffect.source + ': el Deck fue barajado.')
       setShuffleEffect(null)
-    }, 1200)
+    }, 3200)
     return () => window.clearTimeout(timer)
   }, [shuffleEffect])
 
@@ -1247,6 +1265,7 @@ function Game() {
     if (turn !== 'player' || phase !== 'Preparación') return
     setPlayerHand(current => current.filter(item => item.boardId !== card.boardId))
     setPlayerGraveyard(current => [...current, card])
+    revealEffect(card, () => {
     offerFusionEffect(card)
     requestShuffleFromEffect(card, 'player')
     if (card.cardType === 'spell' && card.name.trim().toLowerCase() === 'raigeki') {
@@ -1281,7 +1300,9 @@ function Game() {
 
     setPlayerBackrow(current => current.filter(item => item.boardId !== card.boardId))
     setPlayerGraveyard(current => [...current, card])
+    revealEffect(card, () => {
     offerFusionEffect(card)
+    requestShuffleFromEffect(card, 'player')
     if (card.cardType === 'spell' && card.name.trim().toLowerCase() === 'raigeki') {
       setEnemyGraveyard(current => [...current, ...enemyField])
       setEnemyField([])
@@ -1366,7 +1387,7 @@ function Game() {
   }
 
   useEffect(() => {
-    if (turn !== 'enemy' || winner || shuffleEffect) return
+    if (turn !== 'enemy' || winner || shuffleEffect || effectReveal) return
     const timer = window.setTimeout(() => {
       const nextEnemyHand = [...enemyHand, ...enemyDeck.slice(0, 1)]
       setEnemyDeck(current => current.slice(1))
@@ -1442,7 +1463,7 @@ function Game() {
       if (attackers.length === 0) setLog(`${rivals[stage].enemy} pasó sin atacar.`)
     }, 4200)
     return () => window.clearTimeout(timer)
-  }, [turn, winner, shuffleEffect, playerDeck, enemyHand, enemyDeck, enemyField, enemyBackrow, enemyGraveyard, playerField, playerGraveyard, playerLp, enemySummonedThisTurn, stage])
+  }, [turn, winner, shuffleEffect, effectReveal, playerDeck, enemyHand, enemyDeck, enemyField, enemyBackrow, enemyGraveyard, playerField, playerGraveyard, playerLp, enemySummonedThisTurn, stage])
 
   useEffect(() => {
     if (!drawAnimation) return
@@ -2300,7 +2321,8 @@ function Game() {
                       ? { ...card, position: nextPosition, faceDown: false, positionTurn: playerTurnNumber } : card))
                     setLog(`${selectedFieldCard.name} cambió a posición de ${nextPosition === 'attack' ? 'ataque' : 'defensa'}.`)
                     if (selectedFieldCard.name.trim().toLocaleLowerCase() === 'sabiduría manchada' && selectedFieldCard.position === 'attack' && nextPosition === 'defense') {
-                      startDeckShuffle('player', selectedFieldCard.name)
+                      const source = selectedFieldCard
+                      revealEffect(source, () => startDeckShuffle('player', source.name))
                     }
                     setSelectedFieldCard(null)
                   }}>CAMBIAR A {selectedFieldCard.position === 'defense' ? 'ATAQUE' : 'DEFENSA'}</button>}
@@ -2336,6 +2358,9 @@ function Game() {
               </section>
             </div>
           )}
+          {effectReveal && <div className="effect-reveal-overlay" role="status" aria-live="polite">
+            <div className="effect-reveal-content"><strong>¡EFECTO ACTIVADO!</strong><CardView card={effectReveal} fullSize disabled /></div>
+          </div>}
           {shuffleEffect && <div className="shuffle-effect-overlay" role="status" aria-live="polite">
             <div className="shuffle-effect-content">
               <div className="shuffle-effect-deck" aria-hidden="true"><div className="card card-back shuffle-card-a" /><div className="card card-back shuffle-card-b" /><div className="card card-back shuffle-card-c" /></div>
