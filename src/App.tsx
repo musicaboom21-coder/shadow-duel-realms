@@ -666,6 +666,9 @@ function Game() {
   const availableCatalog = cardCatalog.filter(entry => !blockedCardKeys.includes(entry.key) && isOwnedCard(entry))
   const activeDeckEntries = availableCatalog.filter(entry => activeDeckKeys.includes(entry.key))
   const activeDeckCards = activeDeckEntries.map(entry => entry.card)
+  const librarySearchResults = cardSearchText.trim() ? availableCatalog.filter(({card, key}) => cardSearchMode === 'name'
+    ? normalizeCardSearch(cardSearchText).split(' ').filter(Boolean).every(word => normalizeCardSearch(card.name).includes(word))
+    : normalizeCardSearch(card.cardCode || key).includes(normalizeCardSearch(cardSearchText))) : []
   useEffect(() => {
     if (!cloudConfigured) return
     let active = true
@@ -1778,10 +1781,7 @@ function Game() {
             </div>
             <input aria-label="Buscar carta" placeholder={cardSearchMode === 'name' ? 'Buscar por nombre…' : 'Buscar por serial…'} value={cardSearchText} onChange={e => setCardSearchText(e.target.value)} />
             <div className="card-search-results">
-              {cardSearchText.trim() && availableCatalog.filter(({card}) => cardSearchMode === 'name'
-                ? normalizeCardSearch(cardSearchText).split(' ').filter(Boolean).every(word => normalizeCardSearch(card.name).includes(word))
-                : !!cardSearchText.replace(/\D/g, '') && (card.cardCode || '').replace(/\D/g, '').includes(cardSearchText.replace(/\D/g, '')))
-                .map(({key, card}) => <article key={key} className="card-search-result">
+              {librarySearchResults.map(({key, card}) => <article key={key} className="card-search-result">
                   <CardView card={card} onClick={() => inspectCard(card, key)} /><b>{card.name}</b><small>Serial: {card.cardCode || key}</small>
                   <button type="button" onClick={() => setDeckCardPrompt({card, key, add: !activeDeckKeys.includes(key)})}>{activeDeckKeys.includes(key) ? 'QUITAR DEL DECK' : 'AGREGAR AL DECK'}</button>
                 </article>)}
