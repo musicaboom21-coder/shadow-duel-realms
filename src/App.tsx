@@ -1361,7 +1361,7 @@ function Game() {
     if (!drawAnimation) return
     const el = document.querySelector<HTMLElement>('.draw-animation')
     const deck = document.querySelector<HTMLElement>(drawAnimation.side === 'player' ? '.player-sidebar .duel-deck-stack .card' : '.enemy-deck-stack .card')
-    const hand = document.querySelector<HTMLElement>(drawAnimation.side === 'player' ? '.hand-panel .hand > .card:last-child' : '.enemy-hand > .card:last-child')
+    const hand = document.querySelector<HTMLElement>(drawAnimation.side === 'player' ? '.hand-panel .hand > .card:last-child' : '.enemy-hand > .incoming-enemy-card')
     let animation: Animation | undefined
     if (el && deck && hand) {
       const a = deck.getBoundingClientRect(), b = hand.getBoundingClientRect()
@@ -1418,10 +1418,8 @@ function Game() {
     <main className="app-shell">
       <header className="topbar">
         <button className="brand" onClick={() => { setScreenHistory([]); setScreen('menu') }} type="button">
-          {screen === 'duel' ? <span className="duel-brand-title">✦SOMBRAREINOS DE DUELO</span> : <>
           <span className="brand-mark">✦</span>
           <span><b>SHADOW</b><i>DUEL REALMS</i></span>
-          </>}
         </button>
         {screen !== 'duel' && <div className="wallet"><span>MONEDAS</span><b>{coins.toLocaleString()}</b></div>}
         {screen !== 'duel' && <button className="profile" type="button" aria-label="Abrir perfil" onClick={() => { setProfileOpen(true); setAdminOpen(false); setAdminDraft(null) }}>P</button>}
@@ -2084,7 +2082,8 @@ function Game() {
             <div className="duel-deck-stack" aria-label="Tu mazo"><span>MAZO</span><div className="card card-back" /></div>
           </aside>
           <section className="enemy-hand-panel" aria-label="Mano del oponente">
-            <div className="enemy-hand">{enemyHand.map(card => <CardView key={card.boardId} card={card} faceDown disabled />)}</div>
+            <div className="enemy-hand">{enemyHand.map(card => <CardView key={card.boardId} card={card} faceDown disabled />)}
+              {drawAnimation?.side === 'enemy' && <div className="card card-back incoming-enemy-card" />}</div>
           </section>
           <section className={`hand-panel ${drawAnimation?.side === 'player' ? 'drawing-player' : ''}`} aria-label="Mano del jugador">
             <div className="phase-actions">
