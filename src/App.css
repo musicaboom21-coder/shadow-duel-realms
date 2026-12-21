@@ -1329,3 +1329,10 @@
 .draw-animation { transform-origin:top left; animation:none !important; }
 .enemy-hand .incoming-enemy-card { visibility:hidden; }
 @media(prefers-reduced-motion:reduce) { .draw-animation { display:none; } .duel-screen .drawing-player .hand>.card:last-child { visibility:visible; } }
+
+/* Fusion deck viewer: drag only its heading; preview closes on any click. */
+.fusion-dialog { position:relative; max-height:65vh; overflow-y:auto; }
+.fusion-drag-handle { cursor:ns-resize; touch-action:none; user-select:none; }
+.fusion-preview-overlay { position:fixed; inset:0; z-index:1000; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.65); cursor:pointer; }
+.fusion-preview-card { max-height:90vh; display:flex; align-items:center; justify-content:center; }
+.fusion-preview-card .card { max-height:85vh; }
