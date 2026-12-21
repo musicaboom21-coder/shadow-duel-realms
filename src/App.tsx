@@ -594,6 +594,7 @@ function Game() {
   const [playerDeck, setPlayerDeck] = useState<DuelCard[]>([])
   const [playerFusion, setPlayerFusion] = useState<DuelCard[]>([])
   const [enemyFusion, setEnemyFusion] = useState<DuelCard[]>([])
+  const [shuffleEffect, setShuffleEffect] = useState<{ side: 'player' | 'enemy'; source: string } | null>(null)
   const [fusionView, setFusionView] = useState(false)
   const [fusionChoice, setFusionChoice] = useState(false)
   const [fusionInspect, setFusionInspect] = useState<DuelCard | null>(null)
@@ -1186,6 +1187,36 @@ function Game() {
     setPendingCardAction({ card, actions: ['attack', 'defense'] })
   }
 
+  // Instant effects resolve before any further player action.
+  function startDeckShuffle(side: 'player' | 'enemy', source: string) {
+    setShuffleEffect({ side, source })
+  }
+
+  function requestShuffleFromEffect(card: DuelCard, side: 'player' | 'enemy') {
+    if (/baraj(?:a|ar|e|eo|ea|eas|eado|eas|en|amos)?\\s+(?:tu|su|el|mi)\\s+(?:deck|mazo)/i.test(card.effect)) {
+      startDeckShuffle(side, card.name)
+    }
+  }
+
+  useEffect(() => {
+    if (!shuffleEffect) return
+    const timer = window.setTimeout(() => {
+      const shuffle = (cards: DuelCard[]) => {
+        const result = [...cards]
+        for (let i = result.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1))
+          ;[result[i], result[j]] = [result[j], result[i]]
+        }
+        return result
+      }
+      if (shuffleEffect.side === 'player') setPlayerDeck(shuffle)
+      else setEnemyDeck(shuffle)
+      setLog(shuffleEffect.source + ': el Deck fue barajado.')
+      setShuffleEffect(null)
+    }, 1200)
+    return () => window.clearTimeout(timer)
+  }, [shuffleEffect])
+
   function completeSummon(position: 'attack' | 'defense') {
     const pending = pendingCardAction?.card
     if (!pending || pending.cardType === 'fusion' || !isMonsterType(pending.cardType) || turn !== 'player' || phase !== 'Preparación' || summonedThisTurn || playerField.length >= 5) return
@@ -1217,6 +1248,7 @@ function Game() {
     setPlayerHand(current => current.filter(item => item.boardId !== card.boardId))
     setPlayerGraveyard(current => [...current, card])
     offerFusionEffect(card)
+    requestShuffleFromEffect(card, 'player')
     if (card.cardType === 'spell' && card.name.trim().toLowerCase() === 'raigeki') {
       setEnemyGraveyard(current => [...current, ...enemyField])
       setEnemyField([])
@@ -1334,7 +1366,7 @@ function Game() {
   }
 
   useEffect(() => {
-    if (turn !== 'enemy' || winner) return
+    if (turn !== 'enemy' || winner || shuffleEffect) return
     const timer = window.setTimeout(() => {
       const nextEnemyHand = [...enemyHand, ...enemyDeck.slice(0, 1)]
       setEnemyDeck(current => current.slice(1))
@@ -2267,6 +2299,9 @@ function Game() {
                     setPlayerField(current => current.map(card => card.boardId === selectedFieldCard.boardId
                       ? { ...card, position: nextPosition, faceDown: false, positionTurn: playerTurnNumber } : card))
                     setLog(`${selectedFieldCard.name} cambió a posición de ${nextPosition === 'attack' ? 'ataque' : 'defensa'}.`)
+                    if (selectedFieldCard.name.trim().toLocaleLowerCase() === 'sabiduría manchada' && selectedFieldCard.position === 'attack' && nextPosition === 'defense') {
+                      startDeckShuffle('player', selectedFieldCard.name)
+                    }
                     setSelectedFieldCard(null)
                   }}>CAMBIAR A {selectedFieldCard.position === 'defense' ? 'ATAQUE' : 'DEFENSA'}</button>}
                 {playerField.some(card => card.boardId === selectedFieldCard.boardId)
@@ -2301,6 +2336,12 @@ function Game() {
               </section>
             </div>
           )}
+          {shuffleEffect && <div className="shuffle-effect-overlay" role="status" aria-live="polite">
+            <div className="shuffle-effect-content">
+              <div className="shuffle-effect-deck" aria-hidden="true"><div className="card card-back shuffle-card-a" /><div className="card card-back shuffle-card-b" /><div className="card card-back shuffle-card-c" /></div>
+              <strong>BARAJANDO EL DECK</strong><span>{shuffleEffect.source}</span>
+            </div>
+          </div>}
           {drawAnimation && <div className={`draw-animation ${drawAnimation.side}`} role="status" aria-label="Robando carta">
             {drawAnimation.card && drawAnimation.side === 'player' ? <CardView card={drawAnimation.card} disabled /> : <div className="card card-back" />}
           </div>}
