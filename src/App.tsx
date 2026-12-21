@@ -1193,7 +1193,7 @@ function Game() {
   }
 
   function requestShuffleFromEffect(card: DuelCard, side: 'player' | 'enemy') {
-    if (/baraj(?:a|ar|e|eo|ea|eas|eado|eas|en|amos)?\\s+(?:tu|su|el|mi)\\s+(?:deck|mazo)/i.test(card.effect)) {
+    if (/baraj(?:a|ar|e|eo|ea|eas|eado|eas|en|amos)?\s+(?:tu|su|el|mi)\s+(?:deck|mazo)/i.test(card.effect)) {
       startDeckShuffle(side, card.name)
     }
   }
@@ -1442,7 +1442,7 @@ function Game() {
       if (attackers.length === 0) setLog(`${rivals[stage].enemy} pasó sin atacar.`)
     }, 4200)
     return () => window.clearTimeout(timer)
-  }, [turn, winner, playerDeck, enemyHand, enemyDeck, enemyField, enemyBackrow, enemyGraveyard, playerField, playerGraveyard, playerLp, enemySummonedThisTurn, stage])
+  }, [turn, winner, shuffleEffect, playerDeck, enemyHand, enemyDeck, enemyField, enemyBackrow, enemyGraveyard, playerField, playerGraveyard, playerLp, enemySummonedThisTurn, stage])
 
   useEffect(() => {
     if (!drawAnimation) return
