@@ -1269,7 +1269,9 @@ function Game() {
   function endTurn() {
     if (turn !== 'player' || winner) return
     setTurn('enemy')
-    if (enemyDeck.length) setDrawAnimation({ side: 'enemy' })
+    if (enemyDeck.length) {
+      setDrawAnimation({ side: 'enemy' })
+    }
     setPhase('Preparación')
     setTotalTurnCount(current => current + 1)
     setEnemySummonedThisTurn(false)
@@ -1357,8 +1359,24 @@ function Game() {
 
   useEffect(() => {
     if (!drawAnimation) return
+    const el = document.querySelector<HTMLElement>('.draw-animation')
+    const deck = document.querySelector<HTMLElement>(drawAnimation.side === 'player' ? '.player-sidebar .duel-deck-stack .card' : '.enemy-deck-stack .card')
+    const hand = document.querySelector<HTMLElement>(drawAnimation.side === 'player' ? '.hand-panel .hand > .card:last-child' : '.enemy-hand > .card:last-child')
+    let animation: Animation | undefined
+    if (el && deck && hand) {
+      const a = deck.getBoundingClientRect(), b = hand.getBoundingClientRect()
+      el.style.left = a.left + 'px'
+      el.style.top = a.top + 'px'
+      el.style.width = b.width + 'px'
+      el.style.height = b.height + 'px'
+      animation = el.animate([
+        { transform: `translate(${a.left - a.left}px,${a.top - a.top}px) scale(${a.width / b.width})`, opacity: 1 },
+        { transform: `translate(${(b.left - a.left) * .2}px,${(b.top - a.top) * .2}px) scale(1)`, opacity: 1, offset: .25 },
+        { transform: `translate(${b.left - a.left}px,${b.top - a.top}px) scale(1)`, opacity: 1 }
+      ], { duration: 3000, easing: 'ease-in-out', fill: 'both' })
+    }
     const timer = window.setTimeout(() => setDrawAnimation(null), 3000)
-    return () => window.clearTimeout(timer)
+    return () => { window.clearTimeout(timer); animation?.cancel() }
   }, [drawAnimation])
 
   useEffect(() => {
@@ -2076,7 +2094,7 @@ function Game() {
             </div>
             <p>TURNO · {playerTurnNumber} <span>· {playerHand.length} CARTAS</span></p>
             <div className="hand">{playerHand.map(card => <CardView key={card.boardId} card={card}
-              disabled={turn !== 'player' || phase !== 'Preparación'}
+              disabled={turn !== 'player' || phase !== 'Preparación' || drawAnimation?.side === 'player'}
               onClick={() => chooseHandCard(card)} />)}</div>
             <div className="battle-log"><span>REGISTRO</span><p>{log}</p></div>
           </section>
