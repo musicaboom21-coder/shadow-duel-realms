@@ -1387,11 +1387,13 @@ function Game() {
     <main className="app-shell">
       <header className="topbar">
         <button className="brand" onClick={() => { setScreenHistory([]); setScreen('menu') }} type="button">
+          {screen === 'duel' ? <span className="duel-brand-title">✦SOMBRAREINOS DE DUELO</span> : <>
           <span className="brand-mark">✦</span>
           <span><b>SHADOW</b><i>DUEL REALMS</i></span>
+          </>}
         </button>
         {screen !== 'duel' && <div className="wallet"><span>MONEDAS</span><b>{coins.toLocaleString()}</b></div>}
-        <button className="profile" type="button" aria-label="Abrir perfil" onClick={() => { setProfileOpen(true); setAdminOpen(false); setAdminDraft(null) }}>P</button>
+        {screen !== 'duel' && <button className="profile" type="button" aria-label="Abrir perfil" onClick={() => { setProfileOpen(true); setAdminOpen(false); setAdminDraft(null) }}>P</button>}
       </header>
 
       {profileOpen && <div className="card-lightbox" onClick={e => { if (e.target === e.currentTarget) setProfileOpen(false) }}>
@@ -1964,8 +1966,8 @@ function Game() {
       {screen === 'duel' && (
         <section className="duel-screen">
           <aside className="duel-sidebar">
-            <button onClick={goBack} type="button">← ATRÁS</button>
-            <p>DESAFÍO</p><h3>{rivals[stage].name}</h3>
+            <div className="duel-sidebar-heading"><button onClick={goBack} type="button">← ATRÁS</button>
+            <p>DESAFÍO</p><h3>{rivals[stage].name}</h3></div>
             <div className="duel-rival-profile">
               <img key={rivalHit} className={rivalHit ? "rival-hit" : ""} src={rivalImage(stage)} alt={`Retrato de ${rivals[stage].enemy}`} />
               <span>OPONENTE · IA</span><b>{rivals[stage].enemy}</b>
