@@ -2018,6 +2018,11 @@ function Game() {
               <div className="life-bar"><i style={{ width: `${playerLp / 80}%` }}></i></div></div>
           </div>
           <aside className="hand-panel">
+            <div className="player-duel-profile">
+              <div className="player-avatar" aria-label="Avatar del jugador">♙</div>
+              <span>DUELISTA · JUGADOR</span><b>Tu duelista</b>
+              <div className="rival-duel-stats"><strong>{playerLp.toLocaleString()} LP</strong><div className="life-bar"><i style={{ width: `${playerLp / 80}%` }} /></div></div>
+            </div>
             <div className="phase-actions">
               {phase === 'Preparación'
                 ? <button type="button" disabled={turn !== 'player'} onClick={() => setPhase('Batalla')}>FASE BATALLA</button>
