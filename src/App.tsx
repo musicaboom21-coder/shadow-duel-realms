@@ -405,7 +405,11 @@ function CardView({ card, onClick, compact = false, fullSize = false, faceDown =
   )
 }
 
-export default function App() {
+export default function normalizeCardSearch(value: string) {
+  return value.toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+}
+
+function App() {
   const preview = new URLSearchParams(window.location.search).get('card-draft') === '1'
   return preview ? <CardFrameDraft /> : <Game />
 }
@@ -1373,9 +1377,9 @@ function Game() {
         { transform: `translate(${a.left - a.left}px,${a.top - a.top}px) scale(${a.width / b.width})`, opacity: 1 },
         { transform: `translate(${(b.left - a.left) * .2}px,${(b.top - a.top) * .2}px) scale(1)`, opacity: 1, offset: .25 },
         { transform: `translate(${b.left - a.left}px,${b.top - a.top}px) scale(1)`, opacity: 1 }
-      ], { duration: 3000, easing: 'ease-in-out', fill: 'both' })
+      ], { duration: 2000, easing: 'ease-in-out', fill: 'both' })
     }
-    const timer = window.setTimeout(() => setDrawAnimation(null), 3000)
+    const timer = window.setTimeout(() => setDrawAnimation(null), 2000)
     return () => { window.clearTimeout(timer); animation?.cancel() }
   }, [drawAnimation])
 
@@ -1795,7 +1799,7 @@ function Game() {
             <input aria-label={cardSearchMode === 'name' ? 'Nombre de carta' : 'Número de serie'} placeholder={cardSearchMode === 'name' ? 'Buscar por nombre…' : 'Buscar por números del código…'} value={cardSearchText} onChange={e => setCardSearchText(e.target.value)} />
             <div className="card-search-results">
               {cardSearchText.trim() && cardCatalog.filter(({card}) => cardSearchMode === 'name'
-                ? card.name.toLocaleLowerCase().includes(cardSearchText.trim().toLocaleLowerCase())
+                ? normalizeCardSearch(cardSearchText).split(' ').filter(Boolean).every(word => normalizeCardSearch(card.name).includes(word))
                 : !!cardSearchText.replace(/\D/g, '') && (card.cardCode || '').replace(/\D/g, '').includes(cardSearchText.replace(/\D/g, '')))
                 .map(({key, card}) => {
                   const owned = key.startsWith('cloud:') ? cloudInventory.filter(item => item.id === key.slice(6)).length
@@ -1805,7 +1809,10 @@ function Game() {
                   return <article key={key} className="card-search-result">
                     <div className={owned ? '' : 'unowned-card'}><CardView card={card} onClick={() => inspectCard(card, key)} /></div>
                     <b>{card.name}</b><small>Serial: {card.cardCode || key}</small><span>En propiedad: {owned}</span>
-                    <button type="button" className="secondary-button" disabled={!owned || inDeck >= owned} onClick={() => { setActiveDeckKeys(current => [...current, key]); setDeckNotice('Carta añadida al Deck activo. Guarda el Deck para confirmar.') }}>AL DECK</button>
+                    <button type="button" className="secondary-button" disabled={!inDeck && !owned} onClick={() => {
+                      setActiveDeckKeys(current => current.includes(key) ? current.filter(k => k !== key) : [...current, key])
+                      setDeckNotice(inDeck ? 'Carta retirada del Deck activo. Guarda el Deck para confirmar.' : 'Carta añadida al Deck activo. Guarda el Deck para confirmar.')
+                    }}>{inDeck ? 'QUITAR DEL DECK' : 'AL DECK'}</button>
                   </article>
                 })}
             </div>
