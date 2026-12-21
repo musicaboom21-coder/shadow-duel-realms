@@ -1421,14 +1421,36 @@ function Game() {
       const nextEnemyGraveyard = [...enemyGraveyard]
       const nextPlayerField = [...playerField]
       const nextPlayerGraveyard = [...playerGraveyard]
+      // Evaluate the board before choosing a summon and combat targets.
+      const power = (card: DuelCard) => Math.max(card.atk, card.def)
+      const threat = (card: DuelCard) => card.faceDown ? 1500 : card.position === 'defense' ? card.def : card.atk
+      const strongest = Math.max(0, ...nextPlayerField.map(threat))
+      const candidates = nextEnemyHand.filter(card => isMonsterType(card.cardType) && card.cardType !== 'fusion')
+      const summonScore = (card: DuelCard) => {
+        const attack = card.atk > strongest ? card.atk + 1000 : card.atk
+        const defense = card.def >= strongest ? card.def + 250 : card.def
+        return Math.max(attack, defense) + power(card) * 0.05
+      }
       const summoned = !enemySummonedThisTurn && nextEnemyField.length < 5
-        ? nextEnemyHand.find(card => isMonsterType(card.cardType) && card.cardType !== 'fusion')
-        : undefined
+        ? candidates.sort((a, b) => summonScore(b) - summonScore(a))[0] : undefined
       if (summoned) {
-        nextEnemyField.push({ ...summoned, position: 'attack', faceDown: false })
+        const defend = nextPlayerField.length > 0 && summoned.atk <= strongest && summoned.def > summoned.atk
+        nextEnemyField.push({ ...summoned, position: defend ? 'defense' : 'attack', faceDown: defend })
         nextEnemyHand.splice(nextEnemyHand.findIndex(card => card.boardId === summoned.boardId), 1)
       }
 
+      // Use Raigeki when it can remove opposing monsters.
+      const raigeki = [...nextEnemyHand, ...nextEnemyBackrow].find(card =>
+        card.cardType === 'spell' && card.name.trim().toLowerCase() === 'raigeki' && nextPlayerField.length > 0)
+      if (raigeki) {
+        const handIndex = nextEnemyHand.findIndex(card => card.boardId === raigeki.boardId)
+        if (handIndex >= 0) nextEnemyHand.splice(handIndex, 1)
+        else nextEnemyBackrow.splice(nextEnemyBackrow.findIndex(card => card.boardId === raigeki.boardId), 1)
+        nextEnemyGraveyard.push(raigeki)
+        nextPlayerGraveyard.push(...nextPlayerField)
+        nextPlayerField.length = 0
+        setLog('Raigeki del adversario destruyó tus monstruos.')
+      }
       const backrowCard = nextEnemyHand.find(card => !isMonsterType(card.cardType))
       if (backrowCard && nextEnemyBackrow.length < 5) {
         nextEnemyBackrow.push({ ...backrowCard, faceDown: true })
@@ -1436,35 +1458,52 @@ function Game() {
       }
 
       let remainingPlayerLp = playerLp
-      const attackers = nextEnemyField.filter(card => card.position !== 'defense')
-      attackers.forEach(attacker => {
-        const defender = nextPlayerField[0]
-        if (!defender) {
+      let remainingEnemyDamage = 0
+      const attackers = nextEnemyField.filter(card => card.position !== 'defense' && !card.faceDown)
+        .sort((a, b) => b.atk - a.atk)
+      for (const attacker of attackers) {
+        if (remainingPlayerLp <= 0) break
+        if (!nextPlayerField.length) {
           remainingPlayerLp = Math.max(0, remainingPlayerLp - attacker.atk)
           setLog(`${rivals[stage].enemy} atacó directamente con ${attacker.name} por ${attacker.atk}.`)
-          return
+          continue
         }
-        const defenderPosition = defender.position ?? 'attack'
-        const defense = defenderPosition === 'attack' ? defender.atk : defender.def
+        // Hidden cards are evaluated with an estimate, not their concealed stats.
+        const targets = nextPlayerField.map((card, index) => {
+          const defense = threat(card)
+          const score = card.faceDown ? (attacker.atk >= 1500 ? 100 : -1000)
+            : attacker.atk > defense ? 10000 + defense + (card.position === 'attack' ? attacker.atk - defense : 0)
+            : attacker.atk === defense && card.position === 'attack' ? 5000
+            : card.position === 'defense' ? -100 : -10000
+          return { card, index, score }
+        }).sort((a, b) => b.score - a.score)
+        const best = targets[0]
+        if (!best || best.score < 0) continue
+        const defender = best.card
+        const defense = defender.position === 'defense' ? defender.def : defender.atk
+        const removeAttacker = () => {
+          const i = nextEnemyField.findIndex(card => card.boardId === attacker.boardId)
+          if (i >= 0) nextEnemyField.splice(i, 1)
+          nextEnemyGraveyard.push(attacker)
+        }
         if (attacker.atk > defense) {
-          nextPlayerField.shift()
+          nextPlayerField.splice(best.index, 1)
           nextPlayerGraveyard.push(defender)
-          if (defenderPosition === 'attack') remainingPlayerLp = Math.max(0, remainingPlayerLp - (attacker.atk - defense))
+          if (defender.position !== 'defense') remainingPlayerLp = Math.max(0, remainingPlayerLp - (attacker.atk - defense))
           setLog(`${attacker.name} destruyó a ${defender.name}.`)
-        } else if (attacker.atk < defense && defenderPosition === 'attack') {
-          nextEnemyField.splice(nextEnemyField.findIndex(card => card.boardId === attacker.boardId), 1)
-          nextEnemyGraveyard.push(attacker)
-          remainingPlayerLp = Math.max(0, remainingPlayerLp - (defense - attacker.atk))
-          setLog(`${defender.name} destruyó a ${attacker.name}.`)
-        } else if (attacker.atk === defense && defenderPosition === 'attack') {
-          nextPlayerField.shift()
-          nextPlayerGraveyard.push(defender)
-          nextEnemyField.splice(nextEnemyField.findIndex(card => card.boardId === attacker.boardId), 1)
-          nextEnemyGraveyard.push(attacker)
-          setLog(`Ambos monstruos fueron destruidos en el combate.`)
+        } else if (defender.position !== 'defense') {
+          if (attacker.atk === defense) {
+            nextPlayerField.splice(best.index, 1)
+            nextPlayerGraveyard.push(defender)
+            removeAttacker()
+          } else {
+            removeAttacker()
+            remainingEnemyDamage += defense - attacker.atk
+          }
+        } else if (defender.def > attacker.atk) {
+          remainingEnemyDamage += defender.def - attacker.atk
         }
-      })
-
+      }
       setEnemyHand(nextEnemyHand)
       setEnemyField(nextEnemyField)
       setEnemyBackrow(nextEnemyBackrow)
@@ -1472,6 +1511,7 @@ function Game() {
       setPlayerField(nextPlayerField)
       setPlayerGraveyard(nextPlayerGraveyard)
       setPlayerLp(remainingPlayerLp)
+      if (remainingEnemyDamage > 0) setEnemyLp(value => Math.max(0, value - remainingEnemyDamage))
       setTurn('player')
       setPhase('Preparación')
       setPlayerTurnNumber(current => current + 1)
