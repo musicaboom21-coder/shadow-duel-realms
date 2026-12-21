@@ -291,7 +291,6 @@ const CARD_POOL: Card[] = [
   { id: 8, name: 'Tortuga de Cristal', cardType: 'normal', element: 'Agua', atk: 1200, def: 2500, glyph: '❖', effect: 'Su caparazon refleja la luz.' },
   { id: 9, name: 'Cupula Solar', cardType: 'spell', element: 'Luz', atk: 0, def: 0, glyph: '☼', effect: 'Obtén 500 LP' },
   { id: 11, name: 'Raigeki', cardType: 'spell', spellSubtype: 'normal', element: 'Luz', atk: 0, def: 0, glyph: 'ϟ', effect: 'Destruye todos los monstruos que controle tu adversario.' },
-  { id: 10, name: 'Tormenta del Norte', cardType: 'spell', element: 'Viento', atk: 0, def: 0, glyph: '≋', effect: 'Inflige 400 al rival' },
 ]
 const SHOP_CARD_PRICES: Record<number, number> = {
   1: 120,
@@ -303,7 +302,6 @@ const SHOP_CARD_PRICES: Record<number, number> = {
   7: 160,
   8: 100,
   9: 80,
-  10: 85,
   11: 150,
 }
 
@@ -592,7 +590,7 @@ function Game() {
     Array.from({ length: Number(localStorage.getItem('shadow-progress') || 0) }, (_, index) => index),
     'number',
   ))
-  const [activeDeckKeys, setActiveDeckKeys] = useState(() => loadStoredList(DECK_STORAGE_KEY, CARD_POOL.map(card => `base:${card.id}`), 'string'))
+  const [activeDeckKeys, setActiveDeckKeys] = useState(() => loadStoredList(DECK_STORAGE_KEY, CARD_POOL.map(card => `base:${card.id}`), 'string').filter(key => key !== 'base:10'))
   const [cardSearchOpen, setCardSearchOpen] = useState(false)
   const [cardSearchMode, setCardSearchMode] = useState<'name' | 'serial'>('name')
   const [cardSearchText, setCardSearchText] = useState('')
@@ -634,7 +632,7 @@ function Game() {
     ...CARD_POOL.map(card => savedCards.find(saved => saved.savedKey === `base:${card.id}`) ?? card).filter(card => card.destination !== 'library'),
     ...savedCards.filter(card => card.savedKey.startsWith('base-created:') && card.destination !== 'library'),
   ], [savedCards])
-  const customCards = savedCards.filter(card => card.destination === 'library' || (!card.savedKey.startsWith('base:') && !card.savedKey.startsWith('base-created:')))
+  const customCards = savedCards.filter(card => card.savedKey !== 'base:10' && card.destination === 'library' || (!card.savedKey.startsWith('base:') && !card.savedKey.startsWith('base-created:')))
   const cardCatalog = useMemo(() => [
     ...baseCards.map(card => ({ key: card.savedKey ?? `base:${card.id}`, card })),
     ...customCards.map(card => ({ key: card.savedKey.startsWith('base:') || card.savedKey.startsWith('base-created:') ? card.savedKey : `custom:${card.savedKey}`, card })),
@@ -662,7 +660,7 @@ function Game() {
         localStorage.setItem('shadow-coins', String(profile.coins))
         setCloudMarketplace(marketplace)
         setCloudInventory(inventory)
-        if (cloudDeck) setActiveDeckKeys(cloudDeck)
+        if (cloudDeck) setActiveDeckKeys(cloudDeck.filter(key => key !== 'base:10'))
         setCloudStatus('ready')
         setCloudError('')
       } catch (error) {
@@ -1171,9 +1169,6 @@ function Game() {
     } else if (card.name === 'Cupula Solar') {
       setPlayerLp(value => Math.min(8000, value + 500))
       setLog('Cúpula Solar restauró 500 LP y fue al cementerio.')
-    } else if (card.name === 'Tormenta del Norte') {
-      setEnemyLp(value => Math.max(0, value - 400))
-      setLog('Tormenta del Norte infligió 400 puntos y fue al cementerio.')
     } else {
       setLog(`${card.name} se activó: ${card.effect}`)
     }
