@@ -431,6 +431,39 @@ function CardFrameDraft() {
 
 type RivalOverride = { enemy: string; story: string; image: string; deck: string[] | null; bestCardKey?: string }
 const RIVAL_STORAGE = 'shadow-admin-rivals-v1'
+// Store portraits outside localStorage's small quota, for every duelist.
+function rivalImageDB(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open('shadow-rival-portraits', 1)
+    request.onupgradeneeded = () => { request.result.createObjectStore('portraits') }
+    request.onsuccess = () => resolve(request.result)
+    request.onerror = () => reject(request.error)
+  })
+}
+async function readRivalPortraits(): Promise<Record<string, string>> {
+  const db = await rivalImageDB()
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('portraits', 'readonly')
+    const store = tx.objectStore('portraits')
+    const keys = store.getAllKeys(), values = store.getAll()
+    tx.oncomplete = () => { const result: Record<string, string> = {}; keys.result.forEach((key, i) => { result[String(key)] = values.result[i] }); db.close(); resolve(result) }
+    tx.onerror = () => { db.close(); reject(tx.error) }
+  })
+}
+async function persistRivalOverrides(data: Record<number, RivalOverride>) {
+  const db = await rivalImageDB()
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction('portraits', 'readwrite')
+    const store = tx.objectStore('portraits')
+    store.clear()
+    Object.entries(data).forEach(([id, rival]) => { if (rival.image) store.put(rival.image, id) })
+    tx.oncomplete = () => { db.close(); resolve() }
+    tx.onerror = () => { db.close(); reject(tx.error) }
+    tx.onabort = () => { db.close(); reject(tx.error) }
+  })
+  const metadata = Object.fromEntries(Object.entries(data).map(([id, rival]) => [id, { ...rival, image: '' }]))
+  localStorage.setItem(RIVAL_STORAGE, JSON.stringify(metadata))
+}
 function loadRivalOverrides(): Record<number, RivalOverride> {
   try { return JSON.parse(localStorage.getItem(RIVAL_STORAGE) || '{}') || {} } catch { return {} }
 }
@@ -445,6 +478,15 @@ function loadCampaign(): Mission[] {
 }
 function Game() {
   const [overrides, setOverrides] = useState(loadRivalOverrides)
+  useEffect(() => {
+    let active = true
+    void readRivalPortraits().then(images => { if (active) setOverrides(current => {
+      const next = { ...current }
+      Object.entries(images).forEach(([id, image]) => { if (next[Number(id)] && !next[Number(id)].image) next[Number(id)] = { ...next[Number(id)], image } })
+      return next
+    }) }).catch(() => {})
+    return () => { active = false }
+  }, [])
   const [profileOpen, setProfileOpen] = useState(false)
   const [adminOpen, setAdminOpen] = useState(false)
   const [adminIndex, setAdminIndex] = useState(0)
@@ -464,7 +506,7 @@ function Game() {
   function openCampaignAdmin() {
     setCampaignAdmin(true); setAdminDraft(null); setMissionDraft(missions.map(m => ({ ...m, enemy: overrides[m.id]?.enemy || m.enemy, story: overrides[m.id]?.story ?? m.story }))); setMissionNotice('')
   }
-  function saveCampaign() {
+  async function saveCampaign() {
     if (!missionDraft.length || missionDraft.some(m => !m.name.trim() || !m.enemy.trim() || !Number.isFinite(m.reward) || m.reward < 0 || !Number.isInteger(m.stars) || m.stars < 1)) {
       setMissionNotice('Completa los nombres y usa recompensas y estrellas válidas. Debe quedar al menos una misión.'); return
     }
@@ -475,7 +517,7 @@ function Game() {
       const nextOverrides = { ...overrides }
       next.forEach(m => { if (nextOverrides[m.id]) nextOverrides[m.id] = { ...nextOverrides[m.id], enemy: m.enemy, story: m.story } })
       localStorage.setItem(CAMPAIGN_STORAGE, JSON.stringify(next))
-      localStorage.setItem(RIVAL_STORAGE, JSON.stringify(nextOverrides))
+      await persistRivalOverrides(nextOverrides)
       setOverrides(nextOverrides)
       if (changedOrder) {
         localStorage.setItem('shadow-progress', '0'); localStorage.setItem(DEFEATED_STORAGE_KEY, '[]')
@@ -492,7 +534,7 @@ function Game() {
     setAdminDraft(overrides[id] ? { ...overrides[id], deck: overrides[id].deck ? [...overrides[id].deck!] : null } : { enemy: missions[i].enemy, story: missions[i].story, image: '', deck: null })
     setAdminNotice('')
   }
-  function saveAdminRival(reset = false) {
+  async function saveAdminRival(reset = false) {
     if (!adminDraft && !reset) return
     if (!reset && (!adminDraft!.enemy.trim() || (adminDraft!.deck !== null && adminDraft!.deck.length === 0))) {
       setAdminNotice('Escribe un nombre y selecciona al menos una carta para el deck.')
@@ -502,7 +544,7 @@ function Game() {
     if (reset) delete next[missions[adminIndex].id]
     else next[missions[adminIndex].id] = { ...adminDraft!, enemy: adminDraft!.enemy.trim() }
     try {
-      localStorage.setItem(RIVAL_STORAGE, JSON.stringify(next))
+      await persistRivalOverrides(next)
       setOverrides(next)
       if (reset) setAdminDraft({ enemy: missions[adminIndex].enemy, story: missions[adminIndex].story, image: '', deck: null })
       setAdminNotice(reset ? 'Duelista restaurado.' : 'Cambios guardados en este navegador.')
