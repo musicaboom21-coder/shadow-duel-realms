@@ -1769,56 +1769,65 @@ function Game() {
               <button className="secondary-button" onClick={goBack} type="button">← ATRÁS</button>
             </div>
           </div>
-          <div className="library-content">
           <div className="store-tabs">
             <button type="button" className={libraryTab === 'collection' ? 'active' : ''} onClick={() => setLibraryTab('collection')}>MIS CARTAS</button>
             <button type="button" className={libraryTab === 'deck' ? 'active' : ''} onClick={() => setLibraryTab('deck')}>DECK</button>
             <button type="button" className={libraryTab === 'search' ? 'active' : ''} onClick={() => { setLibraryTab('search'); setCardSearchText('') }}>BÚSQUEDA DE CARTAS</button>
           </div>
-          {libraryTab === 'search' && <section className="card-search-panel">
-            <div className="deck-heading-actions">
-              <button type="button" className="secondary-button" onClick={() => { setCardSearchMode('name'); setCardSearchText('') }}>NOMBRE</button>
-              <button type="button" className="secondary-button" onClick={() => { setCardSearchMode('serial'); setCardSearchText('') }}>SERIAL</button>
+          {libraryTab === 'search' && (
+            <section className="card-search-panel">
+              <div className="deck-heading-actions">
+                <button type="button" className="secondary-button" onClick={() => { setCardSearchMode('name'); setCardSearchText('') }}>NOMBRE</button>
+                <button type="button" className="secondary-button" onClick={() => { setCardSearchMode('serial'); setCardSearchText('') }}>SERIAL</button>
+              </div>
+              <input aria-label="Buscar carta" placeholder={cardSearchMode === 'name' ? 'Buscar por nombre…' : 'Buscar por serial…'} value={cardSearchText} onChange={e => setCardSearchText(e.target.value)} />
+              <div className="card-search-results">
+                {librarySearchResults.map(({ key, card }) => (
+                  <article key={key} className="card-search-result">
+                    <CardView card={card} onClick={() => inspectCard(card, key)} /><b>{card.name}</b><small>Serial: {card.cardCode || key}</small>
+                    <button type="button" onClick={() => setDeckCardPrompt({ card, key, add: !activeDeckKeys.includes(key) })}>{activeDeckKeys.includes(key) ? 'QUITAR DEL DECK' : 'AGREGAR AL DECK'}</button>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
+          {deckNotice && <p className="deck-notice" role="status">{deckNotice}</p>}
+          <div className="inspect-layout">
+            <div className="deck-columns">
+              {libraryTab === 'deck' && (
+                <section className="deck-column">
+                  <h3>Deck activo <span>{activeDeckKeys.length}</span></h3>
+                  <p>Cartas que usarás en tus próximos duelos.</p>
+                  {activeDeckCards.length === 0 ? <p className="empty-collection">Tu Deck está vacío. Agrega cartas desde La Biblioteca.</p> : (
+                    <div className="deck-card-grid">
+                      {activeDeckEntries.map(({ key, card }) => (
+                        <article className="deck-card-item" key={key}>
+                          <CardView card={card} compact onClick={() => inspectCard(card, key)} />
+                          <button type="button" onClick={() => setDeckCardPrompt({ card, key, add: false })}>QUITAR DEL DECK</button>
+                        </article>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              )}
+              {libraryTab === 'collection' && (
+                <section className="deck-column">
+                  <h3>La Biblioteca <span>{availableCatalog.length}</span></h3>
+                  <p>Todas tus cartas disponibles, incluidas las que están en el Deck.</p>
+                  {availableCatalog.length === 0 ? <p className="empty-collection">No tienes cartas disponibles en tu biblioteca.</p> : (
+                    <div className="deck-card-grid">
+                      {availableCatalog.map(({ key, card }) => (
+                        <article className="deck-card-item" key={key}>
+                          <CardView card={card} compact onClick={() => inspectCard(card, key)} />
+                          <button type="button" onClick={() => setDeckCardPrompt({ card, key, add: !activeDeckKeys.includes(key) })}>{activeDeckKeys.includes(key) ? 'QUITAR DEL DECK' : 'AGREGAR AL DECK'}</button>
+                        </article>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              )}
             </div>
-            <input aria-label="Buscar carta" placeholder={cardSearchMode === 'name' ? 'Buscar por nombre…' : 'Buscar por serial…'} value={cardSearchText} onChange={e => setCardSearchText(e.target.value)} />
-            <div className="card-search-results">
-              {librarySearchResults.map(({key, card}) => <article key={key} className="card-search-result">
-                  <CardView card={card} onClick={() => inspectCard(card, key)} /><b>{card.name}</b><small>Serial: {card.cardCode || key}</small>
-                  <button type="button" onClick={() => setDeckCardPrompt({card, key, add: !activeDeckKeys.includes(key)})}>{activeDeckKeys.includes(key) ? 'QUITAR DEL DECK' : 'AGREGAR AL DECK'}</button>
-                </article>)}
-            </div>
-          </section>}
-          {deckNotice && <p className="deck-notice" role="status">{deckNotice}</p>
-          <div className="inspect-layout"><div className="deck-columns">
-            {libraryTab === 'deck' && <section className="deck-column">
-              <h3>Deck activo <span>{activeDeckKeys.length}</span></h3>
-              <p>Cartas que usarás en tus próximos duelos.</p>
-              {activeDeckCards.length === 0
-                ? <p className="empty-collection">Tu Deck está vacío. Agrega cartas desde La Biblioteca.</p>
-                : <div className="deck-card-grid">
-                  {activeDeckEntries.map(({ key, card }) => {
-                    return <article className="deck-card-item" key={key}>
-                      <CardView card={card} compact onClick={() => inspectCard(card, key)} />
-                      <button type="button" onClick={() => setDeckCardPrompt({ card, key, add: false })}>QUITAR DEL DECK</button>
-                    </article>
-                  })}
-                </div>}
-            </section>}
-            {libraryTab === 'collection' && <section className="deck-column">
-              <h3>La Biblioteca <span>{availableCatalog.length}</span></h3>
-              <p>Todas tus cartas disponibles, incluidas las que están en el Deck.</p>
-              {availableCatalog.length === 0
-                ? <p className="empty-collection">No tienes cartas disponibles en tu biblioteca.</p>
-                : <div className="deck-card-grid">
-                  {availableCatalog.map(({ key, card }) => (
-                    <article className="deck-card-item" key={key}>
-                      <CardView card={card} compact onClick={() => inspectCard(card, key)} />
-                      <button type="button" onClick={() => setDeckCardPrompt({ card, key, add: !activeDeckKeys.includes(key) })}>{activeDeckKeys.includes(key) ? 'QUITAR DEL DECK' : 'AGREGAR AL DECK'}</button>
-                    </article>
-                  ))}
-                </div>}
-            </section>}
-          </div>{cardInspector()}</div>
+            {cardInspector()}
           </div>
           {deckCardPrompt && (
             <div className="summon-overlay">
