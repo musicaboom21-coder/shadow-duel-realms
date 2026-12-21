@@ -2017,12 +2017,14 @@ function Game() {
               <span>LP</span><b>{playerLp.toLocaleString()}</b>
               <div className="life-bar"><i style={{ width: `${playerLp / 80}%` }}></i></div></div>
           </div>
-          <aside className="hand-panel">
+          <aside className="player-sidebar">
             <div className="player-duel-profile">
               <div className="player-avatar" aria-label="Avatar del jugador">♙</div>
               <span>DUELISTA · JUGADOR</span><b>Tu duelista</b>
-              <div className="rival-duel-stats"><strong>{playerLp.toLocaleString()} LP</strong><div className="life-bar"><i style={{ width: `${playerLp / 80}%` }} /></div></div>
+              <div className="rival-duel-stats"><strong>{playerLp.toLocaleString()} LP</strong><div className="life-bar"><i style={{ width: `${playerLp / 80}%` }} /></div><span>MANO: {playerHand.length} CARTAS</span><span>MAZO: {playerDeck.length} CARTAS</span><div className="grave-pile"><b>CEMENTERIO</b><span>{playerGraveyard.length} cartas</span><small>{playerGraveyard.slice(-2).map(card => card.name).join(' · ') || 'Vacío'}</small></div></div>
             </div>
+          </aside>
+          <section className="hand-panel" aria-label="Mano del jugador">
             <div className="phase-actions">
               {phase === 'Preparación'
                 ? <button type="button" disabled={turn !== 'player'} onClick={() => setPhase('Batalla')}>FASE BATALLA</button>
@@ -2032,10 +2034,8 @@ function Game() {
             <div className="hand">{playerHand.map(card => <CardView key={card.boardId} card={card}
               disabled={turn !== 'player' || phase !== 'Preparación'}
               onClick={() => chooseHandCard(card)} />)}</div>
-            <p className="duel-rule-hint">Monstruos: {playerField.length}/5 · Mágicas/Trampas: {playerBackrow.length}/5 · Mazo: {playerDeck.length}</p>
-            <div className="grave-pile"><b>CEMENTERIO</b><span>{playerGraveyard.length} cartas</span><small>{playerGraveyard.slice(-2).map(card => card.name).join(' · ') || 'Vacío'}</small></div>
             <div className="battle-log"><span>REGISTRO</span><p>{log}</p></div>
-          </aside>
+          </section>
           {selectedFieldCard && (
             <div className="card-lightbox" onClick={event => {
               if (event.target === event.currentTarget) setSelectedFieldCard(null)
