@@ -1819,7 +1819,6 @@ function Game() {
                 </div>}
             </section>}
           </div>{cardInspector()}</div>
-          </>
           {deckCardPrompt && (
             <div className="summon-overlay">
               <section className="deck-card-dialog" role="dialog" aria-modal="true" aria-labelledby="deck-card-title">
