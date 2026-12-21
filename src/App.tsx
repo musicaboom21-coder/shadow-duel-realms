@@ -628,6 +628,10 @@ function Game() {
   ))
   const [starterDeckKeys, setStarterDeckKeys] = useState<string[]>(() => loadStoredList('shadow-starter-deck', CARD_POOL.map(card => `base:${card.id}`).filter(key => key !== 'base:10'), 'string'))
   const [starterDraft, setStarterDraft] = useState<string[]>([])
+  const [starterUseBase, setStarterUseBase] = useState(false)
+  const [starterCardSearch, setStarterCardSearch] = useState('')
+  const [starterCardSort, setStarterCardSort] = useState('name')
+  const [editingStarter, setEditingStarter] = useState(false)
   const [starterNotice, setStarterNotice] = useState('')
   const [activeDeckKeys, setActiveDeckKeys] = useState(() => loadStoredList(DECK_STORAGE_KEY, starterDeckKeys, 'string').filter(key => key !== 'base:10'))
   const [blockedCardKeys, setBlockedCardKeys] = useState<string[]>(() => loadStoredList('shadow-blocked-cards', [], 'string'))
@@ -1622,17 +1626,46 @@ function Game() {
             <button className="secondary-button" type="button" onClick={openCampaignAdmin}>EDITAR CAMPAÑA</button>
             <details className="admin-editor"><summary>DECK DE INICIO</summary>
               <p>Selecciona las cartas que recibirán los jugadores nuevos al iniciar el juego. Los decks ya guardados no se modifican.</p>
-              <button type="button" onClick={() => { setStarterDraft([...starterDeckKeys]); setStarterNotice('Editando deck de inicio.') }}>EDITAR DECK DE INICIO</button>
-              {starterDraft.length > 0 || starterNotice === 'Editando deck de inicio.' ? <>
-                {cardCatalog.map(({key, card}) => <div className="admin-deck-row" key={key}>
-                  <span>{card.name} · {card.cardCode || key}</span>
-                  <button type="button" onClick={() => setStarterDraft(current => current.includes(key) ? current.filter(k => k !== key) : [...current, key])}>{starterDraft.includes(key) ? 'QUITAR' : 'AGREGAR'}</button>
+              <button type="button" onClick={() => { setStarterDraft([...starterDeckKeys]); setStarterUseBase(false); setStarterCardSearch(''); setStarterCardSort('name'); setEditingStarter(true); setStarterNotice('Editando deck de inicio.') }}>EDITAR DECK DE INICIO</button>
+              {editingStarter && <>
+                <label><input type="checkbox" checked={starterUseBase} onChange={e => { setStarterUseBase(e.target.checked); if (e.target.checked) setStarterDraft(baseCards.map(c => c.savedKey ?? `base:${c.id}`).filter(k => k !== 'base:10')) }} /> Usar deck base</label>
+              {starterUseBase ? <p>Actualmente utiliza el deck base. Desmarca la casilla para personalizarlo.</p> : <div className="admin-deck">
+                <p>Cartas del deck principal: {starterDraft.filter(k => cardCatalog.find(e => e.key === k)?.card.cardType !== 'fusion').length} · Fusiones: {starterDraft.filter(k => cardCatalog.find(e => e.key === k)?.card.cardType === 'fusion').length}/10 (mazo separado)</p>
+                <button type="button" onClick={() => setStarterDraft([])}>Vaciar deck</button>
+                <label>Buscar por nombre o serial
+                  <input type="search" placeholder="Nombre o serial de la carta" value={starterCardSearch} onChange={e => setStarterCardSearch(e.target.value)} />
+                </label>
+                <label>Ordenar cartas
+                  <select value={starterCardSort} onChange={e => setStarterCardSort(e.target.value)}>
+                    <option value="name">Nombre: A–Z</option>
+                    <option value="attack">Ataque: mayor a menor</option>
+                    <option value="defense">Defensa: mayor a menor</option>
+                    <option value="spell">Cartas mágicas primero</option>
+                    <option value="trap">Cartas de trampa primero</option>
+                  </select>
+                </label>
+                {cardCatalog.filter(({ key, card }) => {
+                  const normalize = (v: string) => normalizeCardSearch(v).replace(/\s/g, '')
+                  const query = normalize(starterCardSearch)
+                  return !query || [card.name, card.cardCode || '', key].some(v => normalize(v).includes(query))
+                }).sort((a, b) => {
+                  const byName = a.card.name.localeCompare(b.card.name, 'es', { sensitivity: 'base' })
+                  if (starterCardSort === 'attack') return b.card.atk - a.card.atk || byName
+                  if (starterCardSort === 'defense') return b.card.def - a.card.def || byName
+                  if (starterCardSort === 'spell' || starterCardSort === 'trap') return Number(b.card.cardType === starterCardSort) - Number(a.card.cardType === starterCardSort) || byName
+                  return byName
+                }).map(({ key, card }) => <div className="admin-deck-row" key={key}>
+                  <button type="button" className="admin-card-preview" onClick={() => { setSelectedCard(card) }}>{card.name} · {card.cardCode || key} · Ver carta</button>
+                  <button type="button" aria-label={`Quitar ${card.name}`} disabled={!starterDraft.includes(key)} onClick={() => { const d = [...starterDraft]; const i = d.indexOf(key); if (i >= 0) d.splice(i, 1); setStarterDraft(d) }}>−</button>
+                  <span>{starterDraft.filter(k => k === key).length}</span>
+                  <button type="button" aria-label={`Agregar ${card.name}`} disabled={card.cardType === 'fusion' && starterDraft.filter(k => cardCatalog.find(e => e.key === k)?.card.cardType === 'fusion').length >= 10} onClick={() => setStarterDraft([...starterDraft, key])}>+</button>
                 </div>)}
+              </div>}
                 <button type="button" onClick={() => {
                   const next = starterDraft.filter(key => key !== 'base:10')
-                  gameStorage.setItem('shadow-starter-deck', JSON.stringify(next)); setStarterDeckKeys(next); setStarterNotice('Deck de inicio guardado en este navegador.')
+                  gameStorage.setItem('shadow-starter-deck', JSON.stringify(next)); setStarterDeckKeys(next); setEditingStarter(false); setStarterNotice('Deck de inicio guardado en este navegador.')
                 }}>GUARDAR DECK DE INICIO</button>
-              </> : null}
+              </>}
               <p role="status">{starterNotice}</p>
               <small>Configuración local de este navegador.</small>
             </details>
