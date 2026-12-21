@@ -1660,7 +1660,7 @@ function Game() {
             </div>}
             <div className="admin-rivals">{rivals.map((r, i) => <button key={i} type="button" onClick={() => openAdminRival(i)}><img src={rivalImage(i)} alt="" />{r.enemy}</button>)}</div>
             {adminDraft && <div className="admin-editor">
-              <h3>Editar duelista</h3>
+              <h3>EDITAR OPONENTE</h3>
               <img className="admin-portrait" src={adminDraft.image || defaultRivalImage(adminIndex)} alt="Retrato del duelista" />
               <label>Nombre<input value={adminDraft.enemy} onChange={e => setAdminDraft({ ...adminDraft, enemy: e.target.value })} /></label>
               <label>Historia / descripción<textarea value={adminDraft.story} onChange={e => setAdminDraft({ ...adminDraft, story: e.target.value })} /></label>
@@ -1671,14 +1671,17 @@ function Game() {
                 {cardCatalog.map(({ key, card }) => <option key={key} value={key}>{card.name}</option>)}
               </select></label>
               {adminDraft.bestCardKey && cardCatalog.find(e => e.key === adminDraft.bestCardKey) && <div className="admin-best-card-preview"><CardView card={cardCatalog.find(e => e.key === adminDraft.bestCardKey)!.card} fullSize onClick={() => setSelectedCard(cardCatalog.find(e => e.key === adminDraft.bestCardKey)!.card)} /></div>}
-              <h3>Deck del oponente</h3>
+              <h3>DECK DEL OPONENTE</h3>
+              <p>Selecciona las cartas que tendrá este oponente. Usa + para agregar copias y − para quitarlas.</p>
               <label><input type="checkbox" checked={adminDraft.deck === null} onChange={e => setAdminDraft({ ...adminDraft, deck: e.target.checked ? null : baseCards.map(c => c.savedKey ?? `base:${c.id}`) })} /> Usar deck base</label>
-              {adminDraft.deck !== null && <div className="admin-deck">
+              {adminDraft.deck === null ? <p>Actualmente utiliza el deck base. Desmarca la casilla para personalizarlo.</p> : <div className="admin-deck">
                 <p>{adminDraft.deck.length} cartas seleccionadas</p>
+                <button type="button" onClick={() => setAdminDraft({ ...adminDraft, deck: [] })}>Vaciar deck</button>
                 {cardCatalog.map(({ key, card }) => <div className="admin-deck-row" key={key}>
-                  <span>{card.name}</span><button type="button" onClick={() => { const d = [...adminDraft.deck!]; const i = d.indexOf(key); if (i >= 0) d.splice(i, 1); setAdminDraft({ ...adminDraft, deck: d }) }}>−</button>
+                  <span>{card.name} · {card.cardCode || key}</span>
+                  <button type="button" aria-label={`Quitar ${card.name}`} disabled={!adminDraft.deck!.includes(key)} onClick={() => { const d = [...adminDraft.deck!]; const i = d.indexOf(key); if (i >= 0) d.splice(i, 1); setAdminDraft({ ...adminDraft, deck: d }) }}>−</button>
                   <span>{adminDraft.deck!.filter(k => k === key).length}</span>
-                  <button type="button" onClick={() => setAdminDraft({ ...adminDraft, deck: [...adminDraft.deck!, key] })}>+</button>
+                  <button type="button" aria-label={`Agregar ${card.name}`} onClick={() => setAdminDraft({ ...adminDraft, deck: [...adminDraft.deck!, key] })}>+</button>
                 </div>)}
               </div>}
               <div className="admin-actions"><button className="primary-button" type="button" onClick={() => saveAdminRival()}>GUARDAR CAMBIOS</button>
