@@ -595,6 +595,8 @@ function Game() {
   const [playerFusion, setPlayerFusion] = useState<DuelCard[]>([])
   const [enemyFusion, setEnemyFusion] = useState<DuelCard[]>([])
   const [effectReveal, setEffectReveal] = useState<DuelCard | null>(null)
+  const [raigekiStrike, setRaigekiStrike] = useState(false)
+  const raigekiTargets = useRef<number[]>([])
   const effectContinuation = useRef<(() => void) | null>(null)
   const [shuffleEffect, setShuffleEffect] = useState<{ side: 'player' | 'enemy'; source: string } | null>(null)
   const [fusionView, setFusionView] = useState(false)
@@ -1210,6 +1212,19 @@ function Game() {
     return () => window.clearTimeout(timer)
   }, [effectReveal])
 
+  useEffect(() => {
+    if (!raigekiStrike) return
+    const timer = window.setTimeout(() => {
+      const ids = raigekiTargets.current
+      setEnemyGraveyard(current => [...current, ...enemyField.filter(card => ids.includes(card.boardId))])
+      setEnemyField(current => current.filter(card => !ids.includes(card.boardId)))
+      setLog(`Raigeki destruyó ${ids.length} monstruo(s) del adversario y fue al cementerio.`)
+      setRaigekiStrike(false)
+      raigekiTargets.current = []
+    }, 1800)
+    return () => window.clearTimeout(timer)
+  }, [raigekiStrike])
+
   function requestShuffleFromEffect(card: DuelCard, side: 'player' | 'enemy') {
     if (/baraj(?:a|ar|e|eo|ea|eas|eado|en|amos)?\s+(?:tu|su|el|mi)\s+(?:deck|mazo)/i.test(card.effect)) {
       startDeckShuffle(side, card.name)
@@ -1269,9 +1284,13 @@ function Game() {
     offerFusionEffect(card)
     requestShuffleFromEffect(card, 'player')
     if (card.cardType === 'spell' && card.name.trim().toLowerCase() === 'raigeki') {
-      setEnemyGraveyard(current => [...current, ...enemyField])
-      setEnemyField([])
-      setLog(`Raigeki destruyó ${enemyField.length} monstruo(s) del adversario y fue al cementerio.`)
+      const targets = [...enemyField]
+      if (targets.length === 0) {
+        setLog('Raigeki se activó, pero no había monstruos enemigos en el campo.')
+      } else {
+        raigekiTargets.current = targets.map(card => card.boardId)
+        setRaigekiStrike(true)
+      }
     } else if (card.name === 'Cupula Solar') {
       setPlayerLp(value => Math.min(8000, value + 500))
       setLog('Cúpula Solar restauró 500 LP y fue al cementerio.')
@@ -1305,9 +1324,13 @@ function Game() {
     offerFusionEffect(card)
     requestShuffleFromEffect(card, 'player')
     if (card.cardType === 'spell' && card.name.trim().toLowerCase() === 'raigeki') {
-      setEnemyGraveyard(current => [...current, ...enemyField])
-      setEnemyField([])
-      setLog(`Raigeki destruyó ${enemyField.length} monstruo(s) del adversario y fue al cementerio.`)
+      const targets = [...enemyField]
+      if (targets.length === 0) {
+        setLog('Raigeki se activó, pero no había monstruos enemigos en el campo.')
+      } else {
+        raigekiTargets.current = targets.map(card => card.boardId)
+        setRaigekiStrike(true)
+      }
     } else if (card.name === 'Cupula Solar') {
       setPlayerLp(value => Math.min(8000, value + 500))
       setLog('Cúpula Solar restauró 500 LP y fue al cementerio.')
@@ -1389,7 +1412,7 @@ function Game() {
   }
 
   useEffect(() => {
-    if (turn !== 'enemy' || winner || shuffleEffect || effectReveal) return
+    if (turn !== 'enemy' || winner || shuffleEffect || effectReveal || raigekiStrike) return
     const timer = window.setTimeout(() => {
       const nextEnemyHand = [...enemyHand, ...enemyDeck.slice(0, 1)]
       setEnemyDeck(current => current.slice(1))
@@ -1465,7 +1488,7 @@ function Game() {
       if (attackers.length === 0) setLog(`${rivals[stage].enemy} pasó sin atacar.`)
     }, 4200)
     return () => window.clearTimeout(timer)
-  }, [turn, winner, shuffleEffect, effectReveal, playerDeck, enemyHand, enemyDeck, enemyField, enemyBackrow, enemyGraveyard, playerField, playerGraveyard, playerLp, enemySummonedThisTurn, stage])
+  }, [turn, winner, shuffleEffect, effectReveal, raigekiStrike, playerDeck, enemyHand, enemyDeck, enemyField, enemyBackrow, enemyGraveyard, playerField, playerGraveyard, playerLp, enemySummonedThisTurn, stage])
 
   useEffect(() => {
     if (!drawAnimation) return
@@ -2218,6 +2241,10 @@ function Game() {
                 const card = enemyField[index]
                 return <div className={`board-slot ${card?.position === 'defense' ? 'defense-slot' : ''} ${card ? 'filled' : ''}`} key={index}>
                   {card && <CardView card={card} compact faceDown={card.faceDown} onClick={attackTargeting ? () => selectAttackTarget(card) : card.faceDown ? undefined : () => setSelectedFieldCard(card)} />}
+                  {card && raigekiStrike && raigekiTargets.current.includes(card.boardId) && <div className="raigeki-strike" aria-hidden="true">
+                    <svg viewBox="0 0 100 160" preserveAspectRatio="none"><path className="raigeki-bolt" d="M58 -35 L30 40 L52 40 L29 100 L48 91 L39 145 L79 69 L57 74 L75 19 L54 24 L76 -35 Z" /></svg>
+                    <span className="raigeki-impact" />
+                  </div>}
                 </div>
               })}
             </div>
