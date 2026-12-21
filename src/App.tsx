@@ -605,7 +605,10 @@ function Game() {
     Array.from({ length: Number(gameStorage.getItem('shadow-progress') || 0) }, (_, index) => index),
     'number',
   ))
-  const [activeDeckKeys, setActiveDeckKeys] = useState(() => loadStoredList(DECK_STORAGE_KEY, CARD_POOL.map(card => `base:${card.id}`), 'string').filter(key => key !== 'base:10'))
+  const [starterDeckKeys, setStarterDeckKeys] = useState<string[]>(() => loadStoredList('shadow-starter-deck', CARD_POOL.map(card => `base:${card.id}`).filter(key => key !== 'base:10'), 'string'))
+  const [starterDraft, setStarterDraft] = useState<string[]>([])
+  const [starterNotice, setStarterNotice] = useState('')
+  const [activeDeckKeys, setActiveDeckKeys] = useState(() => loadStoredList(DECK_STORAGE_KEY, starterDeckKeys, 'string').filter(key => key !== 'base:10'))
   const [blockedCardKeys, setBlockedCardKeys] = useState<string[]>(() => loadStoredList('shadow-blocked-cards', [], 'string'))
   const [libraryTab, setLibraryTab] = useState<'collection' | 'deck' | 'search'>('collection')
   const [cardSearchOpen, setCardSearchOpen] = useState(false)
@@ -660,7 +663,7 @@ function Game() {
   ], [baseCards, customCards, cloudInventory])
   const isOwnedCard = (entry: { key: string; card: Card }) => {
     if (entry.key.startsWith('cloud:')) return cloudInventory.some(item => item.id === entry.key.slice(6))
-    if (entry.key.startsWith('base:')) return shopOwnedKeys.includes(entry.card.id) || activeDeckKeys.includes(entry.key) || !(entry.card.shopPrice ?? SHOP_CARD_PRICES[entry.card.id])
+    if (entry.key.startsWith('base:')) return shopOwnedKeys.includes(entry.card.id) || starterDeckKeys.includes(entry.key) || activeDeckKeys.includes(entry.key) || !(entry.card.shopPrice ?? SHOP_CARD_PRICES[entry.card.id])
     return true
   }
   const availableCatalog = cardCatalog.filter(entry => !blockedCardKeys.includes(entry.key) && isOwnedCard(entry))
@@ -687,6 +690,7 @@ function Game() {
         setCloudMarketplace(marketplace)
         setCloudInventory(inventory)
         if (cloudDeck) setActiveDeckKeys(cloudDeck.filter(key => key !== 'base:10'))
+        else setActiveDeckKeys(starterDeckKeys.filter(key => key !== 'base:10'))
         setCloudStatus('ready')
         setCloudError('')
       } catch (error) {
@@ -1471,6 +1475,22 @@ function Game() {
             <p className="eyebrow">PANEL DE ADMINISTRACIÓN LOCAL</p>
             <p>Selecciona un duelista para modificar su personaje y su deck. Los cambios se guardan en este navegador.</p>
             <button className="secondary-button" type="button" onClick={openCampaignAdmin}>EDITAR CAMPAÑA</button>
+            <details className="admin-editor"><summary>DECK DE INICIO</summary>
+              <p>Selecciona las cartas que recibirán los jugadores nuevos al iniciar el juego. Los decks ya guardados no se modifican.</p>
+              <button type="button" onClick={() => { setStarterDraft([...starterDeckKeys]); setStarterNotice('Editando deck de inicio.') }}>EDITAR DECK DE INICIO</button>
+              {starterDraft.length > 0 || starterNotice === 'Editando deck de inicio.' ? <>
+                {cardCatalog.map(({key, card}) => <div className="admin-deck-row" key={key}>
+                  <span>{card.name} · {card.cardCode || key}</span>
+                  <button type="button" onClick={() => setStarterDraft(current => current.includes(key) ? current.filter(k => k !== key) : [...current, key])}>{starterDraft.includes(key) ? 'QUITAR' : 'AGREGAR'}</button>
+                </div>)}
+                <button type="button" onClick={() => {
+                  const next = starterDraft.filter(key => key !== 'base:10')
+                  gameStorage.setItem('shadow-starter-deck', JSON.stringify(next)); setStarterDeckKeys(next); setStarterNotice('Deck de inicio guardado en este navegador.')
+                }}>GUARDAR DECK DE INICIO</button>
+              </> : null}
+              <p role="status">{starterNotice}</p>
+              <small>Configuración local de este navegador.</small>
+            </details>
             <details className="admin-editor"><summary>PERMISOS DE LA BIBLIOTECA</summary>
               <p>Bloquea o desbloquea cartas para los jugadores.</p>
               {cardCatalog.map(({key, card}) => <div className="admin-deck-row" key={key}>
