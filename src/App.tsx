@@ -2361,7 +2361,7 @@ function Game() {
             </div>
           )}
           {effectReveal && <div className="effect-reveal-overlay" role="status" aria-live="polite">
-            <div className="effect-reveal-content"><strong>¡EFECTO ACTIVADO!</strong><CardView card={effectReveal} fullSize disabled /></div>
+            <div className="effect-reveal-content"><strong>¡EFECTO ACTIVADO!</strong><CardView card={effectReveal} fullSize disabled /><div className="effect-reveal-description"><b>{effectReveal.name}</b><p>{effectReveal.effect}</p></div></div>
           </div>}
           {shuffleEffect && <div className="shuffle-effect-overlay" role="status" aria-live="polite">
             <div className="shuffle-effect-content">
