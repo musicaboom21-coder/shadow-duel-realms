@@ -1358,3 +1358,7 @@
 .effect-reveal-content .card.full-size { width:min(320px,72vw,48vh); pointer-events:none; animation:effect-reveal-pulse 4s ease-in-out both; }
 @keyframes effect-reveal-pulse { 0% { opacity:0; transform:scale(.75); } 15%,85% { opacity:1; transform:scale(1); filter:drop-shadow(0 0 18px #e6b85e); } 100% { opacity:1; transform:scale(1); } }
 @media (prefers-reduced-motion:reduce) { .effect-reveal-content .card.full-size { animation:none; } }
+
+.effect-reveal-description { max-width:min(520px,88vw); padding:10px 18px; text-align:center; background:rgba(15,12,23,.94); border:1px solid #b99a60; border-radius:8px; color:#fff1ce; }
+.effect-reveal-description b { font-size:1.05rem; }
+.effect-reveal-description p { margin:5px 0 0; font-size:1rem; line-height:1.4; }
