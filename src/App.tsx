@@ -1969,13 +1969,12 @@ function Game() {
             <div className="duel-rival-profile">
               <img key={rivalHit} className={rivalHit ? "rival-hit" : ""} src={rivalImage(stage)} alt={`Retrato de ${rivals[stage].enemy}`} />
               <span>OPONENTE · IA</span><b>{rivals[stage].enemy}</b>
-              <div className="rival-duel-stats"><strong>{enemyLp.toLocaleString()} LP</strong><div className="life-bar"><i style={{ width: `${enemyLp / 80}%` }} /></div><span>MANO: {enemyHand.length} CARTAS</span><span>MAZO: {enemyDeck.length} CARTAS</span></div>
+              <div className="rival-duel-stats"><strong>{enemyLp.toLocaleString()} LP</strong><div className="life-bar"><i style={{ width: `${enemyLp / 80}%` }} /></div><span>MANO: {enemyHand.length} CARTAS</span><span>MAZO: {enemyDeck.length} CARTAS</span><div className="grave-pile"><b>CEMENTERIO</b><span>{enemyGraveyard.length} cartas</span><small>{enemyGraveyard.slice(-2).map(card => card.name).join(' · ') || 'Vacío'}</small></div></div>
             </div>
           </aside>
           <div className="duel-board">
             <div className="life-row enemy-life">
-              <div className="grave-pile"><b>CEMENTERIO</b><span>{enemyGraveyard.length} cartas</span>
-                <small>{enemyGraveyard.slice(-2).map(card => card.name).join(' · ') || 'Vacío'}</small></div>
+
               <span>LP</span><b>{enemyLp.toLocaleString()}</b>
               <div className="life-bar"><i style={{ width: `${enemyLp / 80}%` }}></i></div></div>
             <div className="field backrow-field enemy-backrow" aria-label="Cinco zonas de mágicas y trampas del rival">
@@ -2014,8 +2013,7 @@ function Game() {
               })}
             </div>
             <div className="life-row player-life">
-              <div className="grave-pile"><b>CEMENTERIO</b><span>{playerGraveyard.length} cartas</span>
-                <small>{playerGraveyard.slice(-2).map(card => card.name).join(' · ') || 'Vacío'}</small></div>
+
               <span>LP</span><b>{playerLp.toLocaleString()}</b>
               <div className="life-bar"><i style={{ width: `${playerLp / 80}%` }}></i></div></div>
           </div>
@@ -2030,6 +2028,7 @@ function Game() {
               disabled={turn !== 'player' || phase !== 'Preparación'}
               onClick={() => chooseHandCard(card)} />)}</div>
             <p className="duel-rule-hint">Monstruos: {playerField.length}/5 · Mágicas/Trampas: {playerBackrow.length}/5 · Mazo: {playerDeck.length}</p>
+            <div className="grave-pile"><b>CEMENTERIO</b><span>{playerGraveyard.length} cartas</span><small>{playerGraveyard.slice(-2).map(card => card.name).join(' · ') || 'Vacío'}</small></div>
             <div className="battle-log"><span>REGISTRO</span><p>{log}</p></div>
           </aside>
           {selectedFieldCard && (
