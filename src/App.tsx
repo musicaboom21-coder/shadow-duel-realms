@@ -606,6 +606,8 @@ function Game() {
     'number',
   ))
   const [activeDeckKeys, setActiveDeckKeys] = useState(() => loadStoredList(DECK_STORAGE_KEY, CARD_POOL.map(card => `base:${card.id}`), 'string').filter(key => key !== 'base:10'))
+  const [blockedCardKeys, setBlockedCardKeys] = useState<string[]>(() => loadStoredList('shadow-blocked-cards', [], 'string'))
+  const [libraryTab, setLibraryTab] = useState<'collection' | 'deck' | 'search'>('collection')
   const [cardSearchOpen, setCardSearchOpen] = useState(false)
   const [cardSearchMode, setCardSearchMode] = useState<'name' | 'serial'>('name')
   const [cardSearchText, setCardSearchText] = useState('')
@@ -656,7 +658,13 @@ function Game() {
       return card ? [{ key: `cloud:${entry.id}`, card }] : []
     }),
   ], [baseCards, customCards, cloudInventory])
-  const activeDeckEntries = cardCatalog.filter(entry => activeDeckKeys.includes(entry.key))
+  const isOwnedCard = (entry: { key: string; card: Card }) => {
+    if (entry.key.startsWith('cloud:')) return cloudInventory.some(item => item.id === entry.key.slice(6))
+    if (entry.key.startsWith('base:')) return shopOwnedKeys.includes(entry.card.id) || activeDeckKeys.includes(entry.key) || !(entry.card.shopPrice ?? SHOP_CARD_PRICES[entry.card.id])
+    return true
+  }
+  const availableCatalog = cardCatalog.filter(entry => !blockedCardKeys.includes(entry.key) && isOwnedCard(entry))
+  const activeDeckEntries = availableCatalog.filter(entry => activeDeckKeys.includes(entry.key))
   const activeDeckCards = activeDeckEntries.map(entry => entry.card)
   useEffect(() => {
     if (!cloudConfigured) return
@@ -732,13 +740,14 @@ function Game() {
   }
 
   async function saveDeck() {
-    if (activeDeckKeys.length === 0) {
+    if (activeDeckEntries.length === 0) {
       setDeckNotice('Agrega al menos una carta antes de guardar tu Deck.')
       return
     }
     try {
-      if (cloudStatus === 'ready') await saveCloudDeck(activeDeckKeys)
-      gameStorage.setItem(DECK_STORAGE_KEY, JSON.stringify(activeDeckKeys))
+      const validKeys = activeDeckKeys.filter(key => activeDeckEntries.some(entry => entry.key === key))
+      if (cloudStatus === 'ready') await saveCloudDeck(validKeys)
+      gameStorage.setItem(DECK_STORAGE_KEY, JSON.stringify(validKeys))
       setDeckNotice(cloudStatus === 'ready'
         ? `Deck guardado en la nube con ${activeDeckKeys.length} cartas.`
         : `Deck guardado solo en este navegador; conecta la base de datos para compartirlo.`)
@@ -1452,6 +1461,17 @@ function Game() {
             <p className="eyebrow">PANEL DE ADMINISTRACIÓN LOCAL</p>
             <p>Selecciona un duelista para modificar su personaje y su deck. Los cambios se guardan en este navegador.</p>
             <button className="secondary-button" type="button" onClick={openCampaignAdmin}>EDITAR CAMPAÑA</button>
+            <details className="admin-editor"><summary>PERMISOS DE LA BIBLIOTECA</summary>
+              <p>Bloquea o desbloquea cartas para los jugadores.</p>
+              {cardCatalog.map(({key, card}) => <div className="admin-deck-row" key={key}>
+                <span>{card.name} · {card.cardCode || key}</span>
+                <button type="button" onClick={() => {
+                  const next = blockedCardKeys.includes(key) ? blockedCardKeys.filter(k => k !== key) : [...blockedCardKeys, key]
+                  gameStorage.setItem('shadow-blocked-cards', JSON.stringify(next)); setBlockedCardKeys(next)
+                }}>{blockedCardKeys.includes(key) ? 'DESBLOQUEAR' : 'BLOQUEAR'}</button>
+              </div>)}
+              <small>Configuración guardada en este navegador.</small>
+            </details>
             {campaignAdmin && <div className="admin-editor">
               <h3>Editor de campaña</h3>
               <p>Agrega, edita, elimina y ordena las misiones. Guarda los cambios para aplicarlos.</p>
@@ -1511,7 +1531,8 @@ function Game() {
             <p className="subtitle">Invoca guardianes ancestrales, domina los elementos y reclama los sellos perdidos.</p>
             <div className="menu-actions">
               <button className="primary-button" onClick={() => navigateTo('campaign')} type="button">ENTRAR AL MUNDO</button>
-              <button className="secondary-button" onClick={() => navigateTo('duelNow')} type="button">DUELAR AHORA</button>
+              <button className="secondary-button" onClick={() => navigateTo('duelNow')} type="button">DUELO REVANCHA</button>
+              <button className="secondary-button" onClick={() => { setLibraryTab('collection'); setCardSearchText(''); navigateTo('deck') }} type="button">BIBLIOTECA</button>
               {!playerTestMode && <button className="secondary-button editor-entry" onClick={() => { resetDraft(); navigateTo('editor') }} type="button">CREADOR DE CARTAS</button>}
               <button className="secondary-button editor-entry" onClick={() => navigateTo('store')} type="button">TIENDA</button>
             </div>
@@ -1739,15 +1760,36 @@ function Game() {
       {screen === 'deck' && (
         <section className="editor-screen deck-screen">
           <div className="section-heading editor-heading">
-            <div><p className="eyebrow">MAZO DE DUELO</p><h2>Deck</h2></div>
+            <div><p className="eyebrow">COLECCIÓN DEL JUGADOR</p><h2>Biblioteca</h2></div>
             <div className="deck-heading-actions">
               <button className="primary-button" onClick={saveDeck} type="button">GUARDAR DECK</button>
               <button className="secondary-button" onClick={goBack} type="button">← ATRÁS</button>
             </div>
           </div>
-          {deckNotice && <p className="deck-notice" role="status">{deckNotice}</p>}
+          <div className="store-tabs">
+            <button type="button" className={libraryTab === 'collection' ? 'active' : ''} onClick={() => setLibraryTab('collection')}>MIS CARTAS</button>
+            <button type="button" className={libraryTab === 'deck' ? 'active' : ''} onClick={() => setLibraryTab('deck')}>DECK</button>
+            <button type="button" className={libraryTab === 'search' ? 'active' : ''} onClick={() => { setLibraryTab('search'); setCardSearchText('') }}>BÚSQUEDA DE CARTAS</button>
+          </div>
+          {libraryTab === 'search' && <section className="card-search-panel">
+            <div className="deck-heading-actions">
+              <button type="button" className="secondary-button" onClick={() => { setCardSearchMode('name'); setCardSearchText('') }}>NOMBRE</button>
+              <button type="button" className="secondary-button" onClick={() => { setCardSearchMode('serial'); setCardSearchText('') }}>SERIAL</button>
+            </div>
+            <input aria-label="Buscar carta" placeholder={cardSearchMode === 'name' ? 'Buscar por nombre…' : 'Buscar por serial…'} value={cardSearchText} onChange={e => setCardSearchText(e.target.value)} />
+            <div className="card-search-results">
+              {cardSearchText.trim() && availableCatalog.filter(({card}) => cardSearchMode === 'name'
+                ? normalizeCardSearch(cardSearchText).split(' ').filter(Boolean).every(word => normalizeCardSearch(card.name).includes(word))
+                : !!cardSearchText.replace(/\D/g, '') && (card.cardCode || '').replace(/\D/g, '').includes(cardSearchText.replace(/\D/g, '')))
+                .map(({key, card}) => <article key={key} className="card-search-result">
+                  <CardView card={card} onClick={() => inspectCard(card, key)} /><b>{card.name}</b><small>Serial: {card.cardCode || key}</small>
+                  <button type="button" onClick={() => setDeckCardPrompt({card, key, add: !activeDeckKeys.includes(key)})}>{activeDeckKeys.includes(key) ? 'QUITAR DEL DECK' : 'AGREGAR AL DECK'}</button>
+                </article>)}
+            </div>
+          </section>}
+          {deckNotice && <p className="deck-notice" role="status">{deckNotice}</p>
           <div className="inspect-layout"><div className="deck-columns">
-            <section className="deck-column">
+            {libraryTab === 'deck' && <section className="deck-column">
               <h3>Deck activo <span>{activeDeckKeys.length}</span></h3>
               <p>Cartas que usarás en tus próximos duelos.</p>
               {activeDeckCards.length === 0
@@ -1760,21 +1802,21 @@ function Game() {
                     </article>
                   })}
                 </div>}
-            </section>
-            <section className="deck-column">
-              <h3>La Biblioteca <span>{cardCatalog.length - activeDeckCards.length}</span></h3>
+            </section>}
+            {libraryTab === 'collection' && <section className="deck-column">
+              <h3>La Biblioteca <span>{availableCatalog.filter(entry => !activeDeckKeys.includes(entry.key)).length}</span></h3>
               <p>Cartas disponibles que todavía no están activas.</p>
-              {cardCatalog.filter(entry => !activeDeckKeys.includes(entry.key)).length === 0
+              {availableCatalog.filter(entry => !activeDeckKeys.includes(entry.key)).length === 0
                 ? <p className="empty-collection">Todas tus cartas están en el Deck activo.</p>
                 : <div className="deck-card-grid">
-                  {cardCatalog.filter(entry => !activeDeckKeys.includes(entry.key)).map(({ key, card }) => (
+                  {availableCatalog.filter(entry => !activeDeckKeys.includes(entry.key)).map(({ key, card }) => (
                     <article className="deck-card-item" key={key}>
                       <CardView card={card} compact onClick={() => inspectCard(card, key)} />
                       <button type="button" onClick={() => setDeckCardPrompt({ card, key, add: true })}>AGREGAR AL DECK</button>
                     </article>
                   ))}
                 </div>}
-            </section>
+            </section>}
           </div>{cardInspector()}</div>
           {deckCardPrompt && (
             <div className="summon-overlay">
