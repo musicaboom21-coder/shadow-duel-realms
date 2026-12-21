@@ -1166,29 +1166,23 @@
  .rematch-grid .defeated-rival-card span strong { font-size:9px; }
 }
 
-/* Forbidden Memories inspired duel field: engraved stone and gold inlays. */
-.duel-screen {
- background: #30291e;
+
+/* Card titles: plain black, without glow or reflection. */
+.card .card-name { color:#000 !important; text-shadow:none !important; filter:none !important; -webkit-text-fill-color:#000; }
+.card .card-heading { text-shadow:none; }
+.duel-screen { grid-template-columns:190px minmax(0,1fr) 240px; grid-template-rows:minmax(0,1fr); }
+.duel-screen .hand-panel { grid-column:3; grid-row:1; min-width:0; }
+.duel-screen .duel-board { grid-column:2; grid-row:1; min-width:0; }
+.duel-screen .duel-sidebar { grid-column:1; grid-row:1; }
+.player-duel-profile { border:1px solid #405994; background:rgba(7,12,37,.8); padding:8px; display:flex; flex-direction:column; gap:6px; }
+.player-duel-profile .player-avatar { display:grid; place-items:center; aspect-ratio:1; background:radial-gradient(circle,#345a99,#101b38); border:1px solid #5873b8; font-size:64px; color:#d7e5ff; }
+.player-duel-profile .life-bar { width:100%; }
+@media(max-width:1050px) {
+ .duel-screen { grid-template-columns:150px minmax(0,1fr) 190px; }
 }
-.duel-board {
- background:
- repeating-linear-gradient(90deg,transparent 0 11.8%,rgba(40,27,14,.12) 12%,transparent 12.2% 24%),
- repeating-linear-gradient(0deg,transparent 0 24.5%,rgba(44,30,17,.2) 25%,transparent 25.5% 50%),
- radial-gradient(ellipse at center,#bda780 0%,#a58c65 45%,#796043 78%,#493b2a 100%);
- border:5px ridge #a18a5e;
- box-shadow:inset 0 0 35px #3b2c1c;
-}
-.duel-board .board-slot {
- border:2px solid #c7ae78;
- background:linear-gradient(145deg,rgba(75,54,31,.35),rgba(49,34,21,.56));
- box-shadow:inset 0 0 10px #493522,0 1px 3px #4d3925;
- border-radius:1px;
-}
-.duel-board .enemy-field .board-slot,.duel-board .enemy-backrow .board-slot {
- border-color:#b39a69;
- box-shadow:inset 0 0 10px #493522,0 1px 3px #4d3925;
-}
-.duel-board .board-slot.filled { border:0; background:none; box-shadow:none; }
-.duel-board .phase-bar,.duel-board .life-row {
- background:rgba(49,36,23,.88); border-color:#b29a68; color:#f5e3b9;
+@media(max-width:850px) {
+ .duel-screen { grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(520px,1fr) auto; }
+ .duel-screen .duel-sidebar { grid-column:1; grid-row:1; }
+ .duel-screen .duel-board { grid-column:1; grid-row:2; }
+ .duel-screen .hand-panel { grid-column:1; grid-row:3; }
 }
