@@ -1769,7 +1769,7 @@ function Game() {
               <button className="secondary-button" onClick={goBack} type="button">← ATRÁS</button>
             </div>
           </div>
-          <>
+          <div className="library-content">
           <div className="store-tabs">
             <button type="button" className={libraryTab === 'collection' ? 'active' : ''} onClick={() => setLibraryTab('collection')}>MIS CARTAS</button>
             <button type="button" className={libraryTab === 'deck' ? 'active' : ''} onClick={() => setLibraryTab('deck')}>DECK</button>
@@ -1819,6 +1819,7 @@ function Game() {
                 </div>}
             </section>}
           </div>{cardInspector()}</div>
+          </div>
           {deckCardPrompt && (
             <div className="summon-overlay">
               <section className="deck-card-dialog" role="dialog" aria-modal="true" aria-labelledby="deck-card-title">
