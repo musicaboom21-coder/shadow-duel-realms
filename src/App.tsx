@@ -1082,6 +1082,7 @@ function Game() {
       navigateTo('deck')
       return
     }
+    setDrawAnimation(null)
     setStage(index)
     resultProcessed.current = false
     setPlayerLp(8000)
@@ -1091,6 +1092,7 @@ function Game() {
     const deck = makeDeck(1, activeDeckCards)
     setPlayerDeck(deck.slice(5))
     setPlayerHand(deck.slice(0, 5))
+    setDrawAnimation(deck[4] ? { side: 'player', card: deck[4] } : null)
     setPlayerTurnNumber(1)
     setTotalTurnCount(1)
     const rivalCards = overrides[missions[index].id]?.deck
@@ -2066,7 +2068,7 @@ function Game() {
           <section className="enemy-hand-panel" aria-label="Mano del oponente">
             <div className="enemy-hand">{enemyHand.map(card => <CardView key={card.boardId} card={card} faceDown disabled />)}</div>
           </section>
-          <section className="hand-panel" aria-label="Mano del jugador">
+          <section className={`hand-panel ${drawAnimation?.side === 'player' ? 'drawing-player' : ''}`} aria-label="Mano del jugador">
             <div className="phase-actions">
               {phase === 'Preparación'
                 ? <button type="button" disabled={turn !== 'player'} onClick={() => setPhase('Batalla')}>FASE BATALLA</button>
