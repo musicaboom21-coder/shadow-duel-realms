@@ -1428,9 +1428,9 @@ function Game() {
         { transform: `translate(${a.left - a.left}px,${a.top - a.top}px) scale(${a.width / b.width})`, opacity: 1 },
         { transform: `translate(${(b.left - a.left) * .2}px,${(b.top - a.top) * .2}px) scale(1)`, opacity: 1, offset: .25 },
         { transform: `translate(${b.left - a.left}px,${b.top - a.top}px) scale(1)`, opacity: 1 }
-      ], { duration: 2000, easing: 'ease-in-out', fill: 'both' })
+      ], { duration: 1000, easing: 'ease-in-out', fill: 'both' })
     }
-    const timer = window.setTimeout(() => setDrawAnimation(null), 2000)
+    const timer = window.setTimeout(() => setDrawAnimation(null), 1000)
     return () => { window.clearTimeout(timer); animation?.cancel() }
   }, [drawAnimation])
 
