@@ -1186,3 +1186,57 @@
  .duel-screen .duel-board { grid-column:1; grid-row:2; }
  .duel-screen .hand-panel { grid-column:1; grid-row:3; }
 }
+
+/* Player hand: bare cards centered below the arena; mirrored duelists. */
+.duel-screen {
+ grid-template-columns:190px minmax(0,1fr) 190px;
+ grid-template-rows:minmax(540px,1fr) auto;
+}
+.duel-screen .duel-sidebar {grid-column:1;grid-row:1;}
+.duel-screen .duel-board {grid-column:2;grid-row:1;}
+.duel-screen .player-sidebar {
+ grid-column:3;grid-row:1;min-width:0;padding:22px 16px;
+ background:linear-gradient(180deg,rgba(7,12,37,.94),rgba(10,13,35,.72));
+ border-left:1px solid #3753a0;
+}
+.player-sidebar .player-duel-profile {
+ margin-top:26px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;
+ border:1px solid #99436a;background:rgba(28,10,35,.78);padding:8px;
+}
+.player-sidebar .player-avatar {
+ display:grid;place-items:center;width:min(100%,155px);height:235px;aspect-ratio:auto;
+ border:1px solid #96774d;background:radial-gradient(circle,#345a99,#101b38);
+ box-shadow:0 12px 30px #0008;font-size:64px;color:#d7e5ff;
+}
+.player-duel-profile>span {color:#c19472;font-size:8px;letter-spacing:1.5px;}
+.player-duel-profile>b {font-family:Cinzel,Georgia,serif;font-size:18px;color:#eee5d1;}
+.duel-screen .duel-board .player-life {display:none;}
+.duel-screen .hand-panel {
+ grid-column:2;grid-row:2;min-width:0;position:relative;
+ background:transparent;border:0;padding:0 8px 10px;
+}
+.duel-screen .hand-panel>p {text-align:center;margin:4px 0 8px;}
+.duel-screen .hand-panel .hand {
+ display:flex;justify-content:safe center;align-items:flex-start;
+ width:100%;height:auto;min-height:0;gap:12px;padding:0 3px 6px;
+ background:none;border:0;overflow-x:auto;overflow-y:hidden;
+}
+.duel-screen .hand-panel .hand>.card {flex:0 0 128px;width:128px;height:auto;}
+.duel-screen .hand-panel .phase-actions {position:static;width:210px;height:auto;margin:0 auto 6px;}
+@media(max-width:1050px) {
+ .duel-screen {grid-template-columns:150px minmax(0,1fr) 150px;}
+ .duel-screen .player-sidebar {padding:22px 10px;}
+}
+@media(max-width:850px) {
+ .duel-screen {grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(520px,1fr) auto;}
+ .duel-screen .duel-sidebar {grid-column:1;grid-row:1;}
+ .duel-screen .player-sidebar {grid-column:2;grid-row:1;padding:12px;}
+ .duel-screen .duel-board {grid-column:1/3;grid-row:2;}
+ .duel-screen .hand-panel {grid-column:1/3;grid-row:3;}
+ .player-sidebar .player-duel-profile {margin:0;gap:3px;align-items:center;}
+ .player-sidebar .player-avatar {width:80px;height:88px;font-size:36px;}
+ .player-duel-profile>b {font-size:11px;}
+}
+@media(max-width:560px) {
+ .duel-screen .hand-panel .hand>.card {flex-basis:112px;width:112px;}
+}
