@@ -589,6 +589,10 @@ function Game() {
     'number',
   ))
   const [activeDeckKeys, setActiveDeckKeys] = useState(() => loadStoredList(DECK_STORAGE_KEY, CARD_POOL.map(card => `base:${card.id}`), 'string'))
+  const [cardSearchOpen, setCardSearchOpen] = useState(false)
+  const [cardSearchMode, setCardSearchMode] = useState<'name' | 'serial'>('name')
+  const [cardSearchText, setCardSearchText] = useState('')
+  const [drawAnimation, setDrawAnimation] = useState<{ side: 'player' | 'enemy'; card?: DuelCard } | null>(null)
   const [deckNotice, setDeckNotice] = useState('')
   const [storeNotice, setStoreNotice] = useState('')
   const [storeCategory, setStoreCategory] = useState<'all' | 'monsters' | 'spells' | 'traps'>('all')
@@ -1263,6 +1267,7 @@ function Game() {
   function endTurn() {
     if (turn !== 'player' || winner) return
     setTurn('enemy')
+    if (enemyDeck.length) setDrawAnimation({ side: 'enemy' })
     setPhase('Preparación')
     setTotalTurnCount(current => current + 1)
     setEnemySummonedThisTurn(false)
@@ -1336,17 +1341,23 @@ function Game() {
       setSummonedThisTurn(false)
       setEnemySummonedThisTurn(true)
       setAttackedCardIds([])
-      setPlayerDeck(current => {
-        if (current.length === 0) return current
-        const [next, ...rest] = current
+      if (playerDeck.length) {
+        const next = playerDeck[0]
+        setPlayerDeck(current => current.slice(1))
         setPlayerHand(hand => [...hand, next])
-        return rest
-      })
+        setDrawAnimation({ side: 'player', card: next })
+      }
       setTotalTurnCount(current => current + 1)
       if (attackers.length === 0) setLog(`${rivals[stage].enemy} pasó sin atacar.`)
-    }, 1200)
+    }, 4200)
     return () => window.clearTimeout(timer)
-  }, [turn, winner, enemyHand, enemyDeck, enemyField, enemyBackrow, enemyGraveyard, playerField, playerGraveyard, playerLp, enemySummonedThisTurn, stage])
+  }, [turn, winner, playerDeck, enemyHand, enemyDeck, enemyField, enemyBackrow, enemyGraveyard, playerField, playerGraveyard, playerLp, enemySummonedThisTurn, stage])
+
+  useEffect(() => {
+    if (!drawAnimation) return
+    const timer = window.setTimeout(() => setDrawAnimation(null), 3000)
+    return () => window.clearTimeout(timer)
+  }, [drawAnimation])
 
   useEffect(() => {
     if (!winner || resultProcessed.current) return
@@ -1753,10 +1764,34 @@ function Game() {
             <div><p className="eyebrow">TALLER PERSONAL</p><h2>Creador de cartas</h2></div>
             <div className="deck-heading-actions">
               <button className="secondary-button" onClick={() => navigateTo('deck')} type="button">Deck</button>
+              <button className="secondary-button" type="button" onClick={() => { setCardSearchOpen(!cardSearchOpen); setCardSearchText('') }}>BÚSQUEDA DE CARTAS</button>
               <button className="secondary-button" onClick={goBack} type="button">← ATRÁS</button>
             </div>
           </div>
 
+          {cardSearchOpen && <section className="card-search-panel">
+            <div className="deck-heading-actions">
+              <button className="secondary-button" type="button" onClick={() => { setCardSearchMode('name'); setCardSearchText('') }}>NOMBRE</button>
+              <button className="secondary-button" type="button" onClick={() => { setCardSearchMode('serial'); setCardSearchText('') }}>SERIA</button>
+            </div>
+            <input aria-label={cardSearchMode === 'name' ? 'Nombre de carta' : 'Número de serie'} placeholder={cardSearchMode === 'name' ? 'Buscar por nombre…' : 'Buscar por números del código…'} value={cardSearchText} onChange={e => setCardSearchText(e.target.value)} />
+            <div className="card-search-results">
+              {cardSearchText.trim() && cardCatalog.filter(({card}) => cardSearchMode === 'name'
+                ? card.name.toLocaleLowerCase().includes(cardSearchText.trim().toLocaleLowerCase())
+                : !!cardSearchText.replace(/\D/g, '') && (card.cardCode || '').replace(/\D/g, '').includes(cardSearchText.replace(/\D/g, '')))
+                .map(({key, card}) => {
+                  const owned = key.startsWith('cloud:') ? cloudInventory.filter(item => item.id === key.slice(6)).length
+                    : key.startsWith('base:') ? (card.shopPrice ? (shopOwnedKeys.includes(card.id) ? 1 : 0) : 1)
+                    : savedCards.some(item => (item.savedKey.startsWith('base-created:') ? item.savedKey : 'custom:' + item.savedKey) === key) ? 1 : 0
+                  const inDeck = activeDeckKeys.filter(k => k === key).length
+                  return <article key={key} className="card-search-result">
+                    <div className={owned ? '' : 'unowned-card'}><CardView card={card} onClick={() => inspectCard(card, key)} /></div>
+                    <b>{card.name}</b><small>Serial: {card.cardCode || key}</small><span>En propiedad: {owned}</span>
+                    <button type="button" className="secondary-button" disabled={!owned || inDeck >= owned} onClick={() => { setActiveDeckKeys(current => [...current, key]); setDeckNotice('Carta añadida al Deck activo. Guarda el Deck para confirmar.') }}>AL DECK</button>
+                  </article>
+                })}
+            </div>
+          </section>}
           <div className="editor-layout">
             <form className="editor-form" onSubmit={event => { event.preventDefault(); saveDraft() }}>
               <div className="editor-form-title">
@@ -1973,6 +2008,7 @@ function Game() {
               <span>OPONENTE · IA</span><b>{rivals[stage].enemy}</b>
               <div className="rival-duel-stats"><strong>{enemyLp.toLocaleString()} LP</strong><div className="life-bar"><i style={{ width: `${enemyLp / 80}%` }} /></div><span>MANO: {enemyHand.length} CARTAS</span><span>MAZO: {enemyDeck.length} CARTAS</span><div className="grave-pile"><b>CEMENTERIO</b><span>{enemyGraveyard.length} cartas</span><small>{enemyGraveyard.slice(-2).map(card => card.name).join(' · ') || 'Vacío'}</small></div></div>
             </div>
+            <div className="duel-deck-stack enemy-deck-stack" aria-label="Mazo del oponente"><span>MAZO</span><div className="card card-back" /></div>
           </aside>
           <div className="duel-board">
             <div className="life-row enemy-life">
@@ -2025,7 +2061,11 @@ function Game() {
               <span>DUELISTA · JUGADOR</span><b>Tu duelista</b>
               <div className="rival-duel-stats"><strong>{playerLp.toLocaleString()} LP</strong><div className="life-bar"><i style={{ width: `${playerLp / 80}%` }} /></div><span>MANO: {playerHand.length} CARTAS</span><span>MAZO: {playerDeck.length} CARTAS</span><div className="grave-pile"><b>CEMENTERIO</b><span>{playerGraveyard.length} cartas</span><small>{playerGraveyard.slice(-2).map(card => card.name).join(' · ') || 'Vacío'}</small></div></div>
             </div>
+            <div className="duel-deck-stack" aria-label="Tu mazo"><span>MAZO</span><div className="card card-back" /></div>
           </aside>
+          <section className="enemy-hand-panel" aria-label="Mano del oponente">
+            <div className="enemy-hand">{enemyHand.map(card => <CardView key={card.boardId} card={card} faceDown disabled />)}</div>
+          </section>
           <section className="hand-panel" aria-label="Mano del jugador">
             <div className="phase-actions">
               {phase === 'Preparación'
@@ -2107,6 +2147,9 @@ function Game() {
               </section>
             </div>
           )}
+          {drawAnimation && <div className={`draw-animation ${drawAnimation.side}`} role="status" aria-label="Robando carta">
+            {drawAnimation.card && drawAnimation.side === 'player' ? <CardView card={drawAnimation.card} disabled /> : <div className="card card-back" />}
+          </div>}
           {directAttack && <div className="direct-attack-fx" key={directAttack.id} role="status" aria-label={`Ataque directo: ${directAttack.damage} puntos de daño`}>
             <div className="direct-attack-burst" />
             <div className="direct-attack-damage">−{directAttack.damage.toLocaleString()}</div>
