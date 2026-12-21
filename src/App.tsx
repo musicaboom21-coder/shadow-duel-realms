@@ -1804,15 +1804,15 @@ function Game() {
                 </div>}
             </section>}
             {libraryTab === 'collection' && <section className="deck-column">
-              <h3>La Biblioteca <span>{availableCatalog.filter(entry => !activeDeckKeys.includes(entry.key)).length}</span></h3>
-              <p>Cartas disponibles que todavía no están activas.</p>
-              {availableCatalog.filter(entry => !activeDeckKeys.includes(entry.key)).length === 0
-                ? <p className="empty-collection">Todas tus cartas están en el Deck activo.</p>
+              <h3>La Biblioteca <span>{availableCatalog.length}</span></h3>
+              <p>Todas tus cartas disponibles, incluidas las que están en el Deck.</p>
+              {availableCatalog.length === 0
+                ? <p className="empty-collection">No tienes cartas disponibles en tu biblioteca.</p>
                 : <div className="deck-card-grid">
-                  {availableCatalog.filter(entry => !activeDeckKeys.includes(entry.key)).map(({ key, card }) => (
+                  {availableCatalog.map(({ key, card }) => (
                     <article className="deck-card-item" key={key}>
                       <CardView card={card} compact onClick={() => inspectCard(card, key)} />
-                      <button type="button" onClick={() => setDeckCardPrompt({ card, key, add: true })}>AGREGAR AL DECK</button>
+                      <button type="button" onClick={() => setDeckCardPrompt({ card, key, add: !activeDeckKeys.includes(key) })}>{activeDeckKeys.includes(key) ? 'QUITAR DEL DECK' : 'AGREGAR AL DECK'}</button>
                     </article>
                   ))}
                 </div>}
