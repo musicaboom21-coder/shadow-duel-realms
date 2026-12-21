@@ -28,7 +28,7 @@ type Card = {
   destination?: 'base' | 'library'
 }
 
-type DuelCard = Card & { boardId: number; position?: 'attack' | 'defense'; faceDown?: boolean }
+type DuelCard = Card & { boardId: number; position?: 'attack' | 'defense'; faceDown?: boolean; positionTurn?: number }
 type SavedCard = Card & { savedKey: string }
 type CardAction = 'attack' | 'defense' | 'activate' | 'set'
 
@@ -870,7 +870,7 @@ function Game() {
   useEffect(() => {
     if (!winner || screen !== 'duel') { setVictoryIntro(false); return }
     setVictoryIntro(true)
-    const timer = window.setTimeout(() => setVictoryIntro(false), 3000)
+    const timer = window.setTimeout(() => setVictoryIntro(false), 6000)
     return () => window.clearTimeout(timer)
   }, [winner, screen])
 
@@ -1131,7 +1131,7 @@ function Game() {
   function completeSummon(position: 'attack' | 'defense') {
     const pending = pendingCardAction?.card
     if (!pending || !isMonsterType(pending.cardType) || turn !== 'player' || phase !== 'Preparación' || summonedThisTurn || playerField.length >= 5) return
-    const card = { ...pending, position, faceDown: position === 'defense' }
+    const card = { ...pending, position, faceDown: position === 'defense', positionTurn: playerTurnNumber }
     setPlayerField(current => [...current, card])
     setPlayerHand(current => current.filter(item => item.boardId !== card.boardId))
     setSummonedThisTurn(true)
@@ -1531,8 +1531,8 @@ function Game() {
           </div>
           {defeatedRivals.length === 0
             ? <p className="empty-collection">Aún no has derrotado a ningún duelista de la campaña. Completa un duelo para desbloquear una revancha.</p>
-            : <div className="campaign-grid">
-              {defeatedRivals.slice().sort((a, b) => a - b).map(index => {
+            : <div className="campaign-grid rematch-grid">
+              {defeatedRivals.map(index => {
                 const rival = rivals[index]
                 if (!rival) return null
                 return <button className="defeated-rival-card" key={rival.enemy} onClick={() => setDuelNowSelection(index)} type="button">
@@ -2059,6 +2059,16 @@ function Game() {
                     <p className="inspector-serial"><b>Serial:</b> {selectedFieldCard.cardCode || selectedFieldCard.id}</p>
                   </aside>
                 </div>
+                {playerField.some(card => card.boardId === selectedFieldCard.boardId)
+                  && turn === 'player' && phase === 'Preparación'
+                  && (selectedFieldCard.positionTurn ?? 0) < playerTurnNumber
+                  && <button className="primary-button field-card-attack" type="button" onClick={() => {
+                    const nextPosition = selectedFieldCard.position === 'defense' ? 'attack' : 'defense'
+                    setPlayerField(current => current.map(card => card.boardId === selectedFieldCard.boardId
+                      ? { ...card, position: nextPosition, faceDown: false, positionTurn: playerTurnNumber } : card))
+                    setLog(`${selectedFieldCard.name} cambió a posición de ${nextPosition === 'attack' ? 'ataque' : 'defensa'}.`)
+                    setSelectedFieldCard(null)
+                  }}>CAMBIAR A {selectedFieldCard.position === 'defense' ? 'ATAQUE' : 'DEFENSA'}</button>}
                 {playerField.some(card => card.boardId === selectedFieldCard.boardId)
                   && selectedFieldCard.position === 'attack'
                   && turn === 'player'
