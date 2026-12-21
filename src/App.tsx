@@ -592,6 +592,11 @@ function Game() {
   const [playerGraveyard, setPlayerGraveyard] = useState<DuelCard[]>([])
   const [enemyGraveyard, setEnemyGraveyard] = useState<DuelCard[]>([])
   const [playerDeck, setPlayerDeck] = useState<DuelCard[]>([])
+  const [playerFusion, setPlayerFusion] = useState<DuelCard[]>([])
+  const [enemyFusion, setEnemyFusion] = useState<DuelCard[]>([])
+  const [fusionView, setFusionView] = useState(false)
+  const [fusionChoice, setFusionChoice] = useState(false)
+  const [fusionInspect, setFusionInspect] = useState<DuelCard | null>(null)
   const [playerTurnNumber, setPlayerTurnNumber] = useState(1)
   const [totalTurnCount, setTotalTurnCount] = useState(1)
   const [summonedThisTurn, setSummonedThisTurn] = useState(false)
@@ -773,6 +778,7 @@ function Game() {
 
   function toggleDeckCard() {
     if (!deckCardPrompt) return
+    if (deckCardPrompt.add && deckCardPrompt.card.cardType === 'fusion' && activeDeckEntries.filter(e => e.card.cardType === 'fusion').length >= 10) { setDeckNotice('El mazo de fusión admite un máximo de 10 cartas.'); setDeckCardPrompt(null); return }
     setActiveDeckKeys(current => deckCardPrompt.add
       ? [...current, deckCardPrompt.key]
       : current.filter(key => key !== deckCardPrompt.key))
@@ -1129,7 +1135,9 @@ function Game() {
     setEnemyLp(8000)
     setTurn('player')
     setPhase('Preparación')
-    const deck = makeDeck(1, activeDeckCards)
+    const deck = makeDeck(1, activeDeckCards.filter(card => card.cardType !== 'fusion'))
+    setPlayerFusion(makeDeck(3, activeDeckCards.filter(card => card.cardType === 'fusion').slice(0, 10)))
+    setFusionView(false); setFusionChoice(false); setFusionInspect(null)
     setPlayerDeck(deck.slice(5))
     setPlayerHand(deck.slice(0, 5))
     setDrawAnimation(deck[4] ? { side: 'player', card: deck[4] } : null)
@@ -1138,7 +1146,8 @@ function Game() {
     const rivalCards = overrides[missions[index].id]?.deck
       ? overrides[missions[index].id].deck!.flatMap(key => { const entry = cardCatalog.find(e => e.key === key); return entry ? [entry.card] : [] })
       : baseCards
-    const rivalDeck = makeDeck(2, rivalCards)
+    setEnemyFusion(makeDeck(4, rivalCards.filter(card => card.cardType === 'fusion').slice(0, 10)))
+    const rivalDeck = makeDeck(2, rivalCards.filter(card => card.cardType !== 'fusion'))
     setEnemyHand(rivalDeck.slice(0, 5))
     setEnemyDeck(rivalDeck.slice(5))
     setPlayerField([])
@@ -1163,6 +1172,7 @@ function Game() {
       setPendingCardAction({ card, actions })
       return
     }
+    if (card.cardType === 'fusion') { setLog('Un monstruo de fusión solo puede invocarse mediante un efecto.'); return }
     if (summonedThisTurn) {
       setLog('Ya invocaste un monstruo este turno.')
       return
@@ -1176,7 +1186,7 @@ function Game() {
 
   function completeSummon(position: 'attack' | 'defense') {
     const pending = pendingCardAction?.card
-    if (!pending || !isMonsterType(pending.cardType) || turn !== 'player' || phase !== 'Preparación' || summonedThisTurn || playerField.length >= 5) return
+    if (!pending || pending.cardType === 'fusion' || !isMonsterType(pending.cardType) || turn !== 'player' || phase !== 'Preparación' || summonedThisTurn || playerField.length >= 5) return
     const card = { ...pending, position, faceDown: position === 'defense', positionTurn: playerTurnNumber }
     setPlayerField(current => [...current, card])
     setPlayerHand(current => current.filter(item => item.boardId !== card.boardId))
@@ -1196,10 +1206,15 @@ function Game() {
     setLog(`${card.name} fue colocada boca abajo en la zona de mágicas y trampas.`)
   }
 
+  function offerFusionEffect(card: DuelCard) {
+    if (/fusi[oó]n/i.test(card.effect) && /invoc/i.test(card.effect) && playerFusion.length && playerField.length < 5) { setFusionChoice(true); setFusionInspect(null); setFusionView(true) }
+  }
+
   function activateCardFromHand(card: DuelCard) {
     if (turn !== 'player' || phase !== 'Preparación') return
     setPlayerHand(current => current.filter(item => item.boardId !== card.boardId))
     setPlayerGraveyard(current => [...current, card])
+    offerFusionEffect(card)
     if (card.cardType === 'spell' && card.name.trim().toLowerCase() === 'raigeki') {
       setEnemyGraveyard(current => [...current, ...enemyField])
       setEnemyField([])
@@ -1232,6 +1247,7 @@ function Game() {
 
     setPlayerBackrow(current => current.filter(item => item.boardId !== card.boardId))
     setPlayerGraveyard(current => [...current, card])
+    offerFusionEffect(card)
     if (card.cardType === 'spell' && card.name.trim().toLowerCase() === 'raigeki') {
       setEnemyGraveyard(current => [...current, ...enemyField])
       setEnemyField([])
@@ -2124,6 +2140,7 @@ function Game() {
               <div className="rival-duel-stats"><strong>{enemyLp.toLocaleString()} LP</strong><div className="life-bar"><i style={{ width: `${enemyLp / 80}%` }} /></div><span>MANO: {enemyHand.length} CARTAS</span><span>MAZO: {enemyDeck.length} CARTAS</span><div className="grave-pile"><b>CEMENTERIO</b><span>{enemyGraveyard.length} cartas</span><small>{enemyGraveyard.slice(-2).map(card => card.name).join(' · ') || 'Vacío'}</small></div></div>
             </div>
             <div className="duel-deck-stack enemy-deck-stack" aria-label="Mazo del oponente"><span>MAZO</span><div className="card card-back" /></div>
+            <div className="duel-deck-stack" aria-label="Fusión del oponente, privada"><span>FUSIÓN · {enemyFusion.length}</span><div className="card card-back" /></div>
           </aside>
           <div className="duel-board">
             <div className="life-row enemy-life">
@@ -2177,7 +2194,25 @@ function Game() {
               <div className="rival-duel-stats"><strong>{playerLp.toLocaleString()} LP</strong><div className="life-bar"><i style={{ width: `${playerLp / 80}%` }} /></div><span>MANO: {playerHand.length} CARTAS</span><span>MAZO: {playerDeck.length} CARTAS</span><div className="grave-pile"><b>CEMENTERIO</b><span>{playerGraveyard.length} cartas</span><small>{playerGraveyard.slice(-2).map(card => card.name).join(' · ') || 'Vacío'}</small></div></div>
             </div>
             <div className="duel-deck-stack" aria-label="Tu mazo"><span>MAZO</span><div className="card card-back" /></div>
+            <button type="button" className="duel-deck-stack" onClick={() => { setFusionChoice(false); setFusionInspect(null); setFusionView(true) }}><span>FUSIÓN · {playerFusion.length}/10</span><div className="card card-back" /></button>
           </aside>
+          {fusionView && <div className="summon-overlay" onClick={e => { if (e.target === e.currentTarget) { setFusionView(false); setFusionChoice(false) } }}>
+            <section className="deck-card-dialog" role="dialog" aria-modal="true" aria-label="Tu mazo de fusión">
+              <div><h2>{fusionChoice ? 'Selecciona un monstruo de fusión' : 'Tu mazo de fusión'}</h2>
+              <p>Solo tú puedes ver estas cartas. {playerFusion.length}/10</p>
+              <div className="deck-card-grid">{playerFusion.map(card => <article className="deck-card-item" key={card.boardId}>
+                <CardView card={card} compact onClick={() => setFusionInspect(card)} />
+                {fusionChoice && <button type="button" onClick={() => {
+                  if (playerField.length >= 5) return
+                  setPlayerFusion(current => current.filter(c => c.boardId !== card.boardId))
+                  setPlayerField(current => [...current, { ...card, position: 'attack', faceDown: false, positionTurn: playerTurnNumber }])
+                  setLog(card.name + ' fue invocado por efecto de fusión.')
+                  setFusionView(false); setFusionChoice(false); setFusionInspect(null)
+                }}>INVOCAR POR EFECTO</button>}
+              </article>)}</div>
+              {fusionInspect && <div><CardView card={fusionInspect} fullSize disabled /><p>{fusionInspect.effect}</p></div>}
+              <button type="button" onClick={() => { setFusionView(false); setFusionChoice(false); setFusionInspect(null) }}>CERRAR</button></div>
+            </section></div>}
           <section className="enemy-hand-panel" aria-label="Mano del oponente">
             <div className="enemy-hand">{enemyHand.map(card => <CardView key={card.boardId} card={card} faceDown disabled />)}
               {drawAnimation?.side === 'enemy' && <div className="card card-back incoming-enemy-card" />}</div>
