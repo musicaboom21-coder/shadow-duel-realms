@@ -1109,3 +1109,14 @@
  .duel-board { grid-template-rows:38px minmax(38px,.45fr) minmax(120px,1fr) 32px minmax(120px,1fr) minmax(38px,.45fr) 38px; }
  .duel-board .board-slot { width:min(100%,80px); }
 }
+
+.direct-attack-fx { position:fixed; inset:0; z-index:90; pointer-events:none; display:flex; flex-direction:column; align-items:center; justify-content:center; overflow:hidden; background:radial-gradient(ellipse at 50% 22%,rgba(255,231,143,.65),rgba(230,40,29,.24) 28%,rgba(18,8,39,.12) 65%); animation:attackFlash 1.6s ease both; }
+.direct-attack-burst { position:absolute; inset:-30%; background:repeating-conic-gradient(from 12deg at 50% 25%,transparent 0deg 12deg,rgba(255,211,88,.2) 13deg 14deg,transparent 15deg 22deg); animation:attackRays 1.6s ease-out both; }
+.direct-attack-fx > strong,.direct-attack-damage,.direct-attack-card { position:relative; z-index:1; }
+.direct-attack-fx > strong { font:italic 1000 clamp(35px,7vw,110px)/1.05 Impact,Arial,sans-serif; color:#ffdf49; -webkit-text-stroke:2px #781b0d; text-shadow:0 3px 0 #8c150c,0 0 18px #ff3c00,3px 5px 3px #000; text-align:center; }
+.direct-attack-damage { color:#ff2929; font:italic 1000 clamp(36px,6vw,90px)/1 Impact,Arial,sans-serif; -webkit-text-stroke:2px #420b0b; text-shadow:0 0 15px #ffbd54; }
+.direct-attack-card { margin-top:16px; filter:drop-shadow(0 0 18px #ffd85a); animation:attackCard 1.6s ease both; }
+@keyframes attackFlash { 0%,100%{opacity:0} 12%,78%{opacity:1} }
+@keyframes attackRays { from{transform:scale(.6);opacity:0} 25%{opacity:1} to{transform:scale(1.3);opacity:0} }
+@keyframes attackCard { 0%{transform:translateY(45px) scale(.75)} 25%,75%{transform:translateY(0) scale(1)} 100%{transform:translateY(-25px) scale(1.08)} }
+@media(prefers-reduced-motion:reduce){.direct-attack-fx,.direct-attack-burst,.direct-attack-card{animation:none}}
