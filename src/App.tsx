@@ -1663,7 +1663,9 @@ function Game() {
               </div>}
                 <button type="button" onClick={() => {
                   const next = starterDraft.filter(key => key !== 'base:10')
-                  gameStorage.setItem('shadow-starter-deck', JSON.stringify(next)); setStarterDeckKeys(next); setEditingStarter(false); setStarterNotice('Deck de inicio guardado en este navegador.')
+                  gameStorage.setItem('shadow-starter-deck', JSON.stringify(next));
+                  localStorage.removeItem('shadow-test:shadow-active-deck');
+                  setStarterDeckKeys(next); setEditingStarter(false); setStarterNotice('Deck de inicio guardado. La próxima prueba como jugador usará este deck.')
                 }}>GUARDAR DECK DE INICIO</button>
               </>}
               <p role="status">{starterNotice}</p>
