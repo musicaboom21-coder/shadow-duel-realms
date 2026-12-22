@@ -2239,10 +2239,10 @@ function Game() {
                 })}
             </div>
           </section>}
-          <div className="editor-layout">
+          <div className="editor-layout redesigned-editor">
             <form className="editor-form" onSubmit={event => { event.preventDefault(); saveDraft() }}>
               <div className="editor-form-title">
-                <div><h3>{editingKey ? 'Editar carta' : 'Crear una carta'}</h3><p>Elige dónde guardar la carta.</p></div>
+                <div><h3>{editingKey ? 'Editar carta' : 'Crear una carta'}</h3><p>Configura el diseño y los datos de tu carta.</p></div>
                 <button className="editor-reset" onClick={resetDraft} type="button">NUEVA</button>
               </div>
               {<label className="editor-destination">Guardar en
@@ -2257,7 +2257,7 @@ function Game() {
               {offerInShop && <label className="editor-destination">Precio en monedas
                 <input type="number" min="1" step="1" required value={offerPrice} onChange={e => setOfferPrice(e.target.value)} />
               </label>}
-              <div className="editor-fields">
+              <div className="editor-fields"><h4 className="editor-section-heading">01 · Identidad de la carta</h4>
                 <label>Nombre de la carta
                   <input value={draft.name} maxLength={36} onChange={event => setDraft(current => ({ ...current, name: event.target.value }))} placeholder="Ej. Guardián del crepúsculo" required />
                 </label>
@@ -2279,6 +2279,7 @@ function Game() {
                     {(Object.keys(TEMPLATE_FILES) as TemplateKey[]).map(key => <option key={key} value={key}>{SPECIAL_TEMPLATES[key] ?? CARD_TYPE_LABELS[key as CardType]}</option>)}
                   </select>
                 </label>
+                <h4 className="editor-section-heading">02 · Características</h4>
                 {draft.cardType === 'spell' ? (
                   <label>Tipo de mágica
                     <select value={draft.spellSubtype} onChange={event => setDraft(current => ({ ...current, spellSubtype: event.target.value as SpellSubtype }))}>
@@ -2336,6 +2337,7 @@ function Game() {
                     </label>
                   </>
                 )}
+                <h4 className="editor-section-heading">03 · Código de la carta</h4>
                 <div className="editor-code-group editor-wide">
                   <label>Letras del código
                     <input
@@ -2364,6 +2366,7 @@ function Game() {
                     />
                   </label>
                 </div>
+                <h4 className="editor-section-heading">04 · Descripción e ilustración</h4>
                 <label className="editor-wide">Descripción / efecto
                   <textarea value={draft.effect} rows={6} onChange={event => setDraft(current => ({ ...current, effect: event.target.value }))} placeholder="Escribe aquí la descripción o el efecto de la carta." required />
                 </label>
@@ -2378,10 +2381,10 @@ function Game() {
               <button className="primary-button save-card-button" type="submit">{editingKey ? 'GUARDAR CAMBIOS' : 'GUARDAR CARTA'}</button>
             </form>
 
-            <aside className="editor-preview">
+            <aside className="editor-preview"><div className="editor-preview-inner">
               <p className="eyebrow">VISTA PREVIA</p>
               <CardView card={draftPreview} />
-              <span>La vista se actualiza al editar los campos.</span>
+              <span>La vista se actualiza al editar los campos.</span></div>
             </aside>
           </div>
 
