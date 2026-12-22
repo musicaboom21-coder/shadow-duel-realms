@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1024 1536">
+  <image x="0" y="0" width="1024" height="1536" xlink:href="https://raw.githubusercontent.com/musicaboom21-coder/shadow-duel-realms/main/Mago%20Oscuro%20.jpeg"/>
+  <defs>
+    <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#ead39a"/><stop offset=".48" stop-color="#c9a85e"/><stop offset="1" stop-color="#e5ca8a"/></linearGradient>
+    <linearGradient id="paper" x2="0" y2="1"><stop stop-color="#f7eedb"/><stop offset=".55" stop-color="#f3e8d2"/><stop offset="1" stop-color="#e8d9bb"/></linearGradient>
+  </defs>
+  <!-- Editable title field; preserve the original gold header and frame. -->
+  <rect x="68" y="66" width="790" height="94" fill="url(#gold)"/>
+  <!-- Empty star row, retaining the original card's gold field. -->
+  <rect x="435" y="177" width="492" height="73" fill="url(#gold)"/>
+  <!-- Illustration window: retain the exact original blue-gray frame. -->
+  <rect x="123" y="274" width="777" height="776" fill="#f2ead7"/>
+  <rect x="128" y="279" width="767" height="766" fill="url(#paper)" opacity=".8"/>
+  <!-- Card number / set code area. -->
+  <rect x="700" y="1068" width="245" height="34" fill="url(#gold)"/>
+  <!-- Text panel interior; keep the ornate red-and-gold border. -->
+  <rect x="70" y="1120" width="883" height="236" fill="url(#paper)"/>
+  <!-- ATK / DEF text field. -->
+  <rect x="545" y="1360" width="400" height="48" fill="url(#gold)"/>
+</svg>
