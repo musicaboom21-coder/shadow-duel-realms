@@ -633,7 +633,7 @@ function Game() {
   const [starterCardSort, setStarterCardSort] = useState('name')
   const [editingStarter, setEditingStarter] = useState(false)
   const [starterNotice, setStarterNotice] = useState('')
-  const [activeDeckKeys, setActiveDeckKeys] = useState(() => (playerTestMode ? starterDeckKeys : loadStoredList(DECK_STORAGE_KEY, starterDeckKeys, 'string')).filter(key => key !== 'base:10'))
+  const [activeDeckKeys, setActiveDeckKeys] = useState(() => (playerTestMode ? [] : loadStoredList(DECK_STORAGE_KEY, [], 'string')).filter(key => key !== 'base:10').slice(0, 3))
   const [blockedCardKeys, setBlockedCardKeys] = useState<string[]>(() => loadStoredList('shadow-blocked-cards', [], 'string'))
   const [libraryTab, setLibraryTab] = useState<'collection' | 'deck' | 'search'>('collection')
   const [cardSearchOpen, setCardSearchOpen] = useState(false)
@@ -686,11 +686,7 @@ function Game() {
       return card ? [{ key: `cloud:${entry.id}`, card }] : []
     }),
   ], [baseCards, customCards, cloudInventory])
-  const isOwnedCard = (entry: { key: string; card: Card }) => {
-    if (entry.key.startsWith('cloud:')) return cloudInventory.some(item => item.id === entry.key.slice(6))
-    if (entry.key.startsWith('base:')) return shopOwnedKeys.includes(entry.card.id) || starterDeckKeys.includes(entry.key) || activeDeckKeys.includes(entry.key) || !(entry.card.shopPrice ?? SHOP_CARD_PRICES[entry.card.id])
-    return true
-  }
+  const isOwnedCard = (entry: { key: string; card: Card }) => ownedCardCount(entry.card, entry.key) > 0
   const availableCatalog = cardCatalog.filter(entry => !blockedCardKeys.includes(entry.key) && isOwnedCard(entry))
   const activeDeckEntries = activeDeckKeys.flatMap(key => { const entry = availableCatalog.find(item => item.key === key); return entry ? [entry] : [] })
   const activeDeckCards = activeDeckEntries.map(entry => entry.card)
@@ -714,8 +710,8 @@ function Game() {
         gameStorage.setItem('shadow-coins', String(profile.coins))
         setCloudMarketplace(marketplace)
         setCloudInventory(inventory)
-        if (cloudDeck) setActiveDeckKeys(cloudDeck.filter(key => key !== 'base:10'))
-        else setActiveDeckKeys(starterDeckKeys.filter(key => key !== 'base:10'))
+        if (cloudDeck) setActiveDeckKeys(cloudDeck.filter(key => key !== 'base:10').slice(0, 3))
+        else setActiveDeckKeys([])
         setCloudStatus('ready')
         setCloudError('')
       } catch (error) {
@@ -731,9 +727,9 @@ function Game() {
 
   function ownedCardCount(card: Card, key: string) {
     if (key.startsWith('cloud:')) return cloudInventory.filter(item => item.id === key.slice(6)).length
-    if (key.startsWith('base:')) return isOwnedCard({ card, key }) ? 1 : 0
-    const savedKey = key.startsWith('custom:') ? key.slice(7) : key
-    return savedCards.filter(item => item.savedKey === savedKey).length
+    const starterCopies = starterDeckKeys.filter(k => k === key).length
+    const purchasedCopies = key.startsWith('base:') ? shopOwnedKeys.filter(id => id === card.id).length : 0
+    return starterCopies + purchasedCopies
   }
 
   function inspectCard(card: Card, key: string) {
@@ -798,6 +794,8 @@ function Game() {
 
   function toggleDeckCard() {
     if (!deckCardPrompt) return
+    if (deckCardPrompt.add && activeDeckEntries.length >= 3) { setDeckNotice('El Deck admite un máximo de 3 cartas.'); setDeckCardPrompt(null); return }
+    if (deckCardPrompt.add && activeDeckKeys.filter(k => k === deckCardPrompt.key).length >= ownedCardCount(deckCardPrompt.card, deckCardPrompt.key)) { setDeckNotice('No tienes más copias disponibles de esta carta.'); setDeckCardPrompt(null); return }
     if (deckCardPrompt.add && deckCardPrompt.card.cardType === 'fusion' && activeDeckEntries.filter(e => e.card.cardType === 'fusion').length >= 10) { setDeckNotice('El mazo de fusión admite un máximo de 10 cartas.'); setDeckCardPrompt(null); return }
     setActiveDeckKeys(current => deckCardPrompt.add
       ? [...current, deckCardPrompt.key]
@@ -2049,7 +2047,7 @@ function Game() {
                 {librarySearchResults.map(({ key, card }) => (
                   <article key={key} className="card-search-result">
                     <CardView card={card} onClick={() => inspectCard(card, key)} /><b>{card.name}</b><small>Serial: {card.cardCode || key}</small>
-                    <button type="button" onClick={() => setDeckCardPrompt({ card, key, add: !activeDeckKeys.includes(key) })}>{activeDeckKeys.includes(key) ? 'QUITAR DEL DECK' : 'AGREGAR AL DECK'}</button>
+                    <button type="button" onClick={() => setDeckCardPrompt({ card, key, add: true })} disabled={activeDeckKeys.length >= 3 || activeDeckKeys.filter(k => k === key).length >= ownedCardCount(card, key)}>{'AGREGAR AL DECK'}</button>
                   </article>
                 ))}
               </div>
@@ -2060,7 +2058,7 @@ function Game() {
             <div className="deck-columns">
               {libraryTab === 'deck' && (
                 <section className="deck-column">
-                  <h3>Deck activo <span>{activeDeckKeys.length}</span></h3>
+                  <h3>Deck activo <span>{activeDeckEntries.length} de 3</span></h3>
                   <p>Fusión: {activeDeckEntries.filter(e => e.card.cardType === 'fusion').length}/10 · Se separa automáticamente durante el duelo.</p>
                   <p>Cartas que usarás en tus próximos duelos.</p>
                   {activeDeckCards.length === 0 ? <p className="empty-collection">Tu Deck está vacío. Agrega cartas desde La Biblioteca.</p> : (
@@ -2077,14 +2075,15 @@ function Game() {
               )}
               {libraryTab === 'collection' && (
                 <section className="deck-column">
-                  <h3>La Biblioteca <span>{availableCatalog.length}</span></h3>
-                  <p>Todas tus cartas disponibles, incluidas las que están en el Deck.</p>
+                  <h3>Mis cartas <span>{availableCatalog.reduce((total, entry) => total + ownedCardCount(entry.card, entry.key), 0)}</span></h3>
+                  <p>Cartas recibidas del administrador o compradas por el jugador.</p>
                   {availableCatalog.length === 0 ? <p className="empty-collection">No tienes cartas disponibles en tu biblioteca.</p> : (
                     <div className="deck-card-grid">
                       {availableCatalog.map(({ key, card }) => (
                         <article className="deck-card-item" key={key}>
                           <CardView card={card} compact onClick={() => inspectCard(card, key)} />
-                          <button type="button" onClick={() => setDeckCardPrompt({ card, key, add: !activeDeckKeys.includes(key) })}>{activeDeckKeys.includes(key) ? 'QUITAR DEL DECK' : 'AGREGAR AL DECK'}</button>
+                          <small>Posees: {ownedCardCount(card, key)}</small>
+                          <button type="button" disabled={activeDeckKeys.length >= 3 || activeDeckKeys.filter(k => k === key).length >= ownedCardCount(card, key)} onClick={() => setDeckCardPrompt({ card, key, add: true })}>AGREGAR AL DECK</button>
                         </article>
                       ))}
                     </div>
@@ -2137,8 +2136,8 @@ function Game() {
                   return <article key={key} className="card-search-result">
                     <div className={owned ? '' : 'unowned-card'}><CardView card={card} onClick={() => inspectCard(card, key)} /></div>
                     <b>{card.name}</b><small>Serial: {card.cardCode || key}</small><span>En propiedad: {owned}</span>
-                    <button type="button" className="secondary-button" disabled={!inDeck && !owned} onClick={() => {
-                      setActiveDeckKeys(current => current.includes(key) ? current.filter(k => k !== key) : [...current, key])
+                    <button type="button" className="secondary-button" disabled={!inDeck && (!owned || activeDeckKeys.length >= 3)} onClick={() => {
+                      setActiveDeckKeys(current => current.includes(key) ? current.filter(k => k !== key) : current.length < 3 && current.filter(k => k === key).length < owned ? [...current, key] : current)
                       setDeckNotice(inDeck ? 'Carta retirada del Deck activo. Guarda el Deck para confirmar.' : 'Carta añadida al Deck activo. Guarda el Deck para confirmar.')
                     }}>{inDeck ? 'QUITAR DEL DECK' : 'AL DECK'}</button>
                   </article>
