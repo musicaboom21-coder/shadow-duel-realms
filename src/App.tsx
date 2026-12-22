@@ -610,6 +610,8 @@ function Game() {
   const [shuffleEffect, setShuffleEffect] = useState<{ side: 'player' | 'enemy'; source: string } | null>(null)
   const [fusionView, setFusionView] = useState(false)
   const [fusionChoice, setFusionChoice] = useState(false)
+  const [fusionTarget, setFusionTarget] = useState<DuelCard | null>(null)
+  const [fusionMaterials, setFusionMaterials] = useState<number[]>([])
   const [fusionInspect, setFusionInspect] = useState<DuelCard | null>(null)
   const [fusionOffset, setFusionOffset] = useState(0)
   const fusionDrag = useRef<{ y: number; offset: number } | null>(null)
@@ -1288,7 +1290,22 @@ function Game() {
   }
 
   function offerFusionEffect(card: DuelCard) {
-    if (/fusi[oó]n/i.test(card.effect) && /invoc/i.test(card.effect) && playerFusion.length && playerField.length < 5) { setFusionChoice(true); setFusionInspect(null); setFusionView(true) }
+    if (card.cardType === 'spell' && normalizeCardSearch(card.name).replace(/\s/g, '') === 'polimerizacion') {
+      setFusionTarget(null); setFusionMaterials([]); setFusionChoice(true); setFusionInspect(null); setFusionView(true)
+    }
+  }
+
+  const fusionCandidates = [...playerHand, ...playerField].filter(c => isMonsterType(c.cardType))
+  function completePolymerization() {
+    if (!fusionTarget || !fusionMaterials.length) return
+    const materials = fusionCandidates.filter(c => fusionMaterials.includes(c.boardId))
+    if (materials.length !== fusionMaterials.length || playerField.filter(c => !fusionMaterials.includes(c.boardId)).length >= 5) return
+    setPlayerHand(current => current.filter(c => !fusionMaterials.includes(c.boardId)))
+    setPlayerField(current => [...current.filter(c => !fusionMaterials.includes(c.boardId)), { ...fusionTarget, position: 'attack', faceDown: false, positionTurn: playerTurnNumber }])
+    setPlayerGraveyard(current => [...current, ...materials])
+    setPlayerFusion(current => current.filter(c => c.boardId !== fusionTarget.boardId))
+    setLog('Polimerización invocó por Fusión a ' + fusionTarget.name + '.')
+    setFusionView(false); setFusionChoice(false); setFusionInspect(null); setFusionTarget(null); setFusionMaterials([])
   }
 
   const isRevealingSwords = (card: Card) => card.cardType === 'spell' && normalizeCardSearch(card.name).replace(/\s/g, '') === 'espadasdelaluzreveladora'
@@ -2438,23 +2455,28 @@ function Game() {
               <div className="rival-duel-stats"><strong>{playerLp.toLocaleString()} LP</strong><div className="life-bar"><i style={{ width: `${playerLp / 80}%` }} /></div><span>MANO: {playerHand.length} CARTAS</span><span>MAZO: {playerDeck.length} CARTAS</span><div className="grave-pile"><b>CEMENTERIO</b><span>{playerGraveyard.length} cartas</span><small>{playerGraveyard.slice(-2).map(card => card.name).join(' · ') || 'Vacío'}</small></div></div>
             </div>
             <div className="duel-deck-stack" aria-label="Tu mazo"><span>MAZO</span><div className="card card-back" /></div>
-            <button type="button" className="duel-deck-stack" onClick={() => { setFusionChoice(false); setFusionInspect(null); setFusionOffset(0); setFusionView(true) }}><span>FUSIÓN · {playerFusion.length}/10</span><div className="card card-back" /></button>
+            <button type="button" className="duel-deck-stack" onClick={() => { setFusionChoice(false); setFusionTarget(null); setFusionMaterials([]); setFusionInspect(null); setFusionOffset(0); setFusionView(true) }}><span>FUSIÓN · {playerFusion.length}/10</span><div className="card card-back" /></button>
           </aside>
-          {fusionView && <div className="summon-overlay" onClick={e => { if (e.target === e.currentTarget) { setFusionView(false); setFusionChoice(false) } }}>
+          {fusionView && <div className="summon-overlay" onClick={e => { if (e.target === e.currentTarget) { setFusionView(false); setFusionChoice(false); setFusionTarget(null); setFusionMaterials([]) } }}>
             <section className="deck-card-dialog fusion-dialog" style={{ transform: `translateY(${fusionOffset}px)` }} role="dialog" aria-modal="true" aria-label="Tu mazo de fusión">
               <div className="fusion-drag-handle" onPointerDown={e => { if (e.button !== 0) return; fusionDrag.current = { y: e.clientY, offset: fusionOffset }; e.currentTarget.setPointerCapture(e.pointerId) }} onPointerMove={e => { if (fusionDrag.current) setFusionOffset(Math.max(-window.innerHeight * .3, Math.min(window.innerHeight * .3, fusionDrag.current.offset + e.clientY - fusionDrag.current.y))) }} onPointerUp={() => { fusionDrag.current = null }} onPointerCancel={() => { fusionDrag.current = null }}><h2>{fusionChoice ? 'Selecciona un monstruo de fusión' : 'Tu mazo de fusión'}</h2>
               <p>Solo tú puedes ver estas cartas. {playerFusion.length}/10</p></div>
-              <div className="deck-card-grid">{playerFusion.map(card => <article className="deck-card-item" key={card.boardId}>
+              {!fusionTarget && <div className="deck-card-grid">{playerFusion.map(card => <article className="deck-card-item" key={card.boardId}>
                 <CardView card={card} compact onClick={() => setFusionInspect(card)} />
-                {fusionChoice && <button type="button" onClick={() => {
-                  if (playerField.length >= 5) return
-                  setPlayerFusion(current => current.filter(c => c.boardId !== card.boardId))
-                  setPlayerField(current => [...current, { ...card, position: 'attack', faceDown: false, positionTurn: playerTurnNumber }])
-                  setLog(card.name + ' fue invocado por efecto de fusión.')
-                  setFusionView(false); setFusionChoice(false); setFusionInspect(null)
-                }}>INVOCAR POR EFECTO</button>}
-              </article>)}</div>
-              <button type="button" onClick={() => { setFusionView(false); setFusionChoice(false); setFusionInspect(null) }}>CERRAR</button>
+                {fusionChoice && <button type="button" onClick={() => { setFusionTarget(card); setFusionMaterials([]); setFusionInspect(null) }}>SELECCIONAR FUSIÓN</button>}
+              </article>)}</div>}
+              {fusionChoice && fusionTarget && <div>
+                <h3>Materiales para {fusionTarget.name}</h3>
+                <p>Selecciona los monstruos de tu mano o campo que requiere esta Fusión. Se enviarán al Cementerio.</p>
+                <div className="deck-card-grid">{fusionCandidates.map(card => <article className="deck-card-item" key={card.boardId}>
+                  <CardView card={card} compact onClick={() => setFusionInspect(card)} />
+                  <p>{playerHand.some(c => c.boardId === card.boardId) ? 'Mano' : 'Campo'}</p>
+                  <button type="button" onClick={() => setFusionMaterials(current => current.includes(card.boardId) ? current.filter(id => id !== card.boardId) : [...current, card.boardId])}>{fusionMaterials.includes(card.boardId) ? 'QUITAR MATERIAL' : 'USAR MATERIAL'}</button>
+                </article>)}</div>
+                <button type="button" disabled={!fusionMaterials.length || playerField.filter(c => !fusionMaterials.includes(c.boardId)).length >= 5} onClick={completePolymerization}>CONFIRMAR FUSIÓN</button>
+                <button type="button" onClick={() => { setFusionTarget(null); setFusionMaterials([]) }}>VOLVER</button>
+              </div>}
+              <button type="button" onClick={() => { setFusionView(false); setFusionChoice(false); setFusionInspect(null); setFusionTarget(null); setFusionMaterials([]) }}>CERRAR</button>
             </section></div>}
           {fusionInspect && fusionView && <div className="fusion-preview-overlay" onClick={() => setFusionInspect(null)} role="dialog" aria-modal="true" aria-label="Vista ampliada de la carta"><div className="fusion-preview-card"><CardView card={fusionInspect} fullSize onClick={() => setFusionInspect(null)} /></div></div>}
           <section className="enemy-hand-panel" aria-label="Mano del oponente">
