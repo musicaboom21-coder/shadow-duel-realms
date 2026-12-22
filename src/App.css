@@ -1454,3 +1454,24 @@
 .fusion-dialog .fusion-result-preview { flex:0 0 clamp(65px,12vw,175px); width:clamp(65px,12vw,175px); }
 .fusion-dialog .fusion-material-panel>.deck-card-grid { display:flex; flex-flow:row nowrap; justify-content:safe center; overflow-x:auto; }
 .fusion-dialog .fusion-material-panel>.deck-card-grid>.deck-card-item { flex:0 0 136px; }
+
+/* Uploaded cards are complete images, not artwork inside a card template. */
+button.card.original-card {
+  display: block !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: hidden;
+  aspect-ratio: 1388 / 2026;
+  height: auto;
+}
+button.card.original-card::before, button.card.original-card::after { display: none !important; }
+button.card.original-card > img {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  transform: none !important;
+}
+button.card.original-card:hover { filter: none; }
