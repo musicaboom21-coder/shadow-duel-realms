@@ -2475,20 +2475,26 @@ function Game() {
               </article>)}</div>}
               {fusionChoice && fusionTarget && <div className="fusion-material-panel">
                 <h3>Materiales para {fusionTarget.name}</h3>
-                <p>Selecciona los monstruos de tu mano o campo que requiere esta Fusión. Se enviarán al Cementerio.</p>
+                <p>Selecciona los monstruos de tu mano o campo que requiere esta Fusión.</p>
                 <div className="deck-card-grid">{fusionCandidates.map(card => <article className="deck-card-item" key={card.boardId}>
                   <CardView card={card} compact onClick={() => setFusionInspect(card)} />
                   <p>{playerHand.some(c => c.boardId === card.boardId) ? 'Mano' : 'Campo'}</p>
                   <button type="button" onClick={() => setFusionMaterials(current => current.includes(card.boardId) ? current.filter(id => id !== card.boardId) : [...current, card.boardId])}>{fusionMaterials.includes(card.boardId) ? 'QUITAR MATERIAL' : 'USAR MATERIAL'}</button>
                 </article>)}</div>
-                <p>Elige la posición de invocación:</p>
-                <div className="fusion-position-choice">
-                  <h3>Elige la posición de invocación:</h3>
-                <button type="button" disabled={!fusionMaterials.length || playerField.filter(c => !fusionMaterials.includes(c.boardId)).length >= 5} onClick={() => completePolymerization('attack')}>INVOCAR EN ATAQUE</button>
-                <button type="button" disabled={!fusionMaterials.length || playerField.filter(c => !fusionMaterials.includes(c.boardId)).length >= 5} onClick={() => completePolymerization('defense')}>INVOCAR EN DEFENSA</button>
-                </div>
-                <div className="fusion-result-preview">
-                  <CardView card={fusionTarget} compact onClick={() => setFusionInspect(fusionTarget)} />
+                <div className="fusion-invocation-summary">
+                  <div className="fusion-selected-materials">
+                    {fusionCandidates.filter(card => fusionMaterials.includes(card.boardId)).map(card => <div key={card.boardId}>
+                      <CardView card={card} compact onClick={() => setFusionInspect(card)} />
+                    </div>)}
+                  </div>
+                  <div className="fusion-position-choice">
+                    <h3>Elige la posición de invocación:</h3>
+                    <button type="button" disabled={!fusionMaterials.length || playerField.filter(c => !fusionMaterials.includes(c.boardId)).length >= 5} onClick={() => completePolymerization('attack')}>INVOCAR EN ATAQUE</button>
+                    <button type="button" disabled={!fusionMaterials.length || playerField.filter(c => !fusionMaterials.includes(c.boardId)).length >= 5} onClick={() => completePolymerization('defense')}>INVOCAR EN DEFENSA</button>
+                  </div>
+                  <div className="fusion-result-preview">
+                    <CardView card={fusionTarget} compact onClick={() => setFusionInspect(fusionTarget)} />
+                  </div>
                 </div>
                 <button type="button" onClick={() => { setFusionTarget(null); setFusionMaterials([]) }}>VOLVER</button>
               </div>}
