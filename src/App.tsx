@@ -25,7 +25,7 @@ type TrapSubtype = 'normal' | 'continuous' | 'counter'
 type TemplateKey = 'normal' | 'effect' | 'fusion' | 'ritual' | 'synchro' | 'dark-synchro' | 'link' | 'slifer' | 'ra' | 'obelisk' | 'spell' | 'trap'
 
 const TEMPLATE_FILES: Record<TemplateKey, string> = {
-  normal: 'normal.jpeg', effect: 'efecto.jpeg', fusion: 'fusion.jpeg', ritual: 'ritual.jpeg',
+  normal: 'mago-oscuro-maestro.svg', effect: 'efecto.jpeg', fusion: 'fusion.jpeg', ritual: 'ritual.jpeg',
   synchro: 'sincronia.jpeg', 'dark-synchro': 'sincronia oscura.jpeg', link: 'enlace.jpeg',
   slifer: 'dios egipcio slifer.jpeg', ra: 'dios egipcio ra.jpeg', obelisk: 'dios egipcio obelisco.jpeg',
   spell: 'mgica.jpeg', trap: 'trampa.jpeg',
