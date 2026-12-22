@@ -756,7 +756,9 @@ function Game() {
         <p className="inspector-description-title"><b>Descripción y efecto</b></p>
         <p className="inspector-description">{inspected.card.effect}</p>
         <p><b>Rareza:</b> {inspected.card.rarity || 'Común'}</p>
-        <p><b>Cartas que posees:</b> {ownedCardCount(inspected.card, inspected.key)}</p>
+        {libraryTab === 'deck' && screen === 'deck'
+          ? <p><b>En el Deck:</b> {activeDeckKeys.filter(key => key === inspected.key).length} de 3</p>
+          : <p><b>Cartas que posees:</b> {ownedCardCount(inspected.card, inspected.key)}</p>}
         <p><b>Estado:</b> {blockedCardKeys.includes(inspected.key) ? 'Bloqueada por el administrador' : ownedCardCount(inspected.card, inspected.key) > 0 ? 'Disponible para jugar' : 'No posees esta carta'}</p>
         <p className="inspector-serial"><b>Serial:</b> {inspected.card.cardCode || inspected.key}</p>
       </> : <p>Selecciona una carta para ver sus detalles.</p>}
