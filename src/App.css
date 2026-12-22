@@ -1424,3 +1424,12 @@
 .fusion-invocation-summary .fusion-result-preview{margin:0 auto}
 .fusion-dialog:has(.fusion-material-panel){max-height:80vh;overflow-y:auto}
 .fusion-dialog:has(.fusion-material-panel) .fusion-external-title{position:static;margin:0 0 12px}
+
+/* Fusion invocation: materials, position controls and result side by side. */
+.fusion-invocation-summary{flex-direction:row;justify-content:center;align-items:center;gap:clamp(12px,3vw,44px);flex-wrap:nowrap;box-sizing:border-box}
+.fusion-invocation-summary .fusion-selected-materials{width:auto;flex:1 1 0;min-width:0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center}
+.fusion-invocation-summary .fusion-selected-materials>div{width:clamp(70px,10vw,150px);flex:0 0 auto}
+.fusion-invocation-summary .fusion-position-choice{width:auto;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;margin:0;text-align:center}
+.fusion-invocation-summary .fusion-position-choice h3{flex-basis:auto;margin:0}
+.fusion-invocation-summary .fusion-result-preview{width:clamp(90px,13vw,190px);flex:0 0 auto;margin:0}
+@media(max-width:600px){.fusion-invocation-summary{gap:8px;padding:10px 2px}.fusion-invocation-summary .fusion-selected-materials>div{width:60px}.fusion-invocation-summary .fusion-position-choice button{font-size:10px;padding:6px}.fusion-invocation-summary .fusion-position-choice h3{font-size:12px}.fusion-invocation-summary .fusion-result-preview{width:75px}}
