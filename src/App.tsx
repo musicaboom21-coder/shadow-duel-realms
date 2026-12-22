@@ -423,7 +423,7 @@ function CardView({ card, onClick, compact = false, fullSize = false, faceDown =
     const pos = (left: string, top: string, width: string, height: string) => ({ position: 'absolute' as const, left, top, width, height })
     return <button className={`card template-card ${compact ? 'compact' : ''} ${fullSize ? 'full-size' : ''}`} disabled={disabled} onClick={onClick} type="button" aria-label={card.name}
       style={{ position: 'relative', display: 'block', width: '100%', aspectRatio: '1388 / 2026', height: 'auto', padding: 0, border: 0, overflow: 'hidden', background: 'transparent', containerType: 'inline-size', color: '#17110c', textAlign: 'left' }}>
-      <img src={`/plantillas/${encodeURIComponent(TEMPLATE_FILES[template])}`} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'fill' }} />
+      <img src={`${import.meta.env.BASE_URL}plantillas/${encodeURIComponent(TEMPLATE_FILES[template])}`} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'fill' }} />
       <span style={{ ...pos('7%', '5.2%', '77%', '6%'), fontFamily: 'Georgia, serif', fontWeight: 700, fontSize: '5.2cqw', whiteSpace: 'nowrap', overflow: 'hidden' }}>{card.name}</span>
       {monster && <span style={{ ...pos('86%', '5%', '8%', '6%'), fontSize: '4.5cqw', textAlign: 'center' }}>{ELEMENT_SYMBOLS[card.element]}</span>}
       {monster && <span style={{ ...pos('8%', '13%', '84%', '5%'), display: 'flex', justifyContent: template === 'dark-synchro' ? 'flex-start' : 'flex-end', gap: '0.6cqw', fontSize: '3.8cqw' }}>{Array.from({ length: count }, (_, i) => <i key={i} style={{ color: '#ffca37', fontStyle: 'normal' }}>★</i>)}</span>}
