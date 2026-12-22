@@ -1380,7 +1380,7 @@
 /* Persistent Revealing Swords: visual overlay only; never intercepts board input. */
 .revealing-swords-effect { position:absolute; inset:0; z-index:8; pointer-events:none; overflow:visible; display:flex; justify-content:space-around; align-items:center; }
 .monster-field:has(.revealing-swords-effect) { position:relative; }
-.light-sword { position:relative; width:12%; height:82%; display:block; filter:drop-shadow(0 0 6px #fff7bd) drop-shadow(0 0 13px #ffd45b); animation:revealing-float 2.4s ease-in-out infinite; transform-origin:center; }
+.light-sword { position:relative; width:12%; height:82%; display:block; filter:drop-shadow(0 0 6px #fff7bd) drop-shadow(0 0 13px #ffd45b); animation:revealing-float 4.4s ease-in-out infinite; transform-origin:center; }
 .light-sword:nth-child(2) { animation-delay:-.5s; }
 .light-sword:nth-child(3) { animation-delay:-1s; }
 .light-sword:nth-child(4) { animation-delay:-1.5s; }
@@ -1393,12 +1393,21 @@
 
 /* Fusion summon cinematic */
 .fusion-cinematic{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse,#513180ee,#090514fa 75%);overflow:hidden;pointer-events:auto}
-.fusion-cinematic>strong{position:absolute;top:12%;font-size:clamp(2rem,6vw,5rem);color:#fff;text-shadow:0 0 22px #d7a5ff;animation:fusion-title 2.4s both}
+.fusion-cinematic>strong{position:absolute;top:12%;font-size:clamp(2rem,6vw,5rem);color:#fff;text-shadow:0 0 22px #d7a5ff;animation:fusion-title 4.4s both}
 .fusion-cinematic-materials{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:12px}
-.fusion-cinematic-material{width:min(22vw,160px);animation:fusion-material 2.4s ease-in-out both}
-.fusion-cinematic-result{position:absolute;width:min(38vw,260px);animation:fusion-result 2.4s ease-in-out both;filter:drop-shadow(0 0 22px #e5b7ff)}
+.fusion-cinematic-material{width:min(22vw,160px);animation:fusion-material 4.4s ease-in-out both}
+.fusion-cinematic-result{position:absolute;width:min(38vw,260px);animation:fusion-result 4.4s ease-in-out both;filter:drop-shadow(0 0 22px #e5b7ff)}
 .fusion-cinematic .card{max-width:100%}
 @keyframes fusion-material{0%{opacity:0;transform:scale(.65) rotate(-12deg)}18%{opacity:1;transform:scale(1)}45%{opacity:1;transform:scale(.85) rotate(10deg)}60%,100%{opacity:0;transform:scale(.05) rotate(90deg)}}
 @keyframes fusion-result{0%,50%{opacity:0;transform:scale(.1) rotate(-15deg)}65%{opacity:1;transform:scale(1.15)}85%,100%{opacity:1;transform:scale(1)}}
 @keyframes fusion-title{0%,100%{opacity:0}15%,75%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.fusion-cinematic-material,.fusion-cinematic-result,.fusion-cinematic>strong{animation-duration:.01ms}}
+
+/* Fusion selection: full-width workspace and external heading */
+.fusion-dialog{position:relative;overflow:visible}
+.fusion-external-title{position:absolute;bottom:100%;left:0;right:0;margin:0 0 8px;text-align:center;color:#fff;text-shadow:0 2px 8px #000;background:#19132a;border-radius:10px;padding:8px 16px;pointer-events:none}
+.fusion-dialog:has(.fusion-material-panel){width:calc(100vw - 24px);max-width:none}
+.fusion-material-panel{width:100%;min-width:0}
+.fusion-material-panel .deck-card-grid{display:flex;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;gap:12px;width:100%;padding:8px 0}
+.fusion-material-panel .deck-card-item{flex:0 0 clamp(130px,15vw,210px)}
+.fusion-material-panel>p,.fusion-material-panel>h3{margin:6px 0}
