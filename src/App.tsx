@@ -794,20 +794,17 @@ function Game() {
     }
   }
 
-  function toggleDeckCard() {
+  function toggleDeckCard(add: boolean) {
     if (!deckCardPrompt) return
-    const { card, key, add } = deckCardPrompt
+    const { card, key } = deckCardPrompt
     const fusion = card.cardType === 'fusion'
     const count = activeDeckKeys.filter(k => k === key).length
     const zoneCount = activeDeckEntries.filter(e => (e.card.cardType === 'fusion') === fusion).length
     const limit = fusion ? 10 : 40
     const owned = ownedCardCount(card, key)
-    if (add && (zoneCount >= limit || count >= Math.min(3, owned))) {
-      setDeckCardPrompt(null); return
-    }
-    if (!add && count === 0) { setDeckCardPrompt(null); return }
+    if (add && (zoneCount >= limit || count >= Math.min(3, owned))) return
+    if (!add && count === 0) return
     setActiveDeckKeys(current => add ? [...current, key] : current.filter((k, index) => k !== key || index !== current.indexOf(key)))
-    if (add ? count + 1 >= Math.min(3, owned) || zoneCount + 1 >= limit : count <= 1) setDeckCardPrompt(null)
     setDeckNotice('')
   }
 
@@ -2074,7 +2071,7 @@ function Game() {
                         {activeDeckEntries.filter(e => e.card.cardType !== 'fusion').map(({ key, card }, index) => (
                           <article className="deck-card-item" key={`${key}-main-${index}`}>
                             <CardView card={card} compact onClick={() => inspectCard(card, key)} />
-                            <button type="button" onClick={() => setDeckCardPrompt({ card, key, add: false })}>QUITAR DEL DECK</button>
+                            <button type="button" onClick={() => setDeckCardPrompt({ card, key, add: false })}>GESTIONAR CARTA</button>
                           </article>
                         ))}
                       </div>
@@ -2083,7 +2080,7 @@ function Game() {
                         {activeDeckEntries.filter(e => e.card.cardType === 'fusion').map(({ key, card }, index) => (
                           <article className="deck-card-item" key={`${key}-fusion-${index}`}>
                             <CardView card={card} compact onClick={() => inspectCard(card, key)} />
-                            <button type="button" onClick={() => setDeckCardPrompt({ card, key, add: false })}>QUITAR DEL DECK</button>
+                            <button type="button" onClick={() => setDeckCardPrompt({ card, key, add: false })}>GESTIONAR CARTA</button>
                           </article>
                         ))}
                       </div>
@@ -2101,7 +2098,7 @@ function Game() {
                         <article className="deck-card-item" key={key}>
                           <CardView card={card} compact onClick={() => inspectCard(card, key)} />
                           <small>Posees: {ownedCardCount(card, key)}</small>
-                          <button type="button" disabled={activeDeckEntries.filter(e => (e.card.cardType === 'fusion') === (card.cardType === 'fusion')).length >= (card.cardType === 'fusion' ? 10 : 40) || activeDeckKeys.filter(k => k === key).length >= ownedCardCount(card, key)} onClick={() => setDeckCardPrompt({ card, key, add: true })}>AGREGAR AL DECK</button>
+                          <button type="button" onClick={() => setDeckCardPrompt({ card, key, add: true })}>GESTIONAR CARTA</button>
                         </article>
                       ))}
                     </div>
@@ -2119,8 +2116,9 @@ function Game() {
                   <p className="eyebrow">GESTIONAR CARTA</p>
                   <h2 id="deck-card-title">{deckCardPrompt.card.name}</h2>
                   <p>En el Deck: {activeDeckKeys.filter(k => k === deckCardPrompt.key).length} · Posees: {ownedCardCount(deckCardPrompt.card, deckCardPrompt.key)}</p>
-                  <button type="button" onClick={toggleDeckCard}>{deckCardPrompt.add ? 'AGREGAR AL DECK' : 'QUITAR DEL DECK'}</button>
-                  <button className="summon-cancel" type="button" onClick={() => setDeckCardPrompt(null)}>CANCELAR</button>
+                  <button type="button" disabled={activeDeckEntries.filter(e => (e.card.cardType === 'fusion') === (deckCardPrompt.card.cardType === 'fusion')).length >= (deckCardPrompt.card.cardType === 'fusion' ? 10 : 40) || activeDeckKeys.filter(k => k === deckCardPrompt.key).length >= Math.min(3, ownedCardCount(deckCardPrompt.card, deckCardPrompt.key))} onClick={() => toggleDeckCard(true)}>AGREGAR AL DECK</button>
+                  <button type="button" disabled={!activeDeckKeys.includes(deckCardPrompt.key)} onClick={() => toggleDeckCard(false)}>QUITAR DEL DECK</button>
+                  <button className="summon-cancel" type="button" onClick={() => setDeckCardPrompt(null)}>CERRAR</button>
                 </div>
               </section>
             </div>
