@@ -36,6 +36,7 @@ type Card = {
   cardCode?: string
   rarity?: string
   artData?: string
+  fullCardImage?: string
   spellSubtype?: SpellSubtype
   trapSubtype?: TrapSubtype
   savedKey?: string
@@ -296,6 +297,12 @@ function formatStoreCardImage(file: File): Promise<File> {
 }
 
 const CARD_POOL: Card[] = [
+  { id: 20, name: "Duende Místico", cardType: 'normal', element: 'Tierra', atk: 300, def: 200, race: "Duende", glyph: '✦', effect: '', shopPrice: 100, fullCardImage: "Duende Místico (1).jpeg" },
+  { id: 21, name: "Mago del Caos Negro", cardType: 'ritual', element: 'Oscuridad', atk: 3000, def: 2500, race: "Lanzador de conjuros", glyph: '✦', effect: '', shopPrice: 100, fullCardImage: "Mago del Caos Negro.jpeg" },
+  { id: 22, name: "Híper Llamarada", cardType: 'spell', element: 'Fuego', atk: 0, def: 0, race: "", glyph: '✦', effect: '', shopPrice: 100, fullCardImage: "Híper Llamarada.jpeg" },
+  { id: 23, name: "Mago del Tiempo", cardType: 'effect', element: 'Luz', atk: 500, def: 400, race: "Lanzador de conjuros", glyph: '✦', effect: '', shopPrice: 100, fullCardImage: "Mago del Tiempo.jpeg" },
+  { id: 24, name: "Dragón Meteoro Negro", cardType: 'fusion', element: 'Fuego', atk: 3500, def: 2000, race: "Dragón", glyph: '✦', effect: '', shopPrice: 100, fullCardImage: "Dragón Meteoro Negro.jpeg" },
+  { id: 25, name: "Mago Oscuro", cardType: 'normal', element: 'Oscuridad', atk: 2500, def: 2100, race: "Lanzador de conjuros", glyph: '✦', effect: '', shopPrice: 100, fullCardImage: "Mago Oscuro .jpeg" },
   { id: 1, name: 'Leon del Alba', cardType: 'effect', element: 'Luz', atk: 1800, def: 1400, glyph: '☀', effect: '+300 ATQ contra Oscuridad' },
   { id: 2, name: 'Dragon Carbon', cardType: 'normal', element: 'Fuego', atk: 2100, def: 1100, glyph: '◆', effect: 'Un antiguo guardian de las llamas.' },
   { id: 3, name: 'Serpiente Niebla', cardType: 'normal', element: 'Agua', atk: 1500, def: 1600, glyph: '◈', effect: 'Se desliza entre la bruma del valle.' },
@@ -382,6 +389,12 @@ function loadStoredList<T extends string | number>(key: string, fallback: T[], e
 function CardView({ card, onClick, compact = false, fullSize = false, faceDown = false, disabled = false }: { card: DuelCard | Card; onClick?: () => void; compact?: boolean; fullSize?: boolean; faceDown?: boolean; disabled?: boolean }) {
   if (faceDown) {
     return <button aria-label="Carta boca abajo" className={`card card-back ${compact ? 'compact' : ''}`} disabled={disabled} onClick={onClick} type="button" />
+  }
+
+  if (card.fullCardImage) {
+    return <button className={`card original-card ${compact ? 'compact' : ''} ${fullSize ? 'full-size' : ''}`} style={{ padding: 0, overflow: 'hidden', background: 'transparent', border: 0 }} disabled={disabled} onClick={onClick} type="button" aria-label={card.name}>
+      <img src={`${import.meta.env.BASE_URL}${encodeURIComponent(card.fullCardImage)}`} alt={card.name} style={{ display: 'block', width: '100%', height: '100%', objectFit: 'contain' }} />
+    </button>
   }
 
   const isMonster = isMonsterType(card.cardType)
