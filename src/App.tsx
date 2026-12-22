@@ -296,6 +296,8 @@ function formatStoreCardImage(file: File): Promise<File> {
   })
 }
 
+const originalCardAssets = import.meta.glob<string>('../*.jpeg', { eager: true, query: '?url', import: 'default' })
+
 const CARD_POOL: Card[] = [
   { id: 20, name: "Duende Místico", cardType: 'normal', element: 'Tierra', atk: 300, def: 200, race: "Duende", glyph: '✦', effect: '', shopPrice: 100, fullCardImage: "Duende Místico (1).jpeg" },
   { id: 21, name: "Mago del Caos Negro", cardType: 'ritual', element: 'Oscuridad', atk: 3000, def: 2500, race: "Lanzador de conjuros", glyph: '✦', effect: '', shopPrice: 100, fullCardImage: "Mago del Caos Negro.jpeg" },
@@ -393,7 +395,7 @@ function CardView({ card, onClick, compact = false, fullSize = false, faceDown =
 
   if (card.fullCardImage) {
     return <button className={`card original-card ${compact ? 'compact' : ''} ${fullSize ? 'full-size' : ''}`} style={{ padding: 0, overflow: 'hidden', background: 'transparent', border: 0 }} disabled={disabled} onClick={onClick} type="button" aria-label={card.name}>
-      <img src={`${import.meta.env.BASE_URL}${encodeURIComponent(card.fullCardImage)}`} alt={card.name} style={{ display: 'block', width: '100%', height: '100%', objectFit: 'contain' }} />
+      <img src={originalCardAssets[`../${card.fullCardImage}`]} alt={card.name} style={{ display: 'block', width: '100%', height: '100%', objectFit: 'contain' }} />
     </button>
   }
 
