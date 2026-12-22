@@ -1433,3 +1433,13 @@
 .fusion-invocation-summary .fusion-position-choice h3{flex-basis:auto;margin:0}
 .fusion-invocation-summary .fusion-result-preview{width:clamp(90px,13vw,190px);flex:0 0 auto;margin:0}
 @media(max-width:600px){.fusion-invocation-summary{gap:8px;padding:10px 2px}.fusion-invocation-summary .fusion-selected-materials>div{width:60px}.fusion-invocation-summary .fusion-position-choice button{font-size:10px;padding:6px}.fusion-invocation-summary .fusion-position-choice h3{font-size:12px}.fusion-invocation-summary .fusion-result-preview{width:75px}}
+
+/* Fusion workspace: center the entire dialog in the viewport, not just its contents. */
+.summon-overlay:has(.fusion-dialog) { display:flex; align-items:center; justify-content:center; }
+.summon-overlay .fusion-dialog { display:flex; flex-direction:column; align-items:stretch; width:min(1200px, calc(100vw - 32px)); max-width:calc(100vw - 32px); margin:0 auto; box-sizing:border-box; text-align:center; }
+.fusion-dialog .fusion-material-panel { width:100%; box-sizing:border-box; }
+.fusion-dialog .fusion-invocation-summary { display:flex; flex-direction:row; flex-wrap:nowrap; align-items:center; justify-content:center; width:100%; margin:12px auto; gap:clamp(8px, 2vw, 28px); }
+.fusion-dialog .fusion-selected-materials { display:flex; flex-direction:row; flex-wrap:nowrap; align-items:center; justify-content:center; flex:0 1 auto; width:auto; min-width:0; }
+.fusion-dialog .fusion-selected-materials>div { flex:0 1 auto; min-width:0; }
+.fusion-dialog .fusion-position-choice { flex:0 0 auto; }
+.fusion-dialog .fusion-result-preview { flex:0 0 auto; }
