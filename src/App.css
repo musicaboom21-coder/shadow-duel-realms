@@ -1415,3 +1415,12 @@
 .fusion-position-choice { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:12px; margin:20px 0; }
 .fusion-position-choice h3 { flex-basis:100%; text-align:center; margin:0 0 4px; }
 .fusion-result-preview { display:flex; justify-content:center; margin:12px auto 20px; }
+
+/* Explicit vertical invocation sequence, separate from available materials. */
+.fusion-invocation-summary{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;padding:16px 8px;margin:12px 0;border-top:1px solid #71618b}
+.fusion-selected-materials{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;width:100%}
+.fusion-selected-materials>div,.fusion-result-preview{width:clamp(125px,16vw,210px)}
+.fusion-invocation-summary .fusion-position-choice{width:100%;margin:4px 0;flex-shrink:0}
+.fusion-invocation-summary .fusion-result-preview{margin:0 auto}
+.fusion-dialog:has(.fusion-material-panel){max-height:80vh;overflow-y:auto}
+.fusion-dialog:has(.fusion-material-panel) .fusion-external-title{position:static;margin:0 0 12px}
