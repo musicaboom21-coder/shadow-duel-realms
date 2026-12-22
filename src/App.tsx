@@ -1481,7 +1481,7 @@ function Game() {
         setLog('Raigeki del adversario destruyó tus monstruos.')
       }
       // The rival can activate the same continuous spell from hand or a set card.
-      const swords = [...nextEnemyHand, ...nextEnemyBackrow].find(c => isRevealingSwords(c) && (nextEnemyBackrow.some(b => b.boardId === c.boardId) || nextEnemyBackrow.length < 5))
+      const swords = [...nextEnemyHand, ...nextEnemyBackrow].find(c => isRevealingSwords(c) && !(!c.faceDown && nextEnemyBackrow.some(b => b.boardId === c.boardId)) && (nextEnemyBackrow.some(b => b.boardId === c.boardId) || nextEnemyBackrow.length < 5))
       if (swords) {
         const handIndex = nextEnemyHand.findIndex(c => c.boardId === swords.boardId)
         if (handIndex >= 0) nextEnemyHand.splice(handIndex, 1)
