@@ -2069,15 +2069,25 @@ function Game() {
                   <p>Fusión: {activeDeckEntries.filter(e => e.card.cardType === 'fusion').length} de 10 · Se separa automáticamente durante el duelo.</p>
                   <p>Cartas que usarás en tus próximos duelos. Las de fusión se muestran al final, por separado.</p>
                   {activeDeckCards.length === 0 ? <p className="empty-collection">Tu Deck está vacío. Agrega cartas desde La Biblioteca.</p> : (
-                    <div className="deck-card-grid">
-                      {[...activeDeckEntries.filter(e => e.card.cardType !== 'fusion'), ...activeDeckEntries.filter(e => e.card.cardType === 'fusion')].map(({ key, card }, index, ordered) => (
-                        <article className="deck-card-item" key={`${key}-${index}`}>
-                          {card.cardType === 'fusion' && (index === 0 || ordered[index - 1].card.cardType !== 'fusion') && <h3 className="fusion-deck-heading">MONSTRUOS DE FUSIÓN · {activeDeckEntries.filter(e => e.card.cardType === 'fusion').length} de 10</h3>}
-                          <CardView card={card} compact onClick={() => inspectCard(card, key)} />
-                          <button type="button" onClick={() => setDeckCardPrompt({ card, key, add: false })}>QUITAR DEL DECK</button>
-                        </article>
-                      ))}
-                    </div>
+                    <>
+                      <div className="deck-card-grid">
+                        {activeDeckEntries.filter(e => e.card.cardType !== 'fusion').map(({ key, card }, index) => (
+                          <article className="deck-card-item" key={`${key}-main-${index}`}>
+                            <CardView card={card} compact onClick={() => inspectCard(card, key)} />
+                            <button type="button" onClick={() => setDeckCardPrompt({ card, key, add: false })}>QUITAR DEL DECK</button>
+                          </article>
+                        ))}
+                      </div>
+                      <h3 className="fusion-deck-heading">MONSTRUOS DE FUSIÓN · {activeDeckEntries.filter(e => e.card.cardType === 'fusion').length} de 10</h3>
+                      <div className="deck-card-grid">
+                        {activeDeckEntries.filter(e => e.card.cardType === 'fusion').map(({ key, card }, index) => (
+                          <article className="deck-card-item" key={`${key}-fusion-${index}`}>
+                            <CardView card={card} compact onClick={() => inspectCard(card, key)} />
+                            <button type="button" onClick={() => setDeckCardPrompt({ card, key, add: false })}>QUITAR DEL DECK</button>
+                          </article>
+                        ))}
+                      </div>
+                    </>
                   )}
                 </section>
               )}
@@ -2145,7 +2155,7 @@ function Game() {
                   return <article key={key} className="card-search-result">
                     <div className={owned ? '' : 'unowned-card'}><CardView card={card} onClick={() => inspectCard(card, key)} /></div>
                     <b>{card.name}</b><small>Serial: {card.cardCode || key}</small><span>En propiedad: {owned}</span>
-                    <button type="button" className="secondary-button" disabled={!inDeck && (!owned || activeDeckKeys.length >= 3)} onClick={() => {
+                    <button type="button" className="secondary-button" disabled={!inDeck && (!owned || activeDeckEntries.filter(e => (e.card.cardType === 'fusion') === (card.cardType === 'fusion')).length >= (card.cardType === 'fusion' ? 10 : 40))} onClick={() => {
                       setActiveDeckKeys(current => current.includes(key) ? current.filter(k => k !== key) : current.length < 3 && current.filter(k => k === key).length < owned ? [...current, key] : current)
                       setDeckNotice(inDeck ? 'Carta retirada del Deck activo. Guarda el Deck para confirmar.' : 'Carta añadida al Deck activo. Guarda el Deck para confirmar.')
                     }}>{inDeck ? 'QUITAR DEL DECK' : 'AL DECK'}</button>
