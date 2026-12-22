@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 204" preserveAspectRatio="none">
+<defs><linearGradient id="metal" x2="1" y2="1"><stop stop-color="#e5c782"/><stop offset=".22" stop-color="#69502f"/><stop offset=".48" stop-color="#c6a86b"/><stop offset=".7" stop-color="#443628"/><stop offset="1" stop-color="#e4c782"/></linearGradient><radialGradient id="glass"><stop stop-color="#314875" stop-opacity=".24"/><stop offset="1" stop-color="#080e25" stop-opacity=".65"/></radialGradient></defs>
+<path d="M12 2H128L138 12V192L128 202H12L2 192V12Z" fill="url(#glass)" stroke="url(#metal)" stroke-width="3"/>
+<path d="M16 8H124L132 16V188L124 196H16L8 188V16Z" fill="none" stroke="#6faee5" stroke-opacity=".65" stroke-width="1"/>
+<g fill="none" stroke="url(#metal)" stroke-width="2"><path d="M3 35V13L13 3H35M105 3H127L137 13V35M3 169V191L13 201H35M105 201H127L137 191V169"/><path d="M12 26V17L20 11H29M111 11H120L128 17V26M12 178V187L20 193H29M111 193H120L128 187V178"/></g>
+<g fill="#b9dfff" opacity=".8"><path d="M70 3l4 4-4 4-4-4zM70 193l4 4-4 4-4-4zM3 102l4-4 4 4-4 4zM129 102l4-4 4 4-4 4z"/></g></svg>

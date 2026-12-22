@@ -1454,3 +1454,31 @@
 .fusion-dialog .fusion-result-preview { flex:0 0 clamp(65px,12vw,175px); width:clamp(65px,12vw,175px); }
 .fusion-dialog .fusion-material-panel>.deck-card-grid { display:flex; flex-flow:row nowrap; justify-content:safe center; overflow-x:auto; }
 .fusion-dialog .fusion-material-panel>.deck-card-grid>.deck-card-item { flex:0 0 136px; }
+
+/* Campo experimental: recursos ornamentales, sin modificar reglas ni cartas. */
+.duel-screen .duel-board {
+  background:linear-gradient(180deg,rgba(13,9,35,.12),rgba(13,20,52,.22) 45%,rgba(8,21,49,.48));
+}
+.duel-screen .duel-board .board-slot:not(.filled) {
+  border:0; border-radius:0;
+  background:url('/duel-zone-ornament.svg') center / 100% 100% no-repeat;
+  box-shadow:none; filter:drop-shadow(0 0 4px rgba(80,162,255,.38));
+}
+.duel-screen .duel-board .enemy-field .board-slot:not(.filled),
+.duel-screen .duel-board .enemy-backrow .board-slot:not(.filled) {
+  filter:drop-shadow(0 0 4px rgba(179,103,255,.5));
+}
+.duel-screen .duel-board .field {
+  background:linear-gradient(90deg,transparent,rgba(121,151,221,.10) 12%,rgba(121,151,221,.10) 88%,transparent);
+}
+.duel-screen .duel-board .phase-bar {
+  position:relative; border:1px solid #a58a5c;
+  background:linear-gradient(180deg,#242b49,#101629 55%,#1c2540);
+  box-shadow:0 0 12px rgba(106,157,255,.28),inset 0 0 0 2px #161c32;
+  color:#f2e2b9;
+}
+.duel-screen .duel-board .life-row {
+  background:linear-gradient(90deg,rgba(10,15,36,.92),rgba(22,31,60,.8));
+  border:1px solid #8b7958; border-radius:3px;
+}
+.duel-screen .duel-board .enemy-life {border-color:#a65a87;}
