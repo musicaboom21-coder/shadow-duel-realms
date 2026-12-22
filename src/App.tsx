@@ -2476,7 +2476,7 @@ function Game() {
               {fusionChoice && fusionTarget && <div className="fusion-material-panel">
                 <h3>Materiales para {fusionTarget.name}</h3>
                 <p>Selecciona los monstruos de tu mano o campo que requiere esta Fusión.</p>
-                <div className="deck-card-grid">{fusionCandidates.map(card => <article className="deck-card-item" key={card.boardId}>
+                <div className="deck-card-grid">{fusionCandidates.filter(card => !fusionMaterials.includes(card.boardId)).map(card => <article className="deck-card-item" key={card.boardId}>
                   <CardView card={card} compact onClick={() => setFusionInspect(card)} />
                   <p>{playerHand.some(c => c.boardId === card.boardId) ? 'Mano' : 'Campo'}</p>
                   <button type="button" onClick={() => setFusionMaterials(current => current.includes(card.boardId) ? current.filter(id => id !== card.boardId) : [...current, card.boardId])}>{fusionMaterials.includes(card.boardId) ? 'QUITAR MATERIAL' : 'USAR MATERIAL'}</button>
@@ -2485,6 +2485,7 @@ function Game() {
                   <div className="fusion-selected-materials">
                     {fusionCandidates.filter(card => fusionMaterials.includes(card.boardId)).map(card => <div key={card.boardId}>
                       <CardView card={card} compact onClick={() => setFusionInspect(card)} />
+                      <button type="button" onClick={() => setFusionMaterials(current => current.filter(id => id !== card.boardId))}>QUITAR MATERIAL</button>
                     </div>)}
                   </div>
                   <div className="fusion-position-choice">
