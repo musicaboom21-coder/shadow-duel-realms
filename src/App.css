@@ -1475,3 +1475,22 @@ button.card.original-card > img {
   transform: none !important;
 }
 button.card.original-card:hover { filter: none; }
+
+
+/* Card creator workspace */
+.redesigned-editor { grid-template-columns:minmax(0,1fr) minmax(260px,360px); gap:28px; }
+.redesigned-editor .editor-form { border-radius:14px; padding:clamp(18px,2.5vw,34px); }
+.redesigned-editor .editor-form-title { padding-bottom:18px; border-bottom:1px solid #514735; }
+.redesigned-editor .editor-form-title h3 { font-size:26px; }
+.redesigned-editor .editor-fields { gap:18px; }
+.redesigned-editor .editor-fields label,.redesigned-editor .editor-destination { font-size:12px; }
+.redesigned-editor .editor-fields input,.redesigned-editor .editor-fields select,.redesigned-editor .editor-fields textarea,.redesigned-editor .editor-destination select { border-radius:7px; font-size:14px; min-height:42px; }
+.redesigned-editor .editor-section-heading { grid-column:1/-1; margin:10px 0 0; padding:12px 0 8px; border-bottom:1px solid #514735; color:#d8bd84; font-size:13px; letter-spacing:1.2px; text-transform:uppercase; }
+.redesigned-editor .editor-preview { padding:0; border:0; background:transparent; display:block; }
+.redesigned-editor .editor-preview-inner { display:flex; flex-direction:column; align-items:center; gap:18px; padding:24px 16px; border:1px solid #655638; border-radius:14px; background:radial-gradient(ellipse at center,#292a37,#10121b 75%); }
+.redesigned-editor .editor-preview-inner .eyebrow { margin:0; color:#d8bd84; letter-spacing:2px; }
+.redesigned-editor .editor-preview .card { width:min(100%,300px); height:auto; aspect-ratio:1388/2026; }
+.redesigned-editor .editor-preview-inner > span { font-size:12px; color:#aaa59b; text-align:center; }
+.redesigned-editor .save-card-button { width:100%; margin-top:24px; min-height:46px; }
+@media(max-width:850px) { .redesigned-editor { grid-template-columns:minmax(0,1fr); } .redesigned-editor .editor-preview { position:static; grid-row:1; } .redesigned-editor .editor-preview .card { width:min(100%,220px); } }
+@media(max-width:480px) { .redesigned-editor .editor-fields { grid-template-columns:1fr; } }
