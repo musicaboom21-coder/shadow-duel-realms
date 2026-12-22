@@ -1376,3 +1376,17 @@
 .enemy-field .board-slot:has(.raigeki-strike) > .card { animation:raigeki-card-break 1.8s ease-out both; }
 @keyframes raigeki-card-break { 0%,15% {filter:none;opacity:1} 20%,28% {filter:brightness(2.5)} 35% {filter:brightness(1.3)} 55% {filter:brightness(3);opacity:1} 75%,100% {filter:brightness(2) blur(3px);opacity:0;transform:scale(.9)} }
 @media (prefers-reduced-motion:reduce) { .raigeki-strike svg,.raigeki-impact,.raigeki-strike::after,.enemy-field .board-slot:has(.raigeki-strike) > .card { animation:none; } }
+
+/* Persistent Revealing Swords: visual overlay only; never intercepts board input. */
+.revealing-swords-effect { position:absolute; inset:0; z-index:8; pointer-events:none; overflow:visible; display:flex; justify-content:space-around; align-items:center; }
+.monster-field:has(.revealing-swords-effect) { position:relative; }
+.light-sword { position:relative; width:12%; height:82%; display:block; filter:drop-shadow(0 0 6px #fff7bd) drop-shadow(0 0 13px #ffd45b); animation:revealing-float 2.4s ease-in-out infinite; transform-origin:center; }
+.light-sword:nth-child(2) { animation-delay:-.5s; }
+.light-sword:nth-child(3) { animation-delay:-1s; }
+.light-sword:nth-child(4) { animation-delay:-1.5s; }
+.light-sword:nth-child(5) { animation-delay:-2s; }
+.light-sword-hilt { position:absolute; top:3%; left:34%; width:32%; height:20%; border-radius:35%; background:linear-gradient(90deg,#b67a1c,#fff5a6,#d6a43a); }
+.light-sword-hilt::after { content:""; position:absolute; top:68%; left:-75%; width:250%; height:22%; border-radius:50%; background:linear-gradient(#fffbd6,#d49a24); }
+.light-sword-blade { position:absolute; top:23%; left:29%; width:42%; height:76%; background:linear-gradient(90deg,#f5bd42,#fff9d6 32%,#fff 50%,#fff3a1 68%,#eeb63a); clip-path:polygon(0 0,100% 0,83% 78%,50% 100%,17% 78%); }
+@keyframes revealing-float { 0%,100% { transform:translateY(-5%) rotate(-3deg); opacity:.88; } 50% { transform:translateY(5%) rotate(3deg); opacity:1; } }
+@media (prefers-reduced-motion:reduce) { .light-sword { animation:none; } }
