@@ -22,6 +22,21 @@ type Element = 'Oscuridad' | 'Divinidad' | 'Tierra' | 'Fuego' | 'Luz' | 'Agua' |
 type SpellSubtype = 'normal' | 'continuous' | 'quick-play' | 'field' | 'equip' | 'ritual'
 type TrapSubtype = 'normal' | 'continuous' | 'counter'
 
+type TemplateKey = 'normal' | 'effect' | 'fusion' | 'ritual' | 'synchro' | 'dark-synchro' | 'link' | 'slifer' | 'ra' | 'obelisk' | 'spell' | 'trap'
+
+const TEMPLATE_FILES: Record<TemplateKey, string> = {
+  normal: 'normal.jpeg', effect: 'efecto.jpeg', fusion: 'fusion.jpeg', ritual: 'ritual.jpeg',
+  synchro: 'sincronia.jpeg', 'dark-synchro': 'sincronia oscura.jpeg', link: 'enlace.jpeg',
+  slifer: 'dios egipcio slifer.jpeg', ra: 'dios egipcio ra.jpeg', obelisk: 'dios egipcio obelisco.jpeg',
+  spell: 'mgica.jpeg', trap: 'trampa.jpeg',
+}
+const SPECIAL_TEMPLATES: Partial<Record<TemplateKey, string>> = {
+  'dark-synchro': 'Sincronía Oscura', slifer: 'Dios Egipcio Slifer', ra: 'Dios Egipcio Ra', obelisk: 'Dios Egipcio Obelisco',
+}
+function templateForType(type: CardType): TemplateKey | undefined {
+  return type in TEMPLATE_FILES ? type as TemplateKey : undefined
+}
+
 type Card = {
   id: number
   name: string
@@ -36,6 +51,7 @@ type Card = {
   cardCode?: string
   rarity?: string
   artData?: string
+  template?: TemplateKey
   fullCardImage?: string
   spellSubtype?: SpellSubtype
   trapSubtype?: TrapSubtype
@@ -49,6 +65,7 @@ type SavedCard = Card & { savedKey: string }
 type CardAction = 'attack' | 'defense' | 'activate' | 'set'
 
 type CardDraft = {
+  template?: TemplateKey
   name: string
   cardType: CardType
   element: Element
@@ -399,6 +416,24 @@ function CardView({ card, onClick, compact = false, fullSize = false, faceDown =
     </button>
   }
 
+  const template = card.template ?? templateForType(card.cardType)
+  if (template) {
+    const monster = isMonsterType(card.cardType)
+    const count = Math.max(1, Math.min(12, card.level ?? 1))
+    const pos = (left: string, top: string, width: string, height: string) => ({ position: 'absolute' as const, left, top, width, height })
+    return <button className={`card template-card ${compact ? 'compact' : ''} ${fullSize ? 'full-size' : ''}`} disabled={disabled} onClick={onClick} type="button" aria-label={card.name}
+      style={{ position: 'relative', display: 'block', width: '100%', aspectRatio: '1388 / 2026', height: 'auto', padding: 0, border: 0, overflow: 'hidden', background: 'transparent', containerType: 'inline-size', color: '#17110c', textAlign: 'left' }}>
+      <img src={`/plantillas/${encodeURIComponent(TEMPLATE_FILES[template])}`} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'fill' }} />
+      <span style={{ ...pos('7%', '5.2%', '77%', '6%'), fontFamily: 'Georgia, serif', fontWeight: 700, fontSize: '5.2cqw', whiteSpace: 'nowrap', overflow: 'hidden' }}>{card.name}</span>
+      {monster && <span style={{ ...pos('86%', '5%', '8%', '6%'), fontSize: '4.5cqw', textAlign: 'center' }}>{ELEMENT_SYMBOLS[card.element]}</span>}
+      {monster && <span style={{ ...pos('8%', '13%', '84%', '5%'), display: 'flex', justifyContent: template === 'dark-synchro' ? 'flex-start' : 'flex-end', gap: '0.6cqw', fontSize: '3.8cqw' }}>{Array.from({ length: count }, (_, i) => <i key={i} style={{ color: '#ffca37', fontStyle: 'normal' }}>★</i>)}</span>}
+      {card.artData && <img src={card.artData} alt="" style={{ ...pos('10%', '19%', '80%', '55%'), objectFit: 'cover' }} />}
+      <span style={{ ...pos('8%', '76%', '84%', '15%'), fontFamily: 'Georgia, serif', fontSize: '2.8cqw', lineHeight: 1.15, overflow: 'hidden', whiteSpace: 'pre-wrap' }}>
+        <b>{monster ? `[${card.race || 'Tipo de criatura'}]` : card.cardType === 'spell' ? SPELL_SUBTYPES[card.spellSubtype ?? 'normal'].label : TRAP_SUBTYPES[card.trapSubtype ?? 'normal'].label}</b><br />{card.effect}
+      </span>
+      {monster && <span style={{ ...pos('48%', '92%', '44%', '4%'), fontSize: '3.5cqw', fontWeight: 700, textAlign: 'right', whiteSpace: 'nowrap' }}>ATK/{card.atk} DEF/{card.def}</span>}
+    </button>
+  }
   const isMonster = isMonsterType(card.cardType)
   const stars = card.level ?? Math.max(1, Math.ceil(card.atk / 700))
   const elementSymbols = ELEMENT_SYMBOLS
@@ -1068,6 +1103,7 @@ function Game() {
       savedKey: editingKey ?? (newCardDestination === 'base' ? `base-created:${crypto.randomUUID()}` : crypto.randomUUID()),
       name,
       cardType: draft.cardType,
+      template: draft.template ?? templateForType(draft.cardType),
       element: draft.element,
       atk,
       def,
@@ -1102,6 +1138,7 @@ function Game() {
     setDraft({
       name: card.name,
       cardType: card.cardType,
+      template: card.template ?? templateForType(card.cardType),
       element: normalizeElement(card.element),
       level: String(card.level ?? 1),
       race: isMonsterType(card.cardType)
@@ -1144,6 +1181,7 @@ function Game() {
     id: 0,
     name: draft.name.trim() || 'Nombre de la carta',
     cardType: draft.cardType,
+    template: draft.template ?? templateForType(draft.cardType),
     element: draft.element,
     atk: isMonsterType(draft.cardType) ? Number(draft.atk) || 0 : 0,
     def: isMonsterType(draft.cardType) ? Number(draft.def) || 0 : 0,
@@ -2226,9 +2264,19 @@ function Game() {
                 <label>Tipo de carta
                   <select value={draft.cardType} onChange={event => setDraft(current => {
                     const cardType = event.target.value as CardType
-                    return { ...current, cardType, race: '' }
+                    return { ...current, cardType, template: templateForType(cardType), race: '' }
                   })}>
                     {(Object.keys(CARD_TYPE_LABELS) as CardType[]).map(type => <option key={type} value={type}>{CARD_TYPE_LABELS[type]}</option>)}
+                  </select>
+                </label>
+                <label>Plantilla original
+                  <select value={draft.template ?? templateForType(draft.cardType) ?? ''} onChange={event => {
+                    const template = event.target.value as TemplateKey
+                    const cardType: CardType = template === 'dark-synchro' ? 'synchro' : ['slifer', 'ra', 'obelisk'].includes(template) ? 'effect' : template as CardType
+                    setDraft(current => ({ ...current, template, cardType }))
+                  }}>
+                    {!templateForType(draft.cardType) && <option value="">Sin plantilla original</option>}
+                    {(Object.keys(TEMPLATE_FILES) as TemplateKey[]).map(key => <option key={key} value={key}>{SPECIAL_TEMPLATES[key] ?? CARD_TYPE_LABELS[key as CardType]}</option>)}
                   </select>
                 </label>
                 {draft.cardType === 'spell' ? (
