@@ -1480,6 +1480,19 @@ function Game() {
         nextPlayerField.length = 0
         setLog('Raigeki del adversario destruyó tus monstruos.')
       }
+      // The rival can activate the same continuous spell from hand or a set card.
+      const swords = [...nextEnemyHand, ...nextEnemyBackrow].find(c => isRevealingSwords(c) && (nextEnemyBackrow.some(b => b.boardId === c.boardId) || nextEnemyBackrow.length < 5))
+      if (swords) {
+        const handIndex = nextEnemyHand.findIndex(c => c.boardId === swords.boardId)
+        if (handIndex >= 0) nextEnemyHand.splice(handIndex, 1)
+        const backIndex = nextEnemyBackrow.findIndex(c => c.boardId === swords.boardId)
+        if (backIndex >= 0) nextEnemyBackrow.splice(backIndex, 1)
+        nextEnemyBackrow.push({ ...swords, faceDown: false, turnsRemaining: 3 })
+        if (nextPlayerField.some(c => c.faceDown)) {
+          for (let i = 0; i < nextPlayerField.length; i++) nextPlayerField[i] = { ...nextPlayerField[i], faceDown: false }
+        }
+        setLog('El adversario activó Espadas de la Luz Reveladora.')
+      }
       const backrowCard = nextEnemyHand.find(card => !isMonsterType(card.cardType))
       if (backrowCard && nextEnemyBackrow.length < 5) {
         nextEnemyBackrow.push({ ...backrowCard, faceDown: true })
