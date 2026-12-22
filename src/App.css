@@ -1411,3 +1411,7 @@
 .fusion-material-panel .deck-card-grid{display:flex;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;gap:12px;width:100%;padding:8px 0}
 .fusion-material-panel .deck-card-item{flex:0 0 clamp(130px,15vw,210px)}
 .fusion-material-panel>p,.fusion-material-panel>h3{margin:6px 0}
+
+.fusion-position-choice { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:12px; margin:20px 0; }
+.fusion-position-choice h3 { flex-basis:100%; text-align:center; margin:0 0 4px; }
+.fusion-result-preview { display:flex; justify-content:center; margin:12px auto 20px; }
