@@ -633,7 +633,7 @@ function Game() {
   const [starterCardSort, setStarterCardSort] = useState('name')
   const [editingStarter, setEditingStarter] = useState(false)
   const [starterNotice, setStarterNotice] = useState('')
-  const [activeDeckKeys, setActiveDeckKeys] = useState(() => (playerTestMode ? [] : loadStoredList(DECK_STORAGE_KEY, [], 'string')).filter(key => key !== 'base:10').slice(0, 3))
+  const [activeDeckKeys, setActiveDeckKeys] = useState(() => (playerTestMode ? [] : loadStoredList(DECK_STORAGE_KEY, [], 'string')).filter(key => key !== 'base:10'))
   const [blockedCardKeys, setBlockedCardKeys] = useState<string[]>(() => loadStoredList('shadow-blocked-cards', [], 'string'))
   const [libraryTab, setLibraryTab] = useState<'collection' | 'deck' | 'search'>('collection')
   const [cardSearchOpen, setCardSearchOpen] = useState(false)
@@ -710,7 +710,7 @@ function Game() {
         gameStorage.setItem('shadow-coins', String(profile.coins))
         setCloudMarketplace(marketplace)
         setCloudInventory(inventory)
-        if (cloudDeck) setActiveDeckKeys(cloudDeck.filter(key => key !== 'base:10').slice(0, 3))
+        if (cloudDeck) setActiveDeckKeys(cloudDeck.filter(key => key !== 'base:10'))
         else setActiveDeckKeys([])
         setCloudStatus('ready')
         setCloudError('')
@@ -757,7 +757,7 @@ function Game() {
         <p className="inspector-description">{inspected.card.effect}</p>
         <p><b>Rareza:</b> {inspected.card.rarity || 'Común'}</p>
         {libraryTab === 'deck' && screen === 'deck'
-          ? <p><b>En el Deck:</b> {activeDeckKeys.filter(key => key === inspected.key).length} de 3</p>
+          ? <p><b>En el Deck:</b> {activeDeckKeys.filter(key => key === inspected.key).length} de {inspected.card.cardType === 'fusion' ? 10 : 40}</p>
           : <p><b>Cartas que posees:</b> {ownedCardCount(inspected.card, inspected.key)}</p>}
         <p><b>Estado:</b> {blockedCardKeys.includes(inspected.key) ? 'Bloqueada por el administrador' : ownedCardCount(inspected.card, inspected.key) > 0 ? 'Disponible para jugar' : 'No posees esta carta'}</p>
         <p className="inspector-serial"><b>Serial:</b> {inspected.card.cardCode || inspected.key}</p>
@@ -796,13 +796,18 @@ function Game() {
 
   function toggleDeckCard() {
     if (!deckCardPrompt) return
-    if (deckCardPrompt.add && activeDeckEntries.length >= 3) { setDeckNotice('El Deck admite un máximo de 3 cartas.'); setDeckCardPrompt(null); return }
-    if (deckCardPrompt.add && activeDeckKeys.filter(k => k === deckCardPrompt.key).length >= ownedCardCount(deckCardPrompt.card, deckCardPrompt.key)) { setDeckNotice('No tienes más copias disponibles de esta carta.'); setDeckCardPrompt(null); return }
-    if (deckCardPrompt.add && deckCardPrompt.card.cardType === 'fusion' && activeDeckEntries.filter(e => e.card.cardType === 'fusion').length >= 10) { setDeckNotice('El mazo de fusión admite un máximo de 10 cartas.'); setDeckCardPrompt(null); return }
-    setActiveDeckKeys(current => deckCardPrompt.add
-      ? [...current, deckCardPrompt.key]
-      : current.filter((key, index) => key !== deckCardPrompt.key || index !== current.indexOf(deckCardPrompt.key)))
-    setDeckCardPrompt(null)
+    const { card, key, add } = deckCardPrompt
+    const fusion = card.cardType === 'fusion'
+    const count = activeDeckKeys.filter(k => k === key).length
+    const zoneCount = activeDeckEntries.filter(e => (e.card.cardType === 'fusion') === fusion).length
+    const limit = fusion ? 10 : 40
+    const owned = ownedCardCount(card, key)
+    if (add && (zoneCount >= limit || count >= Math.min(3, owned))) {
+      setDeckCardPrompt(null); return
+    }
+    if (!add && count === 0) { setDeckCardPrompt(null); return }
+    setActiveDeckKeys(current => add ? [...current, key] : current.filter((k, index) => k !== key || index !== current.indexOf(key)))
+    if (add ? count + 1 >= Math.min(3, owned) || zoneCount + 1 >= limit : count <= 1) setDeckCardPrompt(null)
     setDeckNotice('')
   }
 
@@ -2049,7 +2054,7 @@ function Game() {
                 {librarySearchResults.map(({ key, card }) => (
                   <article key={key} className="card-search-result">
                     <CardView card={card} onClick={() => inspectCard(card, key)} /><b>{card.name}</b><small>Serial: {card.cardCode || key}</small>
-                    <button type="button" onClick={() => setDeckCardPrompt({ card, key, add: true })} disabled={activeDeckKeys.length >= 3 || activeDeckKeys.filter(k => k === key).length >= ownedCardCount(card, key)}>{'AGREGAR AL DECK'}</button>
+                    <button type="button" onClick={() => setDeckCardPrompt({ card, key, add: true })} disabled={activeDeckEntries.filter(e => (e.card.cardType === 'fusion') === (card.cardType === 'fusion')).length >= (card.cardType === 'fusion' ? 10 : 40) || activeDeckKeys.filter(k => k === key).length >= Math.min(3, ownedCardCount(card, key))}>{'AGREGAR AL DECK'}</button>
                   </article>
                 ))}
               </div>
@@ -2060,13 +2065,14 @@ function Game() {
             <div className="deck-columns">
               {libraryTab === 'deck' && (
                 <section className="deck-column">
-                  <h3>Deck activo <span>{activeDeckEntries.length} de 3</span></h3>
-                  <p>Fusión: {activeDeckEntries.filter(e => e.card.cardType === 'fusion').length}/10 · Se separa automáticamente durante el duelo.</p>
-                  <p>Cartas que usarás en tus próximos duelos.</p>
+                  <h3>Deck activo <span>{activeDeckEntries.filter(e => e.card.cardType !== 'fusion').length} de 40</span></h3>
+                  <p>Fusión: {activeDeckEntries.filter(e => e.card.cardType === 'fusion').length} de 10 · Se separa automáticamente durante el duelo.</p>
+                  <p>Cartas que usarás en tus próximos duelos. Las de fusión se muestran al final, por separado.</p>
                   {activeDeckCards.length === 0 ? <p className="empty-collection">Tu Deck está vacío. Agrega cartas desde La Biblioteca.</p> : (
                     <div className="deck-card-grid">
-                      {activeDeckEntries.map(({ key, card }, index) => (
+                      {[...activeDeckEntries.filter(e => e.card.cardType !== 'fusion'), ...activeDeckEntries.filter(e => e.card.cardType === 'fusion')].map(({ key, card }, index, ordered) => (
                         <article className="deck-card-item" key={`${key}-${index}`}>
+                          {card.cardType === 'fusion' && (index === 0 || ordered[index - 1].card.cardType !== 'fusion') && <h3 className="fusion-deck-heading">MONSTRUOS DE FUSIÓN · {activeDeckEntries.filter(e => e.card.cardType === 'fusion').length} de 10</h3>}
                           <CardView card={card} compact onClick={() => inspectCard(card, key)} />
                           <button type="button" onClick={() => setDeckCardPrompt({ card, key, add: false })}>QUITAR DEL DECK</button>
                         </article>
@@ -2085,7 +2091,7 @@ function Game() {
                         <article className="deck-card-item" key={key}>
                           <CardView card={card} compact onClick={() => inspectCard(card, key)} />
                           <small>Posees: {ownedCardCount(card, key)}</small>
-                          <button type="button" disabled={activeDeckKeys.length >= 3 || activeDeckKeys.filter(k => k === key).length >= ownedCardCount(card, key)} onClick={() => setDeckCardPrompt({ card, key, add: true })}>AGREGAR AL DECK</button>
+                          <button type="button" disabled={activeDeckEntries.filter(e => (e.card.cardType === 'fusion') === (card.cardType === 'fusion')).length >= (card.cardType === 'fusion' ? 10 : 40) || activeDeckKeys.filter(k => k === key).length >= ownedCardCount(card, key)} onClick={() => setDeckCardPrompt({ card, key, add: true })}>AGREGAR AL DECK</button>
                         </article>
                       ))}
                     </div>
@@ -2102,6 +2108,7 @@ function Game() {
                 <div>
                   <p className="eyebrow">GESTIONAR CARTA</p>
                   <h2 id="deck-card-title">{deckCardPrompt.card.name}</h2>
+                  <p>En el Deck: {activeDeckKeys.filter(k => k === deckCardPrompt.key).length} · Posees: {ownedCardCount(deckCardPrompt.card, deckCardPrompt.key)}</p>
                   <button type="button" onClick={toggleDeckCard}>{deckCardPrompt.add ? 'AGREGAR AL DECK' : 'QUITAR DEL DECK'}</button>
                   <button className="summon-cancel" type="button" onClick={() => setDeckCardPrompt(null)}>CANCELAR</button>
                 </div>
