@@ -1312,7 +1312,7 @@ function Game() {
 
   useEffect(() => {
     if (!fusionAnimation) return
-    const timer = window.setTimeout(() => setFusionAnimation(null), 2400)
+    const timer = window.setTimeout(() => setFusionAnimation(null), 4400)
     return () => window.clearTimeout(timer)
   }, [fusionAnimation])
 
@@ -2467,13 +2467,13 @@ function Game() {
           </aside>
           {fusionView && <div className="summon-overlay" onClick={e => { if (e.target === e.currentTarget && !fusionChoice) { setFusionView(false); setFusionChoice(false); setFusionTarget(null); setFusionMaterials([]) } }}>
             <section className="deck-card-dialog fusion-dialog" style={{ transform: `translateY(${fusionOffset}px)` }} role="dialog" aria-modal="true" aria-label="Tu mazo de fusión">
-              <div className="fusion-drag-handle" onPointerDown={e => { if (e.button !== 0) return; fusionDrag.current = { y: e.clientY, offset: fusionOffset }; e.currentTarget.setPointerCapture(e.pointerId) }} onPointerMove={e => { if (fusionDrag.current) setFusionOffset(Math.max(-window.innerHeight * .3, Math.min(window.innerHeight * .3, fusionDrag.current.offset + e.clientY - fusionDrag.current.y))) }} onPointerUp={() => { fusionDrag.current = null }} onPointerCancel={() => { fusionDrag.current = null }}><h2>{fusionChoice ? 'Selecciona un monstruo de fusión' : 'Tu mazo de fusión'}</h2>
-              <p>Solo tú puedes ver estas cartas. {playerFusion.length}/10</p></div>
+              <div className="fusion-drag-handle" onPointerDown={e => { if (e.button !== 0) return; fusionDrag.current = { y: e.clientY, offset: fusionOffset }; e.currentTarget.setPointerCapture(e.pointerId) }} onPointerMove={e => { if (fusionDrag.current) setFusionOffset(Math.max(-window.innerHeight * .3, Math.min(window.innerHeight * .3, fusionDrag.current.offset + e.clientY - fusionDrag.current.y))) }} onPointerUp={() => { fusionDrag.current = null }} onPointerCancel={() => { fusionDrag.current = null }}></div>
+              <h2 className="fusion-external-title">{fusionChoice ? 'Selecciona un monstruo de fusión' : 'Tu mazo de fusión'}</h2>
               {!fusionTarget && <div className="deck-card-grid">{playerFusion.map(card => <article className="deck-card-item" key={card.boardId}>
                 <CardView card={card} compact onClick={() => setFusionInspect(card)} />
                 {fusionChoice && <button type="button" onClick={() => { setFusionTarget(card); setFusionMaterials([]); setFusionInspect(null) }}>SELECCIONAR FUSIÓN</button>}
               </article>)}</div>}
-              {fusionChoice && fusionTarget && <div>
+              {fusionChoice && fusionTarget && <div className="fusion-material-panel">
                 <h3>Materiales para {fusionTarget.name}</h3>
                 <p>Selecciona los monstruos de tu mano o campo que requiere esta Fusión. Se enviarán al Cementerio.</p>
                 <div className="deck-card-grid">{fusionCandidates.map(card => <article className="deck-card-item" key={card.boardId}>
