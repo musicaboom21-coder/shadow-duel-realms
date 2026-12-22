@@ -2378,6 +2378,7 @@ function Game() {
               })}
             </div>
             <div className="field monster-field enemy-field" aria-label="Cinco zonas de monstruos del rival">
+              {playerBackrow.some(c => isRevealingSwords(c) && !c.faceDown) && <div className="revealing-swords-effect" aria-hidden="true">{Array.from({ length: 5 }, (_, i) => <span className="light-sword" key={i}><i className="light-sword-hilt" /><i className="light-sword-blade" /></span>)}</div>}
               {Array.from({ length: 5 }, (_, index) => {
                 const card = enemyField[index]
                 return <div className={`board-slot ${card?.position === 'defense' ? 'defense-slot' : ''} ${card ? 'filled' : ''}`} key={index}>
@@ -2392,6 +2393,7 @@ function Game() {
             {attackTargeting && <div className="phase-bar"><b>Selecciona un monstruo rival para atacar</b><button type="button" onClick={() => setAttackTargeting(null)}>Cancelar</button></div>}
             <div className={`phase-bar ${turn}`}><span>TURNO TOTAL {totalTurnCount}</span><b>{phase}</b></div>
             <div className="field monster-field player-field" aria-label="Cinco zonas de monstruos del jugador">
+              {enemyBackrow.some(c => isRevealingSwords(c) && !c.faceDown) && <div className="revealing-swords-effect" aria-hidden="true">{Array.from({ length: 5 }, (_, i) => <span className="light-sword" key={i}><i className="light-sword-hilt" /><i className="light-sword-blade" /></span>)}</div>}
               {Array.from({ length: 5 }, (_, index) => {
                 const card = playerField[index]
                 const hasAttacked = card ? attackedCardIds.includes(card.boardId) : false
