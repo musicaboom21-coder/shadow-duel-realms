@@ -2482,8 +2482,14 @@ function Game() {
                   <button type="button" onClick={() => setFusionMaterials(current => current.includes(card.boardId) ? current.filter(id => id !== card.boardId) : [...current, card.boardId])}>{fusionMaterials.includes(card.boardId) ? 'QUITAR MATERIAL' : 'USAR MATERIAL'}</button>
                 </article>)}</div>
                 <p>Elige la posición de invocación:</p>
+                <div className="fusion-position-choice">
+                  <h3>Elige la posición de invocación:</h3>
                 <button type="button" disabled={!fusionMaterials.length || playerField.filter(c => !fusionMaterials.includes(c.boardId)).length >= 5} onClick={() => completePolymerization('attack')}>INVOCAR EN ATAQUE</button>
                 <button type="button" disabled={!fusionMaterials.length || playerField.filter(c => !fusionMaterials.includes(c.boardId)).length >= 5} onClick={() => completePolymerization('defense')}>INVOCAR EN DEFENSA</button>
+                </div>
+                <div className="fusion-result-preview">
+                  <CardView card={fusionTarget} compact onClick={() => setFusionInspect(fusionTarget)} />
+                </div>
                 <button type="button" onClick={() => { setFusionTarget(null); setFusionMaterials([]) }}>VOLVER</button>
               </div>}
               {!fusionChoice && <button type="button" onClick={() => { setFusionView(false); setFusionChoice(false); setFusionInspect(null); setFusionTarget(null); setFusionMaterials([]) }}>CERRAR</button>}
