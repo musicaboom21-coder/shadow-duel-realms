@@ -2241,10 +2241,6 @@ function Game() {
           </section>}
           <div className="editor-layout redesigned-editor">
             <form className="editor-form" onSubmit={event => { event.preventDefault(); saveDraft() }}>
-              <div className="editor-form-title">
-                <div><h3>{editingKey ? 'Editar carta' : 'Crear una carta'}</h3><p>Configura el diseño y los datos de tu carta.</p></div>
-                <button className="editor-reset" onClick={resetDraft} type="button">NUEVA</button>
-              </div>
               {<label className="editor-destination">Guardar en
                 <select value={newCardDestination} onChange={event => setNewCardDestination(event.target.value as 'base' | 'library')}>
                   <option value="base">Cartas base del juego</option>
