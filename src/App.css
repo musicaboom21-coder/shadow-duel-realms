@@ -1443,3 +1443,14 @@
 .fusion-dialog .fusion-selected-materials>div { flex:0 1 auto; min-width:0; }
 .fusion-dialog .fusion-position-choice { flex:0 0 auto; }
 .fusion-dialog .fusion-result-preview { flex:0 0 auto; }
+
+/* Fusion: one uninterrupted horizontal row; never wrap material cards. */
+.summon-overlay:has(.fusion-dialog) .fusion-dialog { width:min(1500px,calc(100vw - 32px)); }
+.fusion-dialog .fusion-invocation-summary { display:flex; flex-flow:row nowrap; justify-content:center; align-items:center; gap:clamp(6px,1.5vw,20px); }
+.fusion-dialog .fusion-selected-materials { display:flex; flex-flow:row nowrap; flex:0 1 auto; gap:clamp(4px,1vw,12px); align-items:center; }
+.fusion-dialog .fusion-selected-materials>div { flex:0 1 clamp(45px,9vw,145px); width:clamp(45px,9vw,145px); min-width:0; }
+.fusion-dialog .fusion-selected-materials .card,.fusion-dialog .fusion-result-preview .card { width:100%; height:auto; aspect-ratio:1388 / 2026; overflow:hidden; }
+.fusion-dialog .fusion-position-choice { flex:0 0 auto; max-width:30%; }
+.fusion-dialog .fusion-result-preview { flex:0 0 clamp(65px,12vw,175px); width:clamp(65px,12vw,175px); }
+.fusion-dialog .fusion-material-panel>.deck-card-grid { display:flex; flex-flow:row nowrap; justify-content:safe center; overflow-x:auto; }
+.fusion-dialog .fusion-material-panel>.deck-card-grid>.deck-card-item { flex:0 0 136px; }
