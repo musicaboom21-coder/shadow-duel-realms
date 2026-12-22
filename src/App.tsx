@@ -43,7 +43,7 @@ type Card = {
   destination?: 'base' | 'library'
 }
 
-type DuelCard = Card & { boardId: number; position?: 'attack' | 'defense'; faceDown?: boolean; positionTurn?: number }
+type DuelCard = Card & { boardId: number; position?: 'attack' | 'defense'; faceDown?: boolean; positionTurn?: number; turnsRemaining?: number }
 type SavedCard = Card & { savedKey: string }
 type CardAction = 'attack' | 'defense' | 'activate' | 'set'
 
@@ -1289,14 +1289,23 @@ function Game() {
     if (/fusi[oó]n/i.test(card.effect) && /invoc/i.test(card.effect) && playerFusion.length && playerField.length < 5) { setFusionChoice(true); setFusionInspect(null); setFusionView(true) }
   }
 
+  const isRevealingSwords = (card: Card) => card.cardType === 'spell' && normalizeCardSearch(card.name).replace(/\s/g, '') === 'espadasdelaluzreveladora'
+  function activateSwords(card: DuelCard) {
+    setPlayerBackrow(current => [...current.filter(c => c.boardId !== card.boardId), { ...card, faceDown: false, turnsRemaining: 3 }])
+    if (enemyField.some(c => c.faceDown)) setEnemyField(current => current.map(c => ({ ...c, faceDown: false })))
+    setLog('Espadas de la Luz Reveladora permanece en el campo y bloquea los ataques del adversario.')
+  }
+
   function activateCardFromHand(card: DuelCard) {
     if (turn !== 'player' || phase !== 'Preparación') return
     setPlayerHand(current => current.filter(item => item.boardId !== card.boardId))
-    setPlayerGraveyard(current => [...current, card])
+    if (!isRevealingSwords(card)) setPlayerGraveyard(current => [...current, card])
     revealEffect(card, () => {
     offerFusionEffect(card)
     requestShuffleFromEffect(card, 'player')
-    if (card.cardType === 'spell' && card.name.trim().toLowerCase() === 'raigeki') {
+    if (isRevealingSwords(card)) {
+      activateSwords(card)
+    } else if (card.cardType === 'spell' && card.name.trim().toLowerCase() === 'raigeki') {
       const targets = [...enemyField]
       if (targets.length === 0) {
         setLog('Raigeki se activó, pero no había monstruos enemigos en el campo.')
@@ -1332,11 +1341,13 @@ function Game() {
     if (turn === 'player' && phase !== 'Preparación' && phase !== 'Batalla') return
 
     setPlayerBackrow(current => current.filter(item => item.boardId !== card.boardId))
-    setPlayerGraveyard(current => [...current, card])
+    if (!isRevealingSwords(card)) setPlayerGraveyard(current => [...current, card])
     revealEffect(card, () => {
     offerFusionEffect(card)
     requestShuffleFromEffect(card, 'player')
-    if (card.cardType === 'spell' && card.name.trim().toLowerCase() === 'raigeki') {
+    if (isRevealingSwords(card)) {
+      activateSwords(card)
+    } else if (card.cardType === 'spell' && card.name.trim().toLowerCase() === 'raigeki') {
       const targets = [...enemyField]
       if (targets.length === 0) {
         setLog('Raigeki se activó, pero no había monstruos enemigos en el campo.')
@@ -1359,6 +1370,7 @@ function Game() {
   function playerAttack(attacker: DuelCard, targetId?: number) {
     if (turn !== 'player' || phase !== 'Batalla' || attacker.position !== 'attack' || attackedCardIds.includes(attacker.boardId)) return
     if (!playerField.some(card => card.boardId === attacker.boardId)) return
+    if (enemyBackrow.some(c => isRevealingSwords(c) && !c.faceDown)) { setLog('Espadas de la Luz Reveladora impide declarar ataques.'); return }
     const target = enemyField.find(card => card.boardId === targetId)
     if (enemyField.length > 0 && !target) return
     if (enemyField.length === 0 && targetId !== undefined) return
@@ -1414,6 +1426,10 @@ function Game() {
 
   function endTurn() {
     if (turn !== 'player' || winner) return
+    // End Phase: count only turns of the opponent of each active Swords.
+    const expiredEnemy = enemyBackrow.filter(c => isRevealingSwords(c) && !c.faceDown && (c.turnsRemaining ?? 3) <= 1)
+    setEnemyBackrow(current => current.filter(c => !expiredEnemy.some(e => e.boardId === c.boardId)).map(c => isRevealingSwords(c) && !c.faceDown ? { ...c, turnsRemaining: (c.turnsRemaining ?? 3) - 1 } : c))
+    if (expiredEnemy.length) setEnemyGraveyard(current => [...current, ...expiredEnemy])
     setTurn('enemy')
     if (enemyDeck.length) {
       setDrawAnimation({ side: 'enemy' })
@@ -1472,7 +1488,7 @@ function Game() {
 
       let remainingPlayerLp = playerLp
       let remainingEnemyDamage = 0
-      const attackers = nextEnemyField.filter(card => card.position !== 'defense' && !card.faceDown)
+      const attackers = nextEnemyField.filter(card => card.position !== 'defense' && !card.faceDown && !playerBackrow.some(c => isRevealingSwords(c) && !c.faceDown))
         .sort((a, b) => b.atk - a.atk)
       for (const attacker of attackers) {
         if (remainingPlayerLp <= 0) break
@@ -1517,6 +1533,9 @@ function Game() {
           remainingEnemyDamage += defender.def - attacker.atk
         }
       }
+      const expiredSwords = playerBackrow.filter(c => isRevealingSwords(c) && !c.faceDown && (c.turnsRemaining ?? 3) <= 1)
+      setPlayerBackrow(current => current.filter(c => !expiredSwords.some(e => e.boardId === c.boardId)).map(c => isRevealingSwords(c) && !c.faceDown ? { ...c, turnsRemaining: (c.turnsRemaining ?? 3) - 1 } : c))
+      nextPlayerGraveyard.push(...expiredSwords)
       setEnemyHand(nextEnemyHand)
       setEnemyField(nextEnemyField)
       setEnemyBackrow(nextEnemyBackrow)
@@ -1541,7 +1560,7 @@ function Game() {
       if (attackers.length === 0) setLog(`${rivals[stage].enemy} pasó sin atacar.`)
     }, 4200)
     return () => window.clearTimeout(timer)
-  }, [turn, winner, shuffleEffect, effectReveal, raigekiStrike, playerDeck, enemyHand, enemyDeck, enemyField, enemyBackrow, enemyGraveyard, playerField, playerGraveyard, playerLp, enemySummonedThisTurn, stage])
+  }, [turn, winner, shuffleEffect, effectReveal, raigekiStrike, playerDeck, enemyHand, enemyDeck, enemyField, enemyBackrow, enemyGraveyard, playerField, playerBackrow, playerGraveyard, playerLp, enemySummonedThisTurn, stage])
 
   useEffect(() => {
     if (!drawAnimation) return
