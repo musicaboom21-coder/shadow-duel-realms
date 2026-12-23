@@ -1531,3 +1531,27 @@ button.card.original-card:hover { filter: none; }
   }
   .deck-screen .deck-column { padding:12px !important; }
 }
+
+/* Library: open, full-width card gallery, without enclosing panels. */
+.editor-screen.deck-screen { width:100%; max-width:none; }
+.deck-screen .inspect-layout { display:block; width:100%; }
+.deck-screen .deck-column { border:0; background:transparent; padding:0 !important; box-shadow:none; }
+.deck-screen .deck-card-grid,
+.deck-screen .deck-column:first-child .deck-card-grid {
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(155px,1fr)) !important;
+  gap:clamp(14px,2vw,30px) !important; padding:12px 0 !important;
+  max-height:none; overflow:visible; width:100%; box-sizing:border-box;
+}
+.deck-screen .deck-card-item,
+.deck-screen .deck-column:first-child .deck-card-item {
+  background:transparent; border:0; box-shadow:none; padding:0 !important;
+  min-width:0; gap:6px;
+}
+.deck-screen .deck-card-item>.card { width:100%; max-width:220px; }
+.deck-screen .deck-card-item>button { max-width:220px; }
+.deck-screen .card-inspector { position:static; margin-top:18px; }
+.deck-screen .card-inspector:has(.eyebrow) { max-width:none; }
+@media(max-width:600px) {
+  .deck-screen .deck-card-grid,
+  .deck-screen .deck-column:first-child .deck-card-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:12px !important; }
+}
