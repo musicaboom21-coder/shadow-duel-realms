@@ -15,8 +15,7 @@
     "serial": "46986414",
     "edition": "1ª Edición",
     "glyph": "✦",
-    "fullCardImage": "/cards/Mago Oscuro .jpeg",
-    "shopPrice": 10000
+    "fullCardImage": "/cards/Mago Oscuro .jpeg"
   },
   {
     "id": 1002,
@@ -34,8 +33,7 @@
     "serial": "90660762",
     "edition": "1ª Edición",
     "glyph": "✦",
-    "fullCardImage": "/cards/Dragón Meteoro Negro.jpeg",
-    "shopPrice": 1750000
+    "fullCardImage": "/cards/Dragón Meteoro Negro.jpeg"
   },
   {
     "id": 1003,
@@ -53,8 +51,7 @@
     "serial": "15025844",
     "edition": "1ª Edición",
     "glyph": "✦",
-    "fullCardImage": "/cards/Duende Místico.jpeg",
-    "shopPrice": 0
+    "fullCardImage": "/cards/Duende Místico.jpeg"
   },
   {
     "id": 1004,
