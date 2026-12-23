@@ -668,9 +668,9 @@ function Game() {
         </>}
         <p className="inspector-description-title"><b>Descripción / Efecto</b></p>
         <p className="inspector-description">{inspected.card.effect || 'Sin descripción registrada.'}</p>
-        <p><b>Rareza:</b> {inspected.card.rarity || 'Común'}</p>
+        <p><b>Rareza:</b> {inspected.card.rarity || 'Pendiente de verificar'}</p>
         <p><b>Cartas que posees:</b> {ownedCardCount(inspected.card, inspected.key)}</p>
-        {inspected.card.codePrefix && <p><b>{inspected.card.codePrefix}:</b> {inspected.card.cardCode || 'Sin registrar'}</p>}
+        <p><b>{inspected.card.codePrefix || 'Código'}:</b> {inspected.card.cardCode || 'Sin registrar'}</p>
         <p className="inspector-serial"><b>Serial:</b> {inspected.card.serial || 'Sin registrar'}</p>
         <p><b>Tipo de edición:</b> {inspected.card.edition || 'Sin registrar'}</p>
       </> : <p>Selecciona una carta para ver sus detalles.</p>}
