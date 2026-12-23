@@ -1,10 +1,24 @@
-import { StrictMode } from 'react'
+import { Component, StrictMode, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
 
+class StartupBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
+  state: { error: Error | null } = { error: null }
+  static getDerivedStateFromError(error: Error) { return { error } }
+  render() {
+    if (this.state.error) return <main style={{padding: 24, color: '#fff', background: '#181820', minHeight: '100vh'}}>
+      <h1>No se pudo abrir el juego</h1>
+      <p>Recarga la página. Si el problema continúa, comparte este mensaje:</p>
+      <pre style={{whiteSpace: 'pre-wrap', overflowWrap: 'anywhere'}}>{this.state.error.message}</pre>
+      <button onClick={() => window.location.reload()}>Volver a intentar</button>
+    </main>
+    return this.props.children
+  }
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <StartupBoundary><App /></StartupBoundary>
   </StrictMode>,
 )
