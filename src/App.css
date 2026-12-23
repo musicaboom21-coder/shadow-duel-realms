@@ -946,7 +946,7 @@
 .admin-rivals { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px; }
 .admin-rivals button,.admin-actions button,.admin-deck-row button,.admin-editor>button { background:#20212b;color:#eee4ce;border:1px solid #756344;padding:8px;cursor:pointer; }
 .admin-rivals button { display:flex;flex-direction:column;align-items:center;gap:5px; }
-.admin-rivals img { width:100%;height:100px;object-fit:cover;object-position:top; }
+.admin-rivals img { display:block;width:100%;height:100px;object-fit:contain;object-position:center;background:#11121a; }
 .admin-portrait { width:110px;height:145px;object-fit:cover; }
 .admin-editor label { display:flex;flex-direction:column;gap:5px; }
 .admin-editor input:not([type=checkbox]),.admin-editor textarea { background:#14151d;color:#eee4ce;border:1px solid #756344;padding:9px; }
