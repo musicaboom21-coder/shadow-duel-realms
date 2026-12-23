@@ -1,4 +1,3 @@
-import { analyzeCardImage, visionConfigured } from './cardVision'
 import { readCardImage } from './cardOcr'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { removeOwnCloudCard, updateOwnCloudCard, awardCloudCoins, buyCloudCard, cloudCardImageUrl, cloudConfigured as cloudAvailable, fetchMarketplace, fetchPlayerDeck, fetchPlayerInventory, initializeCloudPlayer, publishCloudCard, saveCloudDeck, type CloudCard } from './cloud'
@@ -805,9 +804,9 @@ function Game() {
   async function scanStoreImage(file: File) {
     setOcrBusy(true); setOcrResult(null); setOcrNotice('Leyendo la imagen…')
     try {
-      const result = visionConfigured ? await analyzeCardImage(file) : await readCardImage(file)
+      const result = await readCardImage(file)
       setOcrResult(result)
-      setOcrNotice(visionConfigured ? 'Visión avanzada: revisa los datos antes de publicar.' : 'Lector de texto: la visión avanzada aún no está configurada.')
+      setOcrNotice('Lectura gratuita en el navegador. Revisa los datos detectados antes de publicar.')
     } catch {
       setOcrNotice('No se pudo cargar el lector. Comprueba tu conexión y vuelve a intentar.')
     } finally { setOcrBusy(false) }
@@ -843,7 +842,7 @@ function Game() {
           if (value !== undefined) Object.assign(metadata, { [field]: value })
         }
       }
-      if (visionConfigured && ocrResult) {
+      if (ocrResult) {
         const types: CardType[] = ['normal','effect','fusion','ritual','synchro','xyz','link','pendulum','spell','trap']
         const elements: Element[] = ['Oscuridad','Divinidad','Tierra','Fuego','Luz','Agua','Viento']
         if (types.includes(ocrResult.cardType as CardType)) metadata.cardType = ocrResult.cardType as CardType
@@ -1844,7 +1843,7 @@ function Game() {
                   <small>Se aceptan imágenes JPEG de cualquier dimensión. La ilustración conservará sus proporciones y se adaptará al espacio de arte de la carta.</small>
                 </label>
                 {ocrNotice && <p role="status">{ocrNotice}</p>}
-                {ocrResult && visionConfigured && <details open><summary>Detalles detectados por la IA</summary><pre style={{whiteSpace:'pre-wrap'}}>{JSON.stringify(ocrResult, null, 2)}</pre></details>}
+                {ocrResult && <details open><summary>Datos detectados por el lector gratuito</summary><pre style={{whiteSpace:'pre-wrap'}}>{JSON.stringify(ocrResult, null, 2)}</pre></details>}
                 {ocrResult && <details><summary>Texto reconocido por el lector</summary><pre style={{whiteSpace:'pre-wrap'}}>{String(ocrResult.ocrText || 'No se reconoció texto.')}</pre></details>}
                 {storeImageFile && !ocrBusy && <button type="button" className="secondary-button" onClick={() => void scanStoreImage(storeImageFile)}>RELEER IMAGEN</button>}
                 <label>Precio en monedas
