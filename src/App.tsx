@@ -1497,10 +1497,7 @@ function Game() {
               {editingStarter && <>
                 <label><input type="checkbox" checked={starterUseBase} onChange={e => { setStarterUseBase(e.target.checked); if (e.target.checked) setStarterDraft(baseCards.map(c => c.savedKey ?? `base:${c.id}`).filter(k => k !== 'base:10')) }} /> DECK BASE DEL OPONENTE</label>
               {starterUseBase ? <p>Actualmente utiliza el deck base. Desmarca la casilla para personalizarlo.</p> : <div className="admin-deck opponent-deck-list">
-                <div className="opponent-deck-counts">
-                  <p>DECK PRINCIPAL: {adminDraft.deck.filter(k => cardCatalog.find(e => e.key === k)?.card.cardType !== 'fusion').length}</p>
-                  <p>DECK FUSIONES: {adminDraft.deck.filter(k => cardCatalog.find(e => e.key === k)?.card.cardType === 'fusion').length}/10</p>
-                </div>
+                <p>Cartas del deck principal: {adminDraft.deck.filter(k => cardCatalog.find(e => e.key === k)?.card.cardType !== 'fusion').length} · Fusiones: {adminDraft.deck.filter(k => cardCatalog.find(e => e.key === k)?.card.cardType === 'fusion').length}/10 (mazo separado)</p>
                 <button type="button" onClick={() => setStarterDraft([])}>Vaciar deck</button>
                 <label className="opponent-deck-search">Buscar por nombre o serial
                   <input type="search" placeholder="Nombre o serial de la carta" value={starterCardSearch} onChange={e => setStarterCardSearch(e.target.value)} />
