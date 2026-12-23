@@ -1526,7 +1526,7 @@ function Game() {
       </header>
 
       {profileOpen && <div className="card-lightbox" onClick={e => { if (e.target === e.currentTarget) setProfileOpen(false) }}>
-        <section className="card-lightbox-content admin-profile" role="dialog" aria-modal="true" aria-label="Perfil del jugador">
+        <section className={`card-lightbox-content admin-profile ${adminOpen ? "admin-fullscreen" : ""}`} role="dialog" aria-modal="true" aria-label="Perfil del jugador">
           <div className="card-lightbox-heading"><div><p className="eyebrow">JUGADOR</p><h2>Mi perfil</h2></div>
             <button className="card-lightbox-close" type="button" onClick={() => setProfileOpen(false)} aria-label="Cerrar perfil">×</button></div>
           <p>Monedas: ◈ {coins.toLocaleString()}</p><p>Duelistas derrotados: {defeatedRivals.length}/{rivals.length}</p>
