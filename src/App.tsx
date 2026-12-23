@@ -423,6 +423,7 @@ function Game() {
   }, [])
   const [profileOpen, setProfileOpen] = useState(false)
   const [adminOpen, setAdminOpen] = useState(false)
+  const [adminNotice, setAdminNotice] = useState('')
   const [adminIndex, setAdminIndex] = useState(0)
   const [adminDraft, setAdminDraft] = useState<RivalOverride | null>(null)
   const [opponentPreview, setOpponentPreview] = useState(false)
