@@ -1844,6 +1844,7 @@ function Game() {
                   <small>Se aceptan imágenes JPEG de cualquier dimensión. La ilustración conservará sus proporciones y se adaptará al espacio de arte de la carta.</small>
                 </label>
                 {ocrNotice && <p role="status">{ocrNotice}</p>}
+                {ocrResult && visionConfigured && <details open><summary>Detalles detectados por la IA</summary><pre style={{whiteSpace:'pre-wrap'}}>{JSON.stringify(ocrResult, null, 2)}</pre></details>}
                 {ocrResult && <details><summary>Texto reconocido por el lector</summary><pre style={{whiteSpace:'pre-wrap'}}>{String(ocrResult.ocrText || 'No se reconoció texto.')}</pre></details>}
                 {storeImageFile && !ocrBusy && <button type="button" className="secondary-button" onClick={() => void scanStoreImage(storeImageFile)}>RELEER IMAGEN</button>}
                 <label>Precio en monedas
