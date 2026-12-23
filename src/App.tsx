@@ -1,3 +1,4 @@
+import { CountingLp, DuelReactions, SlotFx } from './DuelFx'
 import cardCatalogData from '../public/card-catalog.json'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { removeOwnCloudCard, updateOwnCloudCard, awardCloudCoins, buyCloudCard, cloudCardImageUrl, cloudConfigured as cloudAvailable, fetchMarketplace, fetchPlayerDeck, fetchPlayerInventory, initializeCloudPlayer, publishCloudCard, saveCloudDeck, type CloudCard } from './cloud'
@@ -92,15 +93,6 @@ const TRAP_SUBTYPES: Record<TrapSubtype, { label: string; icon: string }> = {
 
 const CARD_ELEMENTS: Element[] = ['Oscuridad', 'Divinidad', 'Tierra', 'Fuego', 'Luz', 'Agua', 'Viento']
 const LEGACY_CARD_ELEMENTS = ['Sombra']
-const ELEMENT_COLORS: Record<Element, string> = {
-  Oscuridad: '#7b3fa1',
-  Divinidad: '#fff4a8',
-  Tierra: '#a66f45',
-  Fuego: '#dc3f32',
-  Luz: '#ffe36e',
-  Agua: '#258fd1',
-  Viento: '#42a96b',
-}
 const ELEMENT_SYMBOLS: Record<Element, string> = {
   Oscuridad: '闇',
   Divinidad: '神',
@@ -418,8 +410,7 @@ function Game() {
   const [adminNotice, setAdminNotice] = useState('')
   const [adminIndex, setAdminIndex] = useState(0)
   const [adminDraft, setAdminDraft] = useState<RivalOverride | null>(null)
-  const [opponentPreview, setOpponentPreview] = useState(false)
-  const [opponentCardSearch, setOpponentCardSearch] = useState('')
+    const [opponentCardSearch, setOpponentCardSearch] = useState('')
   const [opponentCardSort, setOpponentCardSort] = useState('name')
   const [enemyDeck, setEnemyDeck] = useState<DuelCard[]>([])
   const [missions, setMissions] = useState(loadCampaign)
@@ -548,7 +539,7 @@ function Game() {
   const [starterCardSort, setStarterCardSort] = useState('name')
   const [editingStarter, setEditingStarter] = useState(false)
   const [starterNotice, setStarterNotice] = useState('')
-  const [activeDeckKeys, setActiveDeckKeys] = useState(() => (playerTestMode ? [] : loadStoredList(DECK_STORAGE_KEY, [], 'string')).filter(key => key !== 'base:10'))
+  const [activeDeckKeys, setActiveDeckKeys] = useState(() => (playerTestMode ? [] : loadStoredList<string>(DECK_STORAGE_KEY, [], 'string')).filter(key => key !== 'base:10'))
   const [blockedCardKeys, setBlockedCardKeys] = useState<string[]>(() => loadStoredList('shadow-blocked-cards', [], 'string'))
   const [libraryTab, setLibraryTab] = useState<'collection' | 'deck' | 'search'>('collection')
   const [cardSearchOpen, setCardSearchOpen] = useState(false)
@@ -580,7 +571,7 @@ function Game() {
   const [cloudUserId, setCloudUserId] = useState('')
   const [cardLibrary, setCardLibrary] = useState<CardLibrary>(loadCardLibrary)
   const savedCards = cardLibrary.cards
-  const [selectedCard, setSelectedCard] = useState<SavedCard | null>(null)
+  const [selectedCard, setSelectedCard] = useState<Card | null>(null)
   const [editorNotice, setEditorNotice] = useState(cardLibrary.error || '')
 
   const baseCards = useMemo(() => [
@@ -1697,7 +1688,7 @@ function Game() {
                   if (opponentCardSort === 'spell' || opponentCardSort === 'trap') return Number(b.card.cardType === opponentCardSort) - Number(a.card.cardType === opponentCardSort) || byName
                   return byName
                 }).map(({ key, card }) => <div className="admin-deck-row" key={key}>
-                  <button type="button" className="admin-card-preview" onClick={() => { setOpponentPreview(true); setSelectedCard(card) }}>{card.name} · {card.cardCode || key} · Ver carta</button>
+                  <button type="button" className="admin-card-preview" onClick={() => { setSelectedCard(card) }}>{card.name} · {card.cardCode || key} · Ver carta</button>
                   <button type="button" aria-label={`Quitar ${card.name}`} disabled={!adminDraft.deck!.includes(key)} onClick={() => { const d = [...adminDraft.deck!]; const i = d.indexOf(key); if (i >= 0) d.splice(i, 1); setAdminDraft({ ...adminDraft, deck: d }) }}>−</button>
                   <span>{adminDraft.deck!.filter(k => k === key).length}</span>
                   <button type="button" aria-label={`Agregar ${card.name}`} disabled={card.cardType === 'fusion' && adminDraft.deck!.filter(k => cardCatalog.find(e => e.key === k)?.card.cardType === 'fusion').length >= 10} onClick={() => setAdminDraft({ ...adminDraft, deck: [...adminDraft.deck!, key] })}>+</button>
@@ -2081,7 +2072,7 @@ function Game() {
                     <div className={owned ? '' : 'unowned-card'}><CardView card={card} onClick={() => inspectCard(card, key)} /></div>
                     <b>{card.name}</b><small>Serial: {card.cardCode || key}</small><span>En propiedad: {owned}</span>
                     <button type="button" className="secondary-button" disabled={!inDeck && (!owned || activeDeckEntries.filter(e => (e.card.cardType === 'fusion') === (card.cardType === 'fusion')).length >= (card.cardType === 'fusion' ? 10 : 40))} onClick={() => {
-                      setActiveDeckKeys(current => current.includes(key) ? current.filter(k => k !== key) : current.length < 3 && current.filter(k => k === key).length < owned ? [...current, key] : current)
+                      setActiveDeckKeys(current => current.includes(key) ? current.filter(k => k !== key) : owned > 0 ? [...current, key] : current)
                       setDeckNotice(inDeck ? 'Carta retirada del Deck activo. Guarda el Deck para confirmar.' : 'Carta añadida al Deck activo. Guarda el Deck para confirmar.')
                     }}>{inDeck ? 'QUITAR DEL DECK' : 'AL DECK'}</button>
                   </article>
@@ -2185,6 +2176,7 @@ function Game() {
 
       {screen === 'duel' && (
         <section className="duel-screen">
+          <DuelReactions key={stage} playerLp={playerLp} enemyLp={enemyLp} winner={winner} />
           <aside className="duel-sidebar">
             <div className="duel-sidebar-heading"><button onClick={goBack} type="button">← ATRÁS</button>
             <p>DESAFÍO</p><h3>{rivals[stage].name}</h3></div>
@@ -2199,13 +2191,14 @@ function Game() {
           <div className="duel-board">
             <div className="life-row enemy-life">
 
-              <span>LP</span><b>{enemyLp.toLocaleString()}</b>
+              <span>LP</span><b><CountingLp value={enemyLp} /></b>
               <div className="life-bar"><i style={{ width: `${enemyLp / 80}%` }}></i></div></div>
             <div className="field backrow-field enemy-backrow" aria-label="Cinco zonas de mágicas y trampas del rival">
               {Array.from({ length: 5 }, (_, index) => {
                 const card = enemyBackrow[index]
                 return <div className={`board-slot ${card ? 'filled' : ''}`} key={index}>
-                  {card && <CardView card={card} compact faceDown={card.faceDown} />}
+                  <SlotFx card={card} graveyard={enemyGraveyard} />
+                  {card && <CardView key={card.boardId} card={card} compact faceDown={card.faceDown} />}
                 </div>
               })}
             </div>
@@ -2214,7 +2207,8 @@ function Game() {
               {Array.from({ length: 5 }, (_, index) => {
                 const card = enemyField[index]
                 return <div className={`board-slot ${card?.position === 'defense' ? 'defense-slot' : ''} ${card ? 'filled' : ''}`} key={index}>
-                  {card && <CardView card={card} compact faceDown={card.faceDown} onClick={attackTargeting ? () => selectAttackTarget(card) : card.faceDown ? undefined : () => setSelectedFieldCard(card)} />}
+                  <SlotFx card={card} graveyard={enemyGraveyard} />
+                  {card && <CardView key={card.boardId} card={card} compact faceDown={card.faceDown} onClick={attackTargeting ? () => selectAttackTarget(card) : card.faceDown ? undefined : () => setSelectedFieldCard(card)} />}
                   {card && raigekiStrike && raigekiTargets.current.includes(card.boardId) && <div className="raigeki-strike" aria-hidden="true">
                     <svg viewBox="0 0 100 160" preserveAspectRatio="none"><path className="raigeki-bolt" d="M58 -35 L30 40 L52 40 L29 100 L48 91 L39 145 L79 69 L57 74 L75 19 L54 24 L76 -35 Z" /></svg>
                     <span className="raigeki-impact" />
@@ -2232,7 +2226,8 @@ function Game() {
                 return <div className={`board-slot ${card?.position === 'defense' ? 'defense-slot' : ''} ${card ? 'filled' : ''} ${hasAttacked ? 'has-attacked' : ''}`} key={index} onClick={() => {
                   if (card?.faceDown) setFaceDownPreview(card)
                 }}>
-                  {card && <CardView card={card} compact faceDown={card.faceDown} onClick={() => card.faceDown ? setFaceDownPreview(card) : setSelectedFieldCard(card)} />}
+                  <SlotFx card={card} graveyard={playerGraveyard} />
+                  {card && <CardView key={card.boardId} card={card} compact faceDown={card.faceDown} onClick={() => card.faceDown ? setFaceDownPreview(card) : setSelectedFieldCard(card)} />}
                 </div>
               })}
             </div>
@@ -2242,7 +2237,8 @@ function Game() {
                 return <div className={`board-slot ${card ? 'filled' : ''}`} key={index} onClick={() => {
                   if (card?.faceDown) setFaceDownPreview(card)
                 }}>
-                  {card && <CardView card={card} compact faceDown={card.faceDown} onClick={() => card.faceDown
+                  <SlotFx card={card} graveyard={playerGraveyard} />
+                  {card && <CardView key={card.boardId} card={card} compact faceDown={card.faceDown} onClick={() => card.faceDown
                     ? setFaceDownPreview(card)
                     : undefined} />}
                 </div>
@@ -2250,7 +2246,7 @@ function Game() {
             </div>
             <div className="life-row player-life">
 
-              <span>LP</span><b>{playerLp.toLocaleString()}</b>
+              <span>LP</span><b><CountingLp value={playerLp} /></b>
               <div className="life-bar"><i style={{ width: `${playerLp / 80}%` }}></i></div></div>
           </div>
           <aside className="player-sidebar">

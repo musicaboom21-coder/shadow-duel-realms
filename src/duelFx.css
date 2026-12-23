@@ -1,0 +1,11 @@
+.duel-board .board-slot { position:relative; }
+.summon-flash { position:absolute;inset:-6px;z-index:5;pointer-events:none;border:2px solid var(--fx);border-radius:8px;box-shadow:0 0 28px var(--fx),inset 0 0 24px var(--fx);opacity:0;animation:fx-flash .8s ease-out; }
+.duel-board .board-slot.filled > .card { animation:fx-drop .45s cubic-bezier(.2,1.4,.4,1); }
+@keyframes fx-flash { 20% { opacity:1; } 100% { opacity:0;scale:1.25; } }
+@keyframes fx-drop { from { translate:0 -40px;scale:1.5;opacity:0; } }
+.shatter { position:absolute;inset:0;z-index:6;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);pointer-events:none; }
+.shatter i { background:linear-gradient(135deg,var(--fx),#1b1430);clip-path:polygon(0 8%,100% 0,75% 100%,12% 80%);animation:fx-shard .7s ease-in forwards; }
+@keyframes fx-shard { to { translate:calc(var(--x) * 55px) calc(var(--y) * 55px + 30px);rotate:calc(var(--x) * 140deg + 60deg);opacity:0; } }
+.companion-3d { position:fixed;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));width:170px;height:200px;z-index:40;pointer-events:none; }
+@media (max-width:700px) { .companion-3d { width:96px;height:115px; } }
+@media (prefers-reduced-motion:reduce) { .summon-flash,.shatter { display:none; } .duel-board .board-slot.filled > .card { animation:none; } }
