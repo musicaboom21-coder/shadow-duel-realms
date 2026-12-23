@@ -525,6 +525,7 @@ function Game() {
   const [fusionAnimation, setFusionAnimation] = useState<{ materials: DuelCard[]; target: DuelCard } | null>(null)
   const [fusionInspect, setFusionInspect] = useState<DuelCard | null>(null)
   const [fusionOffset, setFusionOffset] = useState(0)
+  const [ascendedMagePicker, setAscendedMagePicker] = useState(false)
   const fusionDrag = useRef<{ y: number; offset: number } | null>(null)
   const [playerTurnNumber, setPlayerTurnNumber] = useState(1)
   const [totalTurnCount, setTotalTurnCount] = useState(1)
@@ -1058,6 +1059,19 @@ function Game() {
   }
 
   const fusionCandidates = [...playerHand, ...playerField].filter(c => isMonsterType(c.cardType))
+  const isAscendedMage = (card: Card) => normalizeCardSearch(card.name) === 'maga luminosa ascendida'
+  const effectMonsterCount = playerField.concat(enemyField, playerGraveyard, enemyGraveyard).filter(card => card.cardType === 'effect').length
+  const ascendedMageAttack = (card: DuelCard) => card.atk + (isAscendedMage(card) ? effectMonsterCount * 100 : 0)
+  const ascendedMageCandidates = [...playerDeck, ...playerFusion].filter(card => ['guerrero', 'lanzador de conjuros'].includes(normalizeCardSearch(card.race || '')))
+  function summonByAscendedMage(card: DuelCard) {
+    if (!ascendedMagePicker || !selectedFieldCard || !isAscendedMage(selectedFieldCard) || turn !== 'player' || phase !== 'Preparación' || playerField.length >= 5) return
+    setPlayerDeck(current => current.filter(item => item.boardId !== card.boardId))
+    setPlayerFusion(current => current.filter(item => item.boardId !== card.boardId))
+    setPlayerField(current => [...current, { ...card, position: 'attack', faceDown: false, positionTurn: playerTurnNumber }])
+    setAscendedMagePicker(false)
+    setSelectedFieldCard(null)
+    setLog(`Maga Luminosa-Ascendida invocó especialmente a ${card.name} desde el ${playerFusion.some(item => item.boardId === card.boardId) ? 'Deck Extra' : 'Deck'}, ignorando sus condiciones de Invocación.`)
+  }
   function fusionMaterialRequirements(card: DuelCard): string[] {
     return (card.effect || '').split('.')[0].split('+').map(part => part.trim().replace(/^["“”']|["“”']$/g, '')).filter(Boolean)
   }
@@ -1195,7 +1209,8 @@ function Game() {
       return
     }
     const defender = target!
-    const attack = attacker.element === 'Luz' && defender.element === 'Oscuridad' ? attacker.atk + 300 : attacker.atk
+    const attackerPower = ascendedMageAttack(attacker)
+    const attack = attacker.element === 'Luz' && defender.element === 'Oscuridad' ? attackerPower + 300 : attackerPower
     const defenderPosition = defender.position ?? 'attack'
     const defense = defenderPosition === 'attack' ? defender.atk : defender.def
     if (attack > defense) {
@@ -2140,6 +2155,7 @@ function Game() {
             <section className="deck-card-dialog fusion-dialog" style={{ transform: `translateY(${fusionOffset}px)` }} role="dialog" aria-modal="true" aria-label="Tu mazo de fusión">
               <div className="fusion-drag-handle" onPointerDown={e => { if (e.button !== 0) return; fusionDrag.current = { y: e.clientY, offset: fusionOffset }; e.currentTarget.setPointerCapture(e.pointerId) }} onPointerMove={e => { if (fusionDrag.current) setFusionOffset(Math.max(-window.innerHeight * .3, Math.min(window.innerHeight * .3, fusionDrag.current.offset + e.clientY - fusionDrag.current.y))) }} onPointerUp={() => { fusionDrag.current = null }} onPointerCancel={() => { fusionDrag.current = null }}></div>
               <h2 className="fusion-external-title">{fusionChoice ? 'Selecciona un monstruo de fusión' : 'Tu mazo de fusión'}</h2>
+              {fusionChoice && !fusionTarget && <button type="button" className="fusion-back-button" onClick={() => { setFusionView(false); setFusionChoice(false); setFusionTarget(null); setFusionMaterials([]); setFusionInspect(null); setFusionOffset(0) }}>ATRÁS</button>}
               {!fusionTarget && <div className="deck-card-grid">{playerFusion.map(card => <article className="deck-card-item" key={card.boardId}>
                 <CardView card={card} compact onClick={() => setFusionInspect(card)} />
                 {fusionChoice && <button type="button" onClick={() => { setFusionTarget(card); setFusionMaterials([]); setFusionInspect(null) }}>SELECCIONAR FUSIÓN</button>}
@@ -2190,6 +2206,7 @@ function Game() {
               onClick={() => chooseHandCard(card)} />)}</div>
             <div className="battle-log"><span>REGISTRO</span><p>{log}</p></div>
           </section>
+          {ascendedMagePicker && selectedFieldCard && isAscendedMage(selectedFieldCard) && <div className="summon-overlay" onClick={event => { if (event.target === event.currentTarget) setAscendedMagePicker(false) }}><section className="deck-card-dialog fusion-dialog mage-effect-dialog" role="dialog" aria-modal="true" aria-label="Invocar monstruo con Maga Luminosa-Ascendida"><h2>ELIGE UN MONSTRUO PARA INVOCAR</h2><p>Desde tu Deck o Deck Extra. Solo Guerrero o Lanzador De Conjuros.</p><div className="deck-card-grid">{ascendedMageCandidates.map(card => <article className="deck-card-item" key={card.boardId}><CardView card={card} compact onClick={() => setFusionInspect(card)} /><p>{playerFusion.some(item => item.boardId === card.boardId) ? 'Deck Extra' : 'Deck'}</p><button type="button" onClick={() => summonByAscendedMage(card)}>INVOCAR</button></article>)}</div><button type="button" onClick={() => setAscendedMagePicker(false)}>ATRÁS</button></section></div>}
           {selectedFieldCard && (
             <div className="card-lightbox" onClick={event => {
               if (event.target === event.currentTarget) setSelectedFieldCard(null)
@@ -2209,10 +2226,11 @@ function Game() {
                     {isMonsterType(selectedFieldCard.cardType) && <>
                       <p><b>Tipo de criatura:</b> {selectedFieldCard.race || 'Sin especificar'}</p>
                       <p><b>Nivel:</b> {selectedFieldCard.level ?? Math.max(1, Math.ceil(selectedFieldCard.atk / 700))} estrellas</p>
-                      <p className="inspector-stats"><b>ATQ:</b> {selectedFieldCard.atk.toLocaleString()} <b>DEF:</b> {selectedFieldCard.def.toLocaleString()}</p>
+                      <p className="inspector-stats"><b>ATQ:</b> {(selectedFieldCard.atk + (isAscendedMage(selectedFieldCard) ? effectMonsterCount * 100 : 0)).toLocaleString()} <b>DEF:</b> {selectedFieldCard.def.toLocaleString()}</p>
                     </>}
                     <p className="inspector-description-title"><b>{selectedFieldCard.cardType === 'fusion' ? 'Materiales' : 'Descripción / Efecto'}:</b></p>
                     <p className="inspector-description">{selectedFieldCard.effect}</p>
+                    {isAscendedMage(selectedFieldCard) && <button type="button" disabled={turn !== 'player' || phase !== 'Preparación' || playerField.length >= 5 || ascendedMageCandidates.length === 0} onClick={() => setAscendedMagePicker(true)}>ACTIVAR EFECTO</button>}
                     {selectedFieldCard.cardCode && <p><b>Código impreso en la imagen:</b> {selectedFieldCard.cardCode}</p>}
                     <p className="inspector-serial"><b>Serial:</b> {selectedFieldCard.serial || 'Sin registrar'}</p>
                     <p><b>Edición:</b> {selectedFieldCard.edition || 'Sin registrar'}</p>
