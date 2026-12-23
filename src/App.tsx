@@ -1571,7 +1571,7 @@ function Game() {
               {missionNotice && <p role="status">{missionNotice}</p>}
             </div>}
             <div className="admin-rivals" style={{display:adminSection === "home" ? "grid" : "none"}}>{rivals.map((r, i) => <button key={i} type="button" onClick={() => openAdminRival(i)}><img src={rivalImage(i)} alt="" />{r.enemy}</button>)}</div>
-            {adminDraft && <div className="admin-editor admin-subscreen" style={{display:adminSection === "rival" ? "block" : "none"}}>
+            {adminDraft && <div className="admin-editor admin-subscreen opponent-editor" style={{display:adminSection === "rival" ? "block" : "none"}}>
               <button type="button" onClick={() => { setAdminDraft(null); setAdminSection("home") }}>← VOLVER A OPONENTES</button>
               <h3>EDITAR OPONENTE</h3>
               <img className="admin-portrait" src={adminDraft.image || defaultRivalImage(adminIndex)} alt="Retrato del duelista" />
