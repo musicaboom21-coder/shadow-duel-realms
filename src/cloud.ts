@@ -196,3 +196,5 @@ export async function removeOwnCloudCard(id: string): Promise<void> {
   }, session)
   if (!rows[0]) throw new Error('No se pudo retirar la publicación. Comprueba los permisos de la tienda.')
 }
+
+export async function getVisionAccessToken(): Promise<string> { return (await getSession()).access_token }
