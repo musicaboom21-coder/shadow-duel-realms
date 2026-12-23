@@ -1495,6 +1495,16 @@ function Game() {
               <p>Selecciona las cartas que recibirán los jugadores nuevos al iniciar el juego. Los decks ya guardados no se modifican.</p>
               <button type="button" onClick={() => { setStarterDraft([...starterDeckKeys]); setStarterUseBase(false); setStarterCardSearch(''); setStarterCardSort('name'); setEditingStarter(true); setStarterNotice('Editando deck de inicio.') }}>EDITAR DECK DE INICIO</button>
               {editingStarter && <>
+                <details className="starter-base-menu">
+                  <summary>USAR DECK BASE</summary>
+                  <p>Aplica el conjunto de cartas base del juego al Deck de Inicio. Puedes revisar y modificar la lista antes de guardarla.</p>
+                  <button type="button" onClick={() => {
+                    const baseKeys = baseCards.map(c => c.savedKey ?? `base:${c.id}`).filter(k => k !== 'base:10')
+                    setStarterDraft(baseKeys)
+                    setStarterUseBase(true)
+                    setStarterNotice('Deck base aplicado. Puedes revisar la lista y guardar los cambios.')
+                  }}>APLICAR DECK BASE</button>
+                </details>
                  <div className="admin-deck">
                 <p>Cartas del deck principal: {starterDraft.filter(k => cardCatalog.find(e => e.key === k)?.card.cardType !== 'fusion').length} · Fusiones: {starterDraft.filter(k => cardCatalog.find(e => e.key === k)?.card.cardType === 'fusion').length}/10 (mazo separado)</p>
                 <button type="button" onClick={() => setStarterDraft([])}>Vaciar deck</button>
