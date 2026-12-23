@@ -1598,3 +1598,53 @@ button.card.original-card:hover { filter: none; }
 .admin-subscreen > p,
 .admin-subscreen > button,
 .admin-subscreen .admin-deck { max-width:none; }
+
+
+/* More breathing room in deck menus and opponent editing forms. */
+.admin-subscreen.admin-editor {
+  gap:22px;
+}
+.admin-subscreen.admin-editor > label {
+  gap:10px;
+  margin:6px 0 12px;
+}
+.admin-subscreen.admin-editor textarea {
+  min-height:120px;
+  line-height:1.5;
+  resize:vertical;
+}
+.admin-subscreen .admin-portrait {
+  margin:8px 0 12px;
+}
+.admin-subscreen > button:not(:first-child) {
+  align-self:flex-start;
+  margin:4px 0 10px;
+}
+.admin-subscreen .admin-deck {
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  margin-top:18px;
+}
+.admin-subscreen .admin-deck > label {
+  margin:4px 0;
+  gap:9px;
+}
+.admin-subscreen .admin-deck > label + label {
+  margin-top:14px;
+}
+.admin-subscreen .admin-deck > label:last-of-type {
+  margin-bottom:18px;
+}
+.admin-subscreen .admin-deck-row {
+  margin-top:7px;
+  padding:9px 6px;
+  gap:10px;
+}
+.admin-subscreen .admin-deck-row + .admin-deck-row {
+  margin-top:5px;
+}
+.admin-subscreen .admin-actions {
+  margin-top:18px;
+  gap:14px;
+}
