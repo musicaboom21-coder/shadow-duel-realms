@@ -651,7 +651,7 @@ function Game() {
   function cardInspector(cardOverride?: Card) {
     const matchingEntry = cardOverride ? cardCatalog.find(entry => entry.card === cardOverride || (entry.card.id === cardOverride.id && entry.card.name === cardOverride.name)) : undefined
     const inspected = cardOverride
-      ? matchingEntry ? { card: cardOverride, key: matchingEntry.key, owned: ownedCardCount(cardOverride, matchingEntry.key) } : null
+      ? { card: cardOverride, key: matchingEntry?.key ?? '', owned: matchingEntry ? ownedCardCount(cardOverride, matchingEntry.key) : 0 }
       : inspectedState
     const isFusion = inspected?.card.cardType === 'fusion'
     return <aside className="card-inspector" aria-live="polite">
