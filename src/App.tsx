@@ -1485,11 +1485,6 @@ function Game() {
             <p className="eyebrow">PANEL DE ADMINISTRACIÓN LOCAL</p>
             <p>Selecciona un duelista para modificar su personaje y su deck. Los cambios se guardan en este navegador.</p>
             <button className="secondary-button" type="button" onClick={openCampaignAdmin}>EDITAR CAMPAÑA</button>
-            <div className="admin-editor github-card-workflow">
-              <h3>CARTAS DEL JUEGO</h3>
-              <p>Las cartas nuevas se incorporan únicamente desde el repositorio de GitHub. Ya no se pueden subir imágenes ni crear cartas desde este panel del juego.</p>
-              <a href="https://github.com/musicaboom21-coder/shadow-duel-realms" target="_blank" rel="noreferrer">ABRIR REPOSITORIO DE GITHUB</a>
-            </div>
             <details className="admin-editor"><summary>DECK DE INICIO</summary>
               <p>Selecciona las cartas que recibirán los jugadores nuevos al iniciar el juego. Los decks ya guardados no se modifican.</p>
               <button type="button" onClick={() => { setStarterDraft([...starterDeckKeys]); setStarterUseBase(false); setStarterCardSearch(''); setStarterCardSort('name'); setEditingStarter(true); setStarterNotice('Editando deck de inicio.') }}>EDITAR DECK DE INICIO</button>
