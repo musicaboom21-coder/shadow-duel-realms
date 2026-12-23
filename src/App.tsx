@@ -1063,7 +1063,7 @@ function Game() {
     }
   }
 
-  const fusionCandidates = [...playerHand, ...playerField]
+  const fusionCandidates = [...playerHand, ...playerField, ...playerBackrow]
   const isAscendedMage = (card: Card) => normalizeCardSearch(card.name) === 'maga luminosa ascendida'
   const effectMonsterCount = playerField.concat(enemyField, playerGraveyard, enemyGraveyard).filter(card => card.cardType === 'effect').length
   const ascendedMageAttack = (card: DuelCard) => card.atk + (isAscendedMage(card) ? effectMonsterCount * 100 : 0)
@@ -1078,7 +1078,7 @@ function Game() {
     setLog(`Maga Luminosa-Ascendida invocó especialmente a ${card.name} desde el ${playerFusion.some(item => item.boardId === card.boardId) ? 'Deck Extra' : 'Deck'}, ignorando sus condiciones de Invocación.`)
   }
   function fusionMaterialRequirements(card: DuelCard): string[] {
-    return (card.effect || '').split('.')[0].split('+').map(part => part.trim().replace(/^["“”']|["“”']$/g, '')).filter(Boolean)
+    return (card.effect || '').split('.')[0].split('+').map(part => part.trim().replace(/^["“”'«»]|["“”'«»]$/g, '')).filter(Boolean)
   }
   function isFusionMaterialEligible(target: DuelCard, material: DuelCard): boolean {
     return fusionMaterialRequirements(target).some(requirement => {
@@ -1123,8 +1123,10 @@ function Game() {
     return true
   }
   function canActivateBackrowNow(card: DuelCard): boolean {
-    if (!canActivateCardEffect(card) || turn !== 'player' || winner) return false
-    if (phase !== 'Preparación' && phase !== 'Batalla') return false
+    if (!canActivateCardEffect(card) || winner) return false
+    if (turn === 'player') {
+      if (phase !== 'Preparación' && phase !== 'Batalla') return false
+    } else if (card.cardType !== 'trap') return false
     if (card.cardType === 'spell' && card.faceDown && (card.positionTurn ?? playerTurnNumber) >= playerTurnNumber) return false
     return true
   }
@@ -1136,6 +1138,7 @@ function Game() {
     if (playerField.filter(c => !fusionMaterials.includes(c.boardId)).length >= 5) return
     setFusionAnimation({ materials, target: fusionTarget })
     setPlayerHand(current => current.filter(c => !fusionMaterials.includes(c.boardId)))
+    setPlayerBackrow(current => current.filter(c => !fusionMaterials.includes(c.boardId)))
     setPlayerField(current => [...current.filter(c => !fusionMaterials.includes(c.boardId)), { ...fusionTarget, position, faceDown: position === 'defense', positionTurn: playerTurnNumber }])
     setPlayerGraveyard(current => [...current, ...materials])
     setPlayerFusion(current => current.filter(c => c.boardId !== fusionTarget.boardId))
@@ -2146,6 +2149,14 @@ function Game() {
               <button type="button" className="card-lightbox-close" onClick={() => setFaceDownPreview(null)} aria-label="Cerrar vista de carta">×</button>
             </div>
             <div className="inspect-layout"><CardView card={faceDownPreview} fullSize /></div>
+            {playerBackrow.some(card => card.boardId === faceDownPreview.boardId) && canActivateBackrowNow(faceDownPreview) && (
+              <button type="button" className="primary-button" onClick={event => {
+                event.stopPropagation()
+                const card = faceDownPreview
+                setFaceDownPreview(null)
+                activateBackrow(card, 'player')
+              }}>ACTIVAR</button>
+            )}
           </section>
         </div>
       )}
@@ -2223,7 +2234,7 @@ function Game() {
                 const card = playerBackrow[index]
                 return <div className={`board-slot ${card ? 'filled' : ''}`} key={index}>
                   {card && <CardView card={card} compact faceDown={card.faceDown} onClick={() => card.faceDown
-                    ? setPendingCardAction({ card, source: 'backrow', actions: canActivateBackrowNow(card) ? ['activate'] : [] })
+                    ? setFaceDownPreview(card)
                     : undefined} />}
                 </div>
               })}
