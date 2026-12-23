@@ -569,6 +569,7 @@ function Game() {
   const [shopOwnedKeys, setShopOwnedKeys] = useState(() => loadStoredList<number>('shadow-shop-owned', [], 'number'))
   const [attackTargeting, setAttackTargeting] = useState<DuelCard | null>(null)
   const [selectedFieldCard, setSelectedFieldCard] = useState<DuelCard | null>(null)
+  const [faceDownPreview, setFaceDownPreview] = useState<DuelCard | null>(null)
   const [deckCardPrompt, setDeckCardPrompt] = useState<{ card: Card; key: string; add: boolean } | null>(null)
   const resultProcessed = useRef(false)
   const [coins, setCoins] = useState(() => Number(gameStorage.getItem('shadow-coins') || 300))
@@ -2117,6 +2118,18 @@ function Game() {
         </section>
       )}
 
+      {faceDownPreview && screen === 'duel' && (
+        <div className="card-lightbox" onClick={() => setFaceDownPreview(null)}>
+          <section className="card-lightbox-content face-down-preview" role="dialog" aria-modal="true" aria-label="Vista de tu carta boca abajo" onClick={() => setFaceDownPreview(null)}>
+            <div className="card-lightbox-heading">
+              <div><p className="eyebrow">TU CARTA BOCA ABAJO</p><h2>{faceDownPreview.name}</h2></div>
+              <button type="button" className="card-lightbox-close" onClick={() => setFaceDownPreview(null)} aria-label="Cerrar vista de carta">×</button>
+            </div>
+            <div className="inspect-layout"><CardView card={faceDownPreview} fullSize /></div>
+          </section>
+        </div>
+      )}
+
       {selectedCard && (
         <div
           className="card-lightbox"
@@ -2181,7 +2194,7 @@ function Game() {
                 const card = playerField[index]
                 const hasAttacked = card ? attackedCardIds.includes(card.boardId) : false
                 return <div className={`board-slot ${card?.position === 'defense' ? 'defense-slot' : ''} ${card ? 'filled' : ''} ${hasAttacked ? 'has-attacked' : ''}`} key={index}>
-                  {card && <CardView card={card} compact faceDown={card.faceDown} onClick={() => setSelectedFieldCard(card)} />}
+                  {card && <CardView card={card} compact faceDown={card.faceDown} onClick={() => card.faceDown ? setFaceDownPreview(card) : setSelectedFieldCard(card)} />}
                 </div>
               })}
             </div>
@@ -2189,7 +2202,7 @@ function Game() {
               {Array.from({ length: 5 }, (_, index) => {
                 const card = playerBackrow[index]
                 return <div className={`board-slot ${card ? 'filled' : ''}`} key={index}>
-                  {card && <CardView card={card} compact faceDown={card.faceDown} onClick={() => card.faceDown ? activateBackrow(card, 'player') : undefined} />}
+                  {card && <CardView card={card} compact faceDown={card.faceDown} onClick={() => card.faceDown ? setFaceDownPreview(card) : undefined} />}
                 </div>
               })}
             </div>
