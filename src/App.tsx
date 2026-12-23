@@ -2021,7 +2021,7 @@ function Game() {
         >
           <section className="card-lightbox-content" role="dialog" aria-modal="true" aria-labelledby="card-lightbox-title">
             <div className="card-lightbox-heading">
-              <div><p className="eyebrow">VISTA AMPLIADA</p><h2 id="card-lightbox-title">Detalles de la carta</h2></div>
+              <div><p className="eyebrow">VISTA AMPLIADA</p></div>
               <button type="button" className="card-lightbox-close" onClick={() => setSelectedCard(null)} aria-label="Cerrar carta ampliada">×</button>
             </div>
             <div className="card-preview-only"><CardView card={selectedCard} fullSize /></div>
