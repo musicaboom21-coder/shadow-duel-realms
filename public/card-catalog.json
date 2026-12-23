@@ -1,1 +1,21 @@
-[]
+[
+  {
+    "id": 1001,
+    "name": "Mago Oscuro",
+    "cardType": "normal",
+    "element": "Oscuridad",
+    "race": "Lanzador De Conjuros",
+    "level": 7,
+    "atk": 2500,
+    "def": 2100,
+    "effect": "El más grande de los magos en cuanto al ataque y la defensa.",
+    "rarity": "",
+    "cardCode": "JHA1-00003",
+    "codePrefix": "JHA1",
+    "serial": "46986414",
+    "edition": "1ª Edición",
+    "glyph": "✦",
+    "fullCardImage": "/cards/Mago Oscuro .jpeg",
+    "shopPrice": 10000
+  }
+]
