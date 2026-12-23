@@ -24,7 +24,7 @@
     "cardType": "fusion",
     "element": "Oscuridad",
     "race": "Dragón",
-    "level": 8,
+    "level": 7,
     "atk": 3500,
     "def": 2000,
     "effect": "«Dragón Negro de Ojos Rojos» + «Dragón Meteoro»",
@@ -34,6 +34,7 @@
     "serial": "90660762",
     "edition": "1ª Edición",
     "glyph": "✦",
-    "fullCardImage": "/cards/Dragón Meteoro Negro.jpeg"
+    "fullCardImage": "/cards/Dragón Meteoro Negro.jpeg",
+    "shopPrice": 10000
   }
 ]
