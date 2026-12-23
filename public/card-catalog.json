@@ -55,5 +55,23 @@
     "glyph": "✦",
     "fullCardImage": "/cards/Duende Místico.jpeg",
     "shopPrice": 0
+  },
+  {
+    "id": 1004,
+    "name": "Híper Llamarada",
+    "cardType": "trap",
+    "element": "Fuego",
+    "race": "",
+    "atk": 0,
+    "def": 0,
+    "effect": "Para Invocar de Modo Especial a «Uria, Señor de las Llamas Abrasadoras» usando su propio procedimiento, también puedes usar Trampas boca abajo que controles. Una vez por batalla, cuando es declarado un ataque que involucre tu «Uria, Señor de las Llamas Abrasadoras»: puedes mandar al Cementerio 1 Trampa en tu mano o Deck; por el resto de este turno, su ATK/DEF se convierten en el número de Trampas boca arriba en el Campo y los Cementerios x 1000. Una vez por turno: puedes descartar 1 carta; añade a tu mano, o Invoca de Modo Especial, 1 «Uria, Señor de las Llamas Abrasadoras», «Hamon, Señor del Trueno Golpeador» o «Raviel, Señor de Fantasmas» desde tu Cementerio, ignorando sus condiciones de Invocación.",
+    "rarity": "",
+    "cardCode": "JHA1-00198",
+    "codePrefix": "JHA1",
+    "serial": "16317140",
+    "edition": "1ª Edición",
+    "glyph": "罠",
+    "fullCardImage": "/cards/Híper Llamarada.jpeg",
+    "trapSubtype": "normal"
   }
 ]
