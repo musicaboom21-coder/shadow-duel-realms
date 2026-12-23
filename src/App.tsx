@@ -533,7 +533,7 @@ function Game() {
   const [summonedThisTurn, setSummonedThisTurn] = useState(false)
   const [enemySummonedThisTurn, setEnemySummonedThisTurn] = useState(false)
   const [attackedCardIds, setAttackedCardIds] = useState<number[]>([])
-  const [pendingCardAction, setPendingCardAction] = useState<{ card: DuelCard; actions: CardAction[] } | null>(null)
+  const [pendingCardAction, setPendingCardAction] = useState<{ card: DuelCard; actions: CardAction[]; source: 'hand' | 'backrow' } | null>(null)
   const [log, setLog] = useState('La partida ha comenzado.')
   const [progress, setProgress] = useState(() => Number(gameStorage.getItem('shadow-progress') || 0))
   const [defeatedRivals, setDefeatedRivals] = useState(() => loadStoredList(
@@ -957,8 +957,11 @@ function Game() {
     if (turn !== 'player' || phase !== 'Preparación') return
     if (!isMonsterType(card.cardType)) {
       if (turn !== 'player' || phase !== 'Preparación') return
-      const actions: CardAction[] = card.cardType === 'trap' ? ['set'] : ['activate', 'set']
-      setPendingCardAction({ card, actions })
+      const canActivate = canActivateCardEffect(card)
+      const actions: CardAction[] = card.cardType === 'trap'
+        ? (canActivate ? ['activate', 'set'] : ['set'])
+        : (canActivate ? ['activate', 'set'] : ['set'])
+      setPendingCardAction({ card, actions, source: 'hand' })
       return
     }
     if (card.cardType === 'fusion') { setLog('Un monstruo de fusión solo puede invocarse mediante un efecto.'); return }
@@ -1113,6 +1116,18 @@ function Game() {
   }
   const availableFusionTargets = playerFusion.filter(card => hasCompleteFusionMaterials(card))
   function canActivatePolymerization(): boolean { return availableFusionTargets.length > 0 }
+  function canActivateCardEffect(card: DuelCard): boolean {
+    const name = normalizeCardSearch(card.name).replace(/\\s/g, '')
+    if (card.cardType === 'spell' && name === 'polimerizacion') return canActivatePolymerization()
+    if (name === 'ofrendafinal') return playerLp > 500
+    return true
+  }
+  function canActivateBackrowNow(card: DuelCard): boolean {
+    if (!canActivateCardEffect(card) || turn !== 'player' || winner) return false
+    if (phase !== 'Preparación' && phase !== 'Batalla') return false
+    if (card.cardType === 'spell' && card.faceDown && (card.positionTurn ?? playerTurnNumber) >= playerTurnNumber) return false
+    return true
+  }
   const selectedFusionMaterials = fusionCandidates.filter(c => fusionMaterials.includes(c.boardId))
   const fusionMaterialsValid = !!fusionTarget && isValidFusionMaterialSet(fusionTarget, selectedFusionMaterials)
   function completePolymerization(position: "attack" | "defense") {
@@ -1183,8 +1198,10 @@ function Game() {
       return
     }
     setPendingCardAction(null)
-    if (action === 'activate') activateCardFromHand(card)
-    else setBackrow(card)
+    if (action === 'activate') {
+      if (pendingCardAction.source === 'backrow') activateBackrow(card, 'player')
+      else activateCardFromHand(card)
+    } else if (pendingCardAction.source === 'hand') setBackrow(card)
   }
 
   function activateBackrow(card: DuelCard, owner: 'player' | 'enemy') {
@@ -2205,7 +2222,9 @@ function Game() {
               {Array.from({ length: 5 }, (_, index) => {
                 const card = playerBackrow[index]
                 return <div className={`board-slot ${card ? 'filled' : ''}`} key={index}>
-                  {card && <CardView card={card} compact faceDown={card.faceDown} onClick={() => card.faceDown ? setFaceDownPreview(card) : undefined} />}
+                  {card && <CardView card={card} compact faceDown={card.faceDown} onClick={() => card.faceDown
+                    ? setPendingCardAction({ card, source: 'backrow', actions: canActivateBackrowNow(card) ? ['activate'] : [] })
+                    : undefined} />}
                 </div>
               })}
             </div>
@@ -2350,6 +2369,7 @@ function Game() {
                         {{ attack: 'ATAQUE', defense: 'DEFENSA', activate: 'ACTIVAR', set: 'COLOCAR' }[action]}
                       </button>
                     ))}
+                    {!pendingCardAction.actions.includes('activate') && pendingCardAction.source === 'backrow' && <p className="card-action-effect">Todavía no se cumplen las condiciones para activar esta carta. Podrás activarla cuando se cumplan.</p>}
                   </div>
                   <button className="summon-cancel" type="button" onClick={() => setPendingCardAction(null)}>CANCELAR</button>
                 </div>
