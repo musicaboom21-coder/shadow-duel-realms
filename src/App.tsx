@@ -2239,151 +2239,6 @@ function Game() {
                 })}
             </div>
           </section>}
-          <div className="editor-layout redesigned-editor">
-            <form className="editor-form" onSubmit={event => { event.preventDefault(); saveDraft() }}>
-              {<label className="editor-destination">Guardar en
-                <select value={newCardDestination} onChange={event => setNewCardDestination(event.target.value as 'base' | 'library')}>
-                  <option value="base">Cartas base del juego</option>
-                  <option value="library">La Biblioteca</option>
-                </select>
-              </label>}
-              <label className="editor-destination">Guardar en
-                <span><input type="checkbox" checked={offerInShop} onChange={e => setOfferInShop(e.target.checked)} /> Tienda de cartas</span>
-              </label>
-              {offerInShop && <label className="editor-destination">Precio en monedas
-                <input type="number" min="1" step="1" required value={offerPrice} onChange={e => setOfferPrice(e.target.value)} />
-              </label>}
-              <div className="editor-fields"><h4 className="editor-section-heading">01 · Identidad de la carta</h4>
-                <label>Nombre de la carta
-                  <input value={draft.name} maxLength={36} onChange={event => setDraft(current => ({ ...current, name: event.target.value }))} placeholder="Ej. Guardián del crepúsculo" required />
-                </label>
-                <label>Tipo de carta
-                  <select value={draft.cardType} onChange={event => setDraft(current => {
-                    const cardType = event.target.value as CardType
-                    return { ...current, cardType, template: templateForType(cardType), race: '' }
-                  })}>
-                    {(Object.keys(CARD_TYPE_LABELS) as CardType[]).map(type => <option key={type} value={type}>{CARD_TYPE_LABELS[type]}</option>)}
-                  </select>
-                </label>
-                <label>Plantilla original
-                  <select value={draft.template ?? templateForType(draft.cardType) ?? ''} onChange={event => {
-                    const template = event.target.value as TemplateKey
-                    const cardType: CardType = template === 'dark-synchro' ? 'synchro' : ['slifer', 'ra', 'obelisk'].includes(template) ? 'effect' : template as CardType
-                    setDraft(current => ({ ...current, template, cardType }))
-                  }}>
-                    {!templateForType(draft.cardType) && <option value="">Sin plantilla original</option>}
-                    {(Object.keys(TEMPLATE_FILES) as TemplateKey[]).map(key => <option key={key} value={key}>{SPECIAL_TEMPLATES[key] ?? CARD_TYPE_LABELS[key as CardType]}</option>)}
-                  </select>
-                </label>
-                <h4 className="editor-section-heading">02 · Características</h4>
-                {draft.cardType === 'spell' ? (
-                  <label>Tipo de mágica
-                    <select value={draft.spellSubtype} onChange={event => setDraft(current => ({ ...current, spellSubtype: event.target.value as SpellSubtype }))}>
-                      {SPELL_SUBTYPE_KEYS.map(subtype => <option key={subtype} value={subtype}>{SPELL_SUBTYPES[subtype].label}</option>)}
-                    </select>
-                  </label>
-                ) : draft.cardType === 'trap' ? (
-                  <label>Tipo de trampa
-                    <select value={draft.trapSubtype} onChange={event => setDraft(current => ({ ...current, trapSubtype: event.target.value as TrapSubtype }))}>
-                      {TRAP_SUBTYPE_KEYS.map(subtype => <option key={subtype} value={subtype}>{TRAP_SUBTYPES[subtype].label}</option>)}
-                    </select>
-                  </label>
-                ) : (
-                  <>
-                    <label className="attribute-field">
-                      <span className="attribute-label">Atributo</span>
-                      <span className="attribute-picker">
-                        <i style={{ background: ELEMENT_COLORS[draft.element] }} aria-hidden="true" />
-                        <select value={draft.element} onChange={event => setDraft(current => ({ ...current, element: event.target.value as Element }))}>
-                          {CARD_ELEMENTS.map(element => <option key={element} value={element}>{ELEMENT_SYMBOLS[element]} {element.toUpperCase()}</option>)}
-                        </select>
-                      </span>
-                    </label>
-                    <label>Tipo de criatura
-                      <input
-                        value={draft.race}
-                        list="monster-races"
-                        onChange={event => setDraft(current => ({ ...current, race: event.target.value }))}
-                        placeholder="Ej. Dragón, Guerrero, Hada..."
-                        required
-                      />
-                      <datalist id="monster-races">
-                        {MONSTER_RACES.map(race => <option key={race} value={race} />)}
-                      </datalist>
-                    </label>
-                  </>
-                )}
-                {isMonsterType(draft.cardType) && (
-                  <>
-                    <label>Nivel
-                      <select value={draft.level} onChange={event => setDraft(current => ({ ...current, level: event.target.value }))}>
-                        {Array.from({ length: 12 }, (_, index) => String(index + 1)).map(level => <option key={level} value={level}>{level}</option>)}
-                      </select>
-                    </label>
-                    <label>Rareza
-                      <select value={draft.rarity} onChange={event => setDraft(current => ({ ...current, rarity: event.target.value }))}>
-                        {['Común', 'Poco común', 'Rara', 'Épica', 'Legendaria'].map(rarity => <option key={rarity} value={rarity}>{rarity}</option>)}
-                      </select>
-                    </label>
-                    <label>ATQ
-                      <input type="number" min="0" max="99999" step="50" value={draft.atk} onChange={event => setDraft(current => ({ ...current, atk: event.target.value }))} />
-                    </label>
-                    <label>DEF
-                      <input type="number" min="0" max="99999" step="50" value={draft.def} onChange={event => setDraft(current => ({ ...current, def: event.target.value }))} />
-                    </label>
-                  </>
-                )}
-                <h4 className="editor-section-heading">03 · Código de la carta</h4>
-                <div className="editor-code-group editor-wide">
-                  <label>Letras del código
-                    <input
-                      value={splitCardCode(draft.cardCode).prefix}
-                      maxLength={8}
-                      onChange={event => setDraft(current => {
-                        const { number } = splitCardCode(current.cardCode)
-                        return { ...current, cardCode: `${event.target.value}-${number}` }
-                      })}
-                      placeholder="SR"
-                      title="Usa solo letras."
-                    />
-                  </label>
-                  <span aria-hidden="true">-</span>
-                  <label>Números del código
-                    <input
-                      value={splitCardCode(draft.cardCode).number}
-                      maxLength={8}
-                      inputMode="numeric"
-                      onChange={event => setDraft(current => {
-                        const { prefix } = splitCardCode(current.cardCode)
-                        return { ...current, cardCode: `${prefix}-${event.target.value}` }
-                      })}
-                      placeholder="0001"
-                      title="Usa solo números."
-                    />
-                  </label>
-                </div>
-                <h4 className="editor-section-heading">04 · Descripción e ilustración</h4>
-                <label className="editor-wide">Descripción / efecto
-                  <textarea value={draft.effect} rows={6} onChange={event => setDraft(current => ({ ...current, effect: event.target.value }))} placeholder="Escribe aquí la descripción o el efecto de la carta." required />
-                </label>
-                <label className="editor-wide">Ilustración
-                  <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={event => void handleArtUpload(event.currentTarget.files?.[0])} />
-                  <small>Imágenes hasta 15 MB; se optimizan para guardarse localmente.</small>
-                  {draft.artData && <button className="remove-art" onClick={() => setDraft(current => ({ ...current, artData: '' }))} type="button">Quitar ilustración</button>}
-                </label>
-              </div>
-              {editorError && <p className="editor-message error" role="alert">{editorError}</p>}
-              {editorNotice && <p className="editor-message success" role="status">{editorNotice}</p>}
-              <button className="primary-button save-card-button" type="submit">{editingKey ? 'GUARDAR CAMBIOS' : 'GUARDAR CARTA'}</button>
-            </form>
-
-            <aside className="editor-preview"><div className="editor-preview-inner">
-              <p className="eyebrow">VISTA PREVIA</p>
-              <CardView card={draftPreview} />
-              <span>La vista se actualiza al editar los campos.</span></div>
-            </aside>
-          </div>
-
           <div className="inspect-layout"><div><section className="saved-cards">
             <div className="saved-heading"><div><p className="eyebrow">ADMINISTRACIÓN</p><h3>Cartas base <span>{baseCards.length}</span></h3></div></div>
             <p className="empty-collection">Edita las cartas originales. Los cambios se guardan en este navegador.</p>
@@ -2394,7 +2249,7 @@ function Game() {
                 return <article className="saved-card" key={key}>
                   <CardView card={card} onClick={() => { inspectCard(card, key) }} />
                   <div className="saved-card-actions">
-                    <button type="button" onClick={() => editSavedCard({ ...card, savedKey: key })}>EDITAR</button>
+                    
                     {key.startsWith('base-created:') && <button type="button" onClick={() => deleteSavedCard({ ...card, savedKey: key })}>ELIMINAR</button>}
                     {modified && <button type="button" onClick={() => {
                       if (window.confirm(`¿Restaurar la carta original "${card.name}"?`)) {
@@ -2418,7 +2273,7 @@ function Game() {
                   <article className="saved-card" key={card.savedKey}>
                     <CardView card={card} onClick={() => { inspectCard(card, card.savedKey.startsWith('base:') || card.savedKey.startsWith('base-created:') ? card.savedKey : `custom:${card.savedKey}`) }} />
                     <div className="saved-card-actions">
-                      <button type="button" onClick={() => editSavedCard(card)}>EDITAR</button>
+                      
                       <button type="button" onClick={() => deleteSavedCard(card)}>ELIMINAR</button>
                     </div>
                   </article>
