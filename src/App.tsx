@@ -151,7 +151,9 @@ function loadCardLibrary(): CardLibrary {
     if (!Array.isArray(parsed) || !parsed.every(isSavedCard)) {
       throw new Error('El archivo local de cartas tiene un formato no válido.')
     }
-    return { cards: parsed.map(card => ({ ...card, element: normalizeElement(card.element) })), error: '' }
+    const remainingCards = parsed.filter(card => !isOfrendaFinalCard(card))
+    if (remainingCards.length !== parsed.length) gameStorage.setItem(CARD_STORAGE_KEY, JSON.stringify(remainingCards))
+    return { cards: remainingCards.map(card => ({ ...card, element: normalizeElement(card.element) })), error: '' }
   } catch (error) {
     console.error('No se pudieron cargar las cartas guardadas.', error)
     return { cards: [], error: 'No se pudieron cargar las cartas guardadas de este navegador.' }
@@ -321,6 +323,10 @@ function CardView({ card, onClick, compact = false, fullSize = false, faceDown =
 
 function normalizeCardSearch(value: string) {
   return value.toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+}
+
+function isOfrendaFinalCard(card: { name?: string; savedKey?: string }) {
+  return normalizeCardSearch(card.name ?? '') === 'ofrenda final' || card.savedKey === 'base-created:71878cc9-d1f9-4a93-af69-277800dd03e2'
 }
 
 export default function App() {
@@ -575,15 +581,15 @@ function Game() {
 
   const baseCards = useMemo(() => [
     ...CARD_POOL.map(card => savedCards.find(saved => saved.savedKey === `base:${card.id}`) ?? card).filter(card => card.destination !== 'library' && card.destination !== 'private'),
-    ...savedCards.filter(card => card.savedKey.startsWith('base-created:') && card.destination !== 'library'),
+    ...savedCards.filter(card => card.savedKey.startsWith('base-created:') && card.destination !== 'library' && !isOfrendaFinalCard(card)),
   ], [savedCards])
-  const customCards = savedCards.filter(card => card.destination !== 'private' && (card.savedKey !== 'base:10' && card.destination === 'library' || (!card.savedKey.startsWith('base:') && !card.savedKey.startsWith('base-created:'))))
+  const customCards = savedCards.filter(card => !isOfrendaFinalCard(card) && card.destination !== 'private' && (card.savedKey !== 'base:10' && card.destination === 'library' || (!card.savedKey.startsWith('base:') && !card.savedKey.startsWith('base-created:'))))
   const cardCatalog = useMemo(() => [
     ...baseCards.map(card => ({ key: card.savedKey ?? `base:${card.id}`, card })),
     ...customCards.map(card => ({ key: card.savedKey.startsWith('base:') || card.savedKey.startsWith('base-created:') ? card.savedKey : `custom:${card.savedKey}`, card })),
     ...cloudInventory.flatMap(entry => {
       const card = cardFromCloud(entry)
-      return card ? [{ key: `cloud:${entry.id}`, card }] : []
+      return card && !isOfrendaFinalCard(card) ? [{ key: `cloud:${entry.id}`, card }] : []
     }),
   ], [baseCards, customCards, cloudInventory])
   const isOwnedCard = (entry: { key: string; card: Card }) => ownedCardCount(entry.card, entry.key) > 0
