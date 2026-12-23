@@ -24,7 +24,7 @@ export async function readCardImage(file: File): Promise<Record<string, string |
     const text = data.text.replace(/\r/g, '')
     const lines = text.split('\n').map(x => x.trim()).filter(Boolean)
     const result: Record<string, string | number> = {}
-    const stats = text.match(/(?:ATK|ATQ)\s*[/.:]?\s*(\d+|\?)\s*(?:DEF|DEFENSA)\s*[/.:]?\s*(\d+|\?)/i)
+    const stats = text.match(/(?:ATK|ATQ)\s*[/.:]?\s*(\d+|\?)\s*[/|\s]*\s*(?:DEF|DEFENSA)\s*[/.:]?\s*(\d+|\?)/i)
     if (stats) {
       result.atkDisplay = stats[1]; result.defDisplay = stats[2]
       if (stats[1] !== '?') result.atk = Number(stats[1])
@@ -42,6 +42,16 @@ export async function readCardImage(file: File): Promise<Record<string, string |
     if (level && +level[1] >= 1 && +level[1] <= 12) result.level = +level[1]
     const race = text.match(/\[\s*([^\]/\n]+?)(?:\s*\/[^\]]*)?\s*\]/)
     if (race) result.race = race[1].trim()
+    // Read the printed type line rather than guessing from the effect text.
+    const typeLine = (text.match(/\[([^\]\n]+)\]/)?.[1] ?? '').toLowerCase()
+    const typeRules: [RegExp, string][] = [
+      [/p[eé]ndulo|pendulum/, 'pendulum'], [/sincron[ií]a|synchron/, 'synchro'],
+      [/fusi[oó]n|fusion/, 'fusion'], [/ritual/, 'ritual'], [/\bxyz\b/, 'xyz'],
+      [/enlace|\blink\b/, 'link'], [/efecto|effect/, 'effect'], [/normal/, 'normal'],
+      [/m[aá]gica|\bspell\b/, 'spell'], [/trampa|\btrap\b/, 'trap'],
+    ]
+    const detectedType = typeRules.find(([pattern]) => pattern.test(typeLine))
+    if (detectedType) result.cardType = detectedType[1]
     const bracketLine = lines.findIndex(x => x.includes('[') && x.includes(']'))
     if (bracketLine >= 0) {
       const body: string[] = []
