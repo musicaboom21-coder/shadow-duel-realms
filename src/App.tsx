@@ -1297,7 +1297,7 @@ function Game() {
   }
 
   useEffect(() => {
-    if (turn !== 'enemy' || winner || shuffleEffect || effectReveal || raigekiStrike) return
+    if (turn !== 'enemy' || winner || shuffleEffect || effectReveal || raigekiStrike || ofrendaSummonOpen) return
     const timer = window.setTimeout(() => {
       const nextEnemyHand = [...enemyHand, ...enemyDeck.slice(0, 1)]
       setEnemyDeck(current => current.slice(1))
