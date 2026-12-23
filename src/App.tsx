@@ -718,13 +718,7 @@ function Game() {
   const [cardLibrary, setCardLibrary] = useState<CardLibrary>(loadCardLibrary)
   const savedCards = cardLibrary.cards
   const [selectedCard, setSelectedCard] = useState<SavedCard | null>(null)
-  const [draft, setDraft] = useState<CardDraft>(createEmptyDraft)
-  const [editingKey, setEditingKey] = useState<string | null>(null)
-  const [newCardDestination, setNewCardDestination] = useState<'base' | 'library'>('library')
-  const [offerInShop, setOfferInShop] = useState(false)
-  const [offerPrice, setOfferPrice] = useState('100')
-  const [editorError, setEditorError] = useState(cardLibrary.error)
-  const [editorNotice, setEditorNotice] = useState('')
+  const [editorNotice, setEditorNotice] = useState(cardLibrary.error || '')
 
   const baseCards = useMemo(() => [
     ...CARD_POOL.map(card => savedCards.find(saved => saved.savedKey === `base:${card.id}`) ?? card).filter(card => card.destination !== 'library'),
@@ -1050,154 +1044,10 @@ function Game() {
     }
   }
 
-  async function handleArtUpload(file?: File) {
-    if (!file) return
-    try {
-      const artData = await resizeCardArt(file)
-      setDraft(current => ({ ...current, artData }))
-      setEditorError('')
-    } catch (error) {
-      console.error('No se pudo cargar la ilustración.', error)
-      setEditorError(error instanceof Error ? error.message : 'No se pudo cargar la ilustración.')
-    }
-  }
-
-  function saveDraft() {
-    const name = draft.name.trim()
-    const effect = draft.effect.trim()
-    if (!name || !effect) {
-      setEditorError('Completa el nombre y la descripción de la carta.')
-      return
-    }
-
-    const monster = isMonsterType(draft.cardType)
-    if (monster && !draft.race.trim()) {
-      setEditorError('Escribe un tipo de criatura.')
-      return
-    }
-
-    const cardCode = draft.cardCode.trim()
-    const { prefix, number } = splitCardCode(cardCode)
-    if (cardCode.includes('-') && (!/^[a-z]+$/i.test(prefix) || !/^\d+$/.test(number))) {
-      setEditorError('El código debe tener letras en la primera parte y números después del guion.')
-      return
-    }
-
-    const atk = monster ? Number(draft.atk) : 0
-    const def = monster ? Number(draft.def) : 0
-    const level = monster ? Number(draft.level) : 0
-    if (monster && (!Number.isInteger(atk) || atk < 0 || !Number.isInteger(def) || def < 0 || !Number.isInteger(level) || level < 1 || level > 12)) {
-      setEditorError('ATQ y DEF deben ser números válidos; el nivel debe estar entre 1 y 12.')
-      return
-    }
-
-    const previous = editingKey ? savedCards.find(card => card.savedKey === editingKey) : undefined
-    const base = editingKey?.startsWith('base:') ? CARD_POOL.find(card => `base:${card.id}` === editingKey) : undefined
-    if (offerInShop && (!Number.isInteger(Number(offerPrice)) || Number(offerPrice) < 1)) {
-      setEditorError('El precio debe ser un número entero mayor que cero.'); return
-    }
-    const card: SavedCard = {
-      destination: newCardDestination,
-      shopPrice: offerInShop ? Number(offerPrice) : 0,
-      id: base?.id ?? previous?.id ?? Date.now(),
-      savedKey: editingKey ?? (newCardDestination === 'base' ? `base-created:${crypto.randomUUID()}` : crypto.randomUUID()),
-      name,
-      cardType: draft.cardType,
-      template: draft.template ?? templateForType(draft.cardType),
-      element: draft.element,
-      atk,
-      def,
-      level,
-      race: monster
-        ? draft.race.trim() || 'Guardián'
-        : draft.cardType === 'spell'
-          ? SPELL_SUBTYPES[draft.spellSubtype].label
-          : TRAP_SUBTYPES[draft.trapSubtype].label,
-      effect,
-      glyph: previous?.glyph ?? base?.glyph ?? '✦',
-      cardCode: cardCode || `SR-${String(savedCards.length + 1).padStart(4, '0')}`,
-      rarity: draft.rarity,
-      artData: draft.artData || undefined,
-      spellSubtype: draft.cardType === 'spell' ? draft.spellSubtype : undefined,
-      trapSubtype: draft.cardType === 'trap' ? draft.trapSubtype : undefined,
-    }
-    const nextCards = previous
-      ? savedCards.map(saved => saved.savedKey === card.savedKey ? card : saved)
-      : [...savedCards, card]
-
-    if (persistSavedCards(nextCards)) {
-      setDraft(createEmptyDraft())
-      setEditingKey(null)
-      setNewCardDestination('library')
-      setOfferInShop(false); setOfferPrice('100')
-      setEditorNotice(previous || base ? 'Carta actualizada y guardada en este navegador.' : `Carta creada y guardada en ${newCardDestination === 'base' ? 'las cartas base del juego' : 'La Biblioteca'}.`)
-    }
-  }
-
-  function editSavedCard(card: SavedCard) {
-    setDraft({
-      name: card.name,
-      cardType: card.cardType,
-      template: card.template ?? templateForType(card.cardType),
-      element: normalizeElement(card.element),
-      level: String(card.level ?? 1),
-      race: isMonsterType(card.cardType)
-        ? card.race?.trim() || ''
-        : '',
-      atk: String(card.atk),
-      def: String(card.def),
-      effect: card.effect,
-      cardCode: card.cardCode ?? '',
-      rarity: card.rarity ?? 'Común',
-      artData: card.artData ?? '',
-      spellSubtype: card.spellSubtype ?? 'normal',
-      trapSubtype: card.trapSubtype ?? 'normal',
-    })
-    setEditingKey(card.savedKey)
-    const price = card.shopPrice ?? 0
-    setOfferInShop(price > 0); setOfferPrice(String(price || 100))
-    setNewCardDestination(card.destination ?? (card.savedKey.startsWith('base-created:') || card.savedKey.startsWith('base:') ? 'base' : 'library'))
-    setEditorError('')
-    setEditorNotice('')
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
-
   function deleteSavedCard(card: SavedCard) {
     if (!window.confirm(`¿Eliminar la carta "${card.name}" de este navegador?`)) return
     const nextCards = savedCards.filter(saved => saved.savedKey !== card.savedKey)
     if (persistSavedCards(nextCards)) setEditorNotice('Carta eliminada.')
-  }
-
-  function resetDraft() {
-    setDraft(createEmptyDraft())
-    setEditingKey(null)
-    setNewCardDestination('library')
-    setOfferInShop(false); setOfferPrice('100')
-    setEditorError('')
-    setEditorNotice('')
-  }
-
-  const draftPreview: Card = {
-    id: 0,
-    name: draft.name.trim() || 'Nombre de la carta',
-    cardType: draft.cardType,
-    template: draft.template ?? templateForType(draft.cardType),
-    element: draft.element,
-    atk: isMonsterType(draft.cardType) ? Number(draft.atk) || 0 : 0,
-    def: isMonsterType(draft.cardType) ? Number(draft.def) || 0 : 0,
-    level: isMonsterType(draft.cardType) ? Number(draft.level) || 1 : 0,
-    race: isMonsterType(draft.cardType)
-      ? draft.race.trim() || 'Tipo de criatura'
-      : draft.cardType === 'spell'
-        ? SPELL_SUBTYPES[draft.spellSubtype].label
-        : draft.race || 'Trampa normal',
-    effect: draft.effect.trim() || 'La descripción y los efectos aparecerán aquí.',
-    glyph: '✦',
-    cardCode: draft.cardCode.trim() || 'SR-PREVIEW',
-    rarity: draft.rarity,
-    artData: draft.artData || undefined,
-    spellSubtype: draft.spellSubtype,
-    trapSubtype: draft.trapSubtype,
   }
 
   function startDuel(index = stage) {
@@ -1880,7 +1730,7 @@ function Game() {
               <button className="primary-button" onClick={() => navigateTo('campaign')} type="button">ENTRAR AL MUNDO</button>
               <button className="secondary-button" onClick={() => navigateTo('duelNow')} type="button">DUELO REVANCHA</button>
               <button className="secondary-button" onClick={() => { setLibraryTab('collection'); setCardSearchText(''); navigateTo('deck') }} type="button">BIBLIOTECA</button>
-              {!playerTestMode && <button className="secondary-button editor-entry" onClick={() => { resetDraft(); navigateTo('editor') }} type="button">CREADOR DE CARTAS</button>}
+              {!playerTestMode && <button className="secondary-button editor-entry" onClick={() => { navigateTo('editor') }} type="button">CREADOR DE CARTAS</button>}
               <button className="secondary-button editor-entry" onClick={() => navigateTo('store')} type="button">TIENDA</button>
             </div>
           </div>
@@ -2239,9 +2089,10 @@ function Game() {
                 })}
             </div>
           </section>}
+          {editorNotice && <p role="status">{editorNotice}</p>}
           <div className="inspect-layout"><div><section className="saved-cards">
             <div className="saved-heading"><div><p className="eyebrow">ADMINISTRACIÓN</p><h3>Cartas base <span>{baseCards.length}</span></h3></div></div>
-            <p className="empty-collection">Edita las cartas originales. Los cambios se guardan en este navegador.</p>
+            <p className="empty-collection">Consulta las cartas originales del juego.</p>
             <div className="saved-grid">
               {baseCards.map(card => {
                 const key = card.savedKey ?? `base:${card.id}`
@@ -2254,7 +2105,6 @@ function Game() {
                     {modified && <button type="button" onClick={() => {
                       if (window.confirm(`¿Restaurar la carta original "${card.name}"?`)) {
                         if (persistSavedCards(savedCards.filter(saved => saved.savedKey !== key))) {
-                          resetDraft()
                           setEditorNotice('Carta base restaurada.')
                         }
                       }
@@ -2267,7 +2117,7 @@ function Game() {
           <section className="saved-cards">
             <div className="saved-heading"><div><p className="eyebrow">TU COLECCIÓN</p><h3>Cartas guardadas <span>{customCards.length}</span></h3></div></div>
             {customCards.length === 0
-              ? <p className="empty-collection">Todavía no has guardado cartas. Crea una arriba para verla aquí.</p>
+              ? <p className="empty-collection">Todavía no has guardado cartas.</p>
               : <div className="saved-grid">
                 {customCards.map(card => (
                   <article className="saved-card" key={card.savedKey}>
