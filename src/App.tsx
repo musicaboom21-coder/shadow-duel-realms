@@ -842,12 +842,21 @@ function Game() {
         name: adminUploadName.trim(), cardType: adminUploadType, fullCardImage: art,
         destination: adminDestination === 'store' ? 'private' : adminDestination,
       }
+      const priorListing = cloudMarketplace.find(item => item.created_by === cloudUserId && item.card_data.savedKey === card.savedKey)
       if (adminDestination === 'store') {
         if (cloudStatus !== 'ready') throw new Error('Conecta Supabase para publicar en la tienda compartida.')
         const image = file ?? await (await fetch(art)).blob().then(blob => new File([blob], 'carta.' + (blob.type.split('/')[1] || 'png'), { type: blob.type }))
         const { fullCardImage: _image, artData: _art, ...metadata } = card
-        const listing = await publishCloudCard(metadata, image, price)
-        setCloudMarketplace(current => [listing, ...current])
+        const listing = priorListing && !file
+          ? await updateOwnCloudCard(priorListing.id, metadata, price)
+          : await publishCloudCard(metadata, image, price)
+        if (priorListing && file) await removeOwnCloudCard(priorListing.id)
+        setCloudMarketplace(current => [listing, ...current.filter(item => item.id !== listing.id && item.id !== priorListing?.id)])
+      }
+      if (adminDestination !== 'store' && priorListing) {
+        if (cloudStatus !== 'ready') throw new Error('Conecta Supabase para retirar la publicación de la tienda.')
+        await removeOwnCloudCard(priorListing.id)
+        setCloudMarketplace(current => current.filter(item => item.id !== priorListing.id))
       }
       const next = [...savedCards.filter(c => c.savedKey !== card.savedKey), card]
       if (!persistSavedCards(next)) return
@@ -1535,7 +1544,10 @@ function Game() {
                 <select value={adminCardKey} onChange={e => {
                   const key = e.target.value; setAdminCardKey(key); setAdminUploadFile(null)
                   const c = savedCards.find(x => x.savedKey === key)
-                  setAdminUploadName(c?.name ?? ''); setAdminUploadType(c?.cardType ?? 'normal'); setAdminDestination(c?.destination ?? 'private')
+                  setAdminUploadName(c?.name ?? ''); setAdminUploadType(c?.cardType ?? 'normal')
+                  const listing = cloudMarketplace.find(item => item.created_by === cloudUserId && item.card_data.savedKey === key)
+                  setAdminDestination(listing ? 'store' : c?.destination ?? 'private')
+                  setAdminPrice(String(listing?.price ?? 100))
                 }}><option value="">Nueva carta</option>
                   {savedCards.filter(c => c.savedKey.startsWith('base-created:')).map(c => <option key={c.savedKey} value={c.savedKey}>{c.name} · {c.destination ?? 'base'}</option>)}
                 </select>
@@ -1551,7 +1563,7 @@ function Game() {
               {adminDestination === 'store' && <label>Precio en monedas<input type="number" min="1" value={adminPrice} onChange={e => setAdminPrice(e.target.value)} /></label>}
               <button type="button" disabled={adminUploadBusy} onClick={() => void saveAdminUpload()}>GUARDAR CARTA</button>
               <p role="status">{adminNotice}</p>
-              <small>Para retirar una publicación de la tienda, usa la sección de publicaciones propias de la tienda. Cambiar la copia local no retira la publicación.</small>
+              <small>Selecciona una carta guardada para cambiar su destino. Al salir de la tienda se retira la publicación; las copias compradas se conservan.</small>
             </details>
             <details className="admin-editor"><summary>DECK DE INICIO</summary>
               <p>Selecciona las cartas que recibirán los jugadores nuevos al iniciar el juego. Los decks ya guardados no se modifican.</p>
