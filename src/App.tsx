@@ -836,7 +836,7 @@ function Game() {
       const { artData: _artData, ...metadata } = selected.card
       // OCR is advisory: only recognized fields are copied, never the image itself.
       if (ocrResult) {
-        const fields = ['atk','def','atkDisplay','defDisplay','cardCode','codePrefix','serial','edition','race','level'] as const
+        const fields = ['atk','def','atkDisplay','defDisplay','cardCode','codePrefix','serial','edition','race','level','effect','element'] as const
         for (const field of fields) {
           const value = ocrResult[field]
           if (value !== undefined) Object.assign(metadata, { [field]: value })
