@@ -1076,6 +1076,14 @@ function Game() {
   function fusionMaterialRequirements(card: DuelCard): string[] {
     return (card.effect || '').split('.')[0].split('+').map(part => part.trim().replace(/^["“”']|["“”']$/g, '')).filter(Boolean)
   }
+  function isFusionMaterialEligible(target: DuelCard, material: DuelCard): boolean {
+    return fusionMaterialRequirements(target).some(requirement => {
+      const attribute = requirement.match(/^1\s+monstruo\s+de\s+(LUZ|OSCURIDAD|FUEGO|AGUA|TIERRA|VIENTO)$/i)
+      return attribute
+        ? normalizeCardSearch(material.element) === normalizeCardSearch(attribute[1])
+        : normalizeCardSearch(material.name) === normalizeCardSearch(requirement)
+    })
+  }
   function isValidFusionMaterialSet(target: DuelCard, materials: DuelCard[]): boolean {
     const requirements = fusionMaterialRequirements(target)
     if (!requirements.length || materials.length !== requirements.length) return false
@@ -2204,14 +2212,14 @@ function Game() {
                   <div className="fusion-position-choice">
                     <h3>Elige la posición de invocación:</h3>
                     <button type="button" disabled={!fusionMaterialsValid || playerField.filter(c => !fusionMaterials.includes(c.boardId)).length >= 5} onClick={() => completePolymerization('attack')}>INVOCAR EN ATAQUE</button>
-                    <button type="button" disabled={!fusionMaterials.length || playerField.filter(c => !fusionMaterials.includes(c.boardId)).length >= 5} onClick={() => completePolymerization('defense')}>INVOCAR EN DEFENSA</button>
+                    <button type="button" disabled={!fusionMaterialsValid || playerField.filter(c => !fusionMaterials.includes(c.boardId)).length >= 5} onClick={() => completePolymerization('defense')}>INVOCAR EN DEFENSA</button>
                   </div>
                   <div className="fusion-result-preview">
                     <CardView card={fusionTarget} compact onClick={() => setFusionInspect(fusionTarget)} />
                   </div>
                 </div>
-                <h3>Monstruos disponibles para la fusión</h3>
-                <div className="deck-card-grid">{fusionCandidates.filter(card => !fusionMaterials.includes(card.boardId)).map(card => <article className="deck-card-item" key={card.boardId}>
+                <h3>Materiales permitidos para esta Fusión</h3>
+                <div className="deck-card-grid">{fusionCandidates.filter(card => !fusionMaterials.includes(card.boardId) && !!fusionTarget && isFusionMaterialEligible(fusionTarget, card)).map(card => <article className="deck-card-item" key={card.boardId}>
                   <CardView card={card} compact onClick={() => setFusionInspect(card)} />
                   <p>{playerHand.some(c => c.boardId === card.boardId) ? 'Mano' : 'Campo'}</p>
                   <button type="button" onClick={() => setFusionMaterials(current => current.includes(card.boardId) ? current.filter(id => id !== card.boardId) : [...current, card.boardId])}>{fusionMaterials.includes(card.boardId) ? 'QUITAR MATERIAL' : 'USAR MATERIAL'}</button>
