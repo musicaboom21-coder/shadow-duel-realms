@@ -1117,7 +1117,7 @@ function Game() {
   const availableFusionTargets = playerFusion.filter(card => hasCompleteFusionMaterials(card))
   function canActivatePolymerization(): boolean { return availableFusionTargets.length > 0 }
   function canActivateCardEffect(card: DuelCard): boolean {
-    const name = normalizeCardSearch(card.name).replace(/\\s/g, '')
+    const name = normalizeCardSearch(card.name).replace(/\s/g, '')
     if (card.cardType === 'spell' && name === 'polimerizacion') return canActivatePolymerization()
     if (name === 'ofrendafinal') return playerLp > 500
     return true
