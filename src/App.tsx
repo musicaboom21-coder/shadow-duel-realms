@@ -24,16 +24,6 @@ type TrapSubtype = 'normal' | 'continuous' | 'counter'
 
 type TemplateKey = 'normal' | 'effect' | 'fusion' | 'ritual' | 'synchro' | 'dark-synchro' | 'link' | 'slifer' | 'ra' | 'obelisk' | 'spell' | 'trap'
 
-const TEMPLATE_FILES: Record<TemplateKey, string> = {
-  normal: 'normal.jpeg', effect: 'efecto.jpeg', fusion: 'fusion.jpeg', ritual: 'ritual.jpeg',
-  synchro: 'sincronia.jpeg', 'dark-synchro': 'sincronia oscura.jpeg', link: 'enlace.jpeg',
-  slifer: 'dios egipcio slifer.jpeg', ra: 'dios egipcio ra.jpeg', obelisk: 'dios egipcio obelisco.jpeg',
-  spell: 'mgica.jpeg', trap: 'trampa.jpeg',
-}
-function templateForType(type: CardType): TemplateKey | undefined {
-  return type in TEMPLATE_FILES ? type as TemplateKey : undefined
-}
-
 type Card = {
   id: number
   name: string
@@ -310,24 +300,6 @@ function CardView({ card, onClick, compact = false, fullSize = false, faceDown =
     </button>
   }
 
-  const template = card.template ?? templateForType(card.cardType)
-  if (template) {
-    const monster = isMonsterType(card.cardType)
-    const count = Math.max(1, Math.min(12, card.level ?? 1))
-    const pos = (left: string, top: string, width: string, height: string) => ({ position: 'absolute' as const, left, top, width, height })
-    return <button className={`card template-card ${compact ? 'compact' : ''} ${fullSize ? 'full-size' : ''}`} disabled={disabled} onClick={onClick} type="button" aria-label={card.name}
-      style={{ position: 'relative', display: 'block', width: '100%', aspectRatio: '1388 / 2026', height: 'auto', padding: 0, border: 0, overflow: 'hidden', background: 'transparent', containerType: 'inline-size', color: '#17110c', textAlign: 'left' }}>
-      <img src={`${import.meta.env.BASE_URL}plantillas/${encodeURIComponent(TEMPLATE_FILES[template])}`} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'fill' }} />
-      <span style={{ ...pos('7%', '5.2%', '77%', '6%'), fontFamily: 'Georgia, serif', fontWeight: 700, fontSize: '5.2cqw', whiteSpace: 'nowrap', overflow: 'hidden' }}>{card.name}</span>
-      {monster && <span aria-label={`Atributo: ${card.element}`} title={card.element} style={{ ...pos('86%', '4.7%', '8.5%', '5.8%'), display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '50%', background: `radial-gradient(circle at 35% 25%, #ffffffaa, transparent 55%), ${ELEMENT_COLORS[card.element]}`, border: '0.35cqw solid #32291e', boxSizing: 'border-box', color: card.element === 'Divinidad' || card.element === 'Luz' ? '#292016' : '#fff8e9', fontSize: '4.2cqw', fontWeight: 700, lineHeight: 1, textShadow: '0 0.15cqw 0.2cqw #0008' }}>{ELEMENT_SYMBOLS[card.element]}</span>}
-      {monster && <span style={{ ...pos('8%', '13%', '84%', '5%'), display: 'flex', justifyContent: template === 'dark-synchro' ? 'flex-start' : 'flex-end', gap: '0.6cqw', fontSize: '3.8cqw' }}>{Array.from({ length: count }, (_, i) => <i key={i} style={{ color: '#ffca37', fontStyle: 'normal' }}>★</i>)}</span>}
-      {card.artData && <img src={card.artData} alt="" style={{ ...pos('10%', '19%', '80%', '55%'), objectFit: 'cover' }} />}
-      <span style={{ ...pos('8%', '76%', '84%', '15%'), fontFamily: 'Georgia, serif', fontSize: '2.8cqw', lineHeight: 1.15, overflow: 'hidden', whiteSpace: 'pre-wrap' }}>
-        <b>{monster ? `[${card.race || 'Tipo de criatura'}]` : card.cardType === 'spell' ? SPELL_SUBTYPES[card.spellSubtype ?? 'normal'].label : TRAP_SUBTYPES[card.trapSubtype ?? 'normal'].label}</b><br />{card.effect}
-      </span>
-      {monster && <span style={{ ...pos('48%', '92%', '44%', '4%'), fontSize: '3.5cqw', fontWeight: 700, textAlign: 'right', whiteSpace: 'nowrap' }}>ATK/{card.atk} DEF/{card.def}</span>}
-    </button>
-  }
   const isMonster = isMonsterType(card.cardType)
   const stars = card.level ?? Math.max(1, Math.ceil(card.atk / 700))
   const elementSymbols = ELEMENT_SYMBOLS
