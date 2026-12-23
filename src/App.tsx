@@ -2252,7 +2252,7 @@ function Game() {
           <aside className="player-sidebar">
             <div className="player-duel-profile">
               <div className="player-avatar" aria-label="Avatar del jugador">♙</div>
-              <span>DUELISTA · JUGADOR</span><b>Tu duelista</b>
+              <span>DUELISTA · JUGADOR</span><b>{JSON.parse(localStorage.getItem('shadow-hero') ?? '{}').name || 'Tu duelista'}</b>
               <div className="rival-duel-stats"><strong>{playerLp.toLocaleString()} LP</strong><div className="life-bar"><i style={{ width: `${playerLp / 80}%` }} /></div><span>MANO: {playerHand.length} CARTAS</span><span>MAZO: {playerDeck.length} CARTAS</span><div className="grave-pile"><b>CEMENTERIO</b><span>{playerGraveyard.length} cartas</span><small>{playerGraveyard.slice(-2).map(card => card.name).join(' · ') || 'Vacío'}</small></div></div>
             </div>
             <div className="duel-deck-stack" aria-label="Tu mazo"><span>MAZO</span><div className="card card-back" /></div>

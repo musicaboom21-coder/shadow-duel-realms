@@ -1,0 +1,47 @@
+.intro { position:fixed;inset:0;z-index:1000;overflow:hidden;background:#07060f;color:#f2ead8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font-family:Georgia,serif; }
+.intro h1 { font-family:Cinzel,Georgia,serif;font-size:clamp(28px,5vw,56px);margin:0;text-align:center;text-shadow:0 0 30px #a45cff; }
+.intro button { font:inherit;color:inherit;cursor:pointer;background:#1a1530;border:1px solid #9c8052;padding:10px 20px; }
+.intro input { font:inherit;padding:8px;background:#141028;color:inherit;border:1px solid #9c8052; }
+.intro-select { overflow-y:auto;justify-content:safe center;padding:20px 0; }
+.intro-heroes { display:flex;flex-wrap:wrap;justify-content:center;gap:12px; }
+.intro .intro-heroes button { width:150px;display:grid;gap:4px;border-color:#3b3558;transition:.25s; }
+.intro .intro-heroes button[aria-pressed=true] { border-color:var(--c);box-shadow:0 0 30px var(--c);translate:0 -10px; }
+.intro-figure { width:100%;height:100%;max-height:100%; }
+.intro-figure .body { fill:#17132b;stroke:var(--c);stroke-width:3; }
+.intro-figure .face { fill:#05040a; }
+.intro-figure .eye { stroke:var(--c);stroke-width:4;fill:none; }
+.intro-figure .gem { fill:var(--c); }
+.intro-heroes .intro-figure { height:150px; }
+.intro-stage,.intro-bg,.intro video { position:absolute;inset:0;width:100%;height:100%;object-fit:cover; }
+.intro-bg { animation:zoom 14s ease-out both; }
+.scene-1 .drawn { background:linear-gradient(90deg,#05040a 14%,transparent 40% 60%,#05040a 86%),linear-gradient(#121a38,#2b2148 70%,#08070f 70%); }
+.scene-2 .drawn { background:linear-gradient(#3a1a4f,#d9702c 70%,#8a5320 70%,#2b1808); }
+.scene-3 .drawn,.scene-4 .drawn { background:repeating-conic-gradient(from 0deg at 50% 55%,#3d1d70 0 6deg,#12091f 6deg 12deg); }
+.scene-5 .drawn { background:radial-gradient(circle at 50% 30%,#8a1538,#14051a 45%,#030206); }
+.drawn i { position:absolute;left:calc(var(--x) * 1%);top:-40px;width:2px;height:28px;background:#9db7ff66;animation:fall 1s calc(var(--d) * -1s) linear infinite; }
+.scene-2 .drawn i,.scene-5 .drawn i { width:4px;height:4px;border-radius:50%;background:#ffd772;box-shadow:0 0 10px #ffb52e;animation-duration:6s;animation-direction:reverse; }
+.sun { position:absolute;left:50%;top:22%;width:150px;aspect-ratio:1;border-radius:50%;background:#ffe39a;box-shadow:0 0 90px 40px #ffb52e;translate:-50%;animation:zoom 8s both; }
+.pyramid { position:absolute;bottom:30%;width:46vw;height:34vh;clip-path:polygon(50% 0,100% 100%,0 100%);background:linear-gradient(90deg,#6b3d17 50%,#3b210d 50%); }
+.pyramid.a { left:4%; } .pyramid.b { right:0;scale:.7;transform-origin:bottom; }
+.intro-cast { position:absolute;inset:8% 6% 24%;display:flex;justify-content:space-between;align-items:flex-end; }
+.intro-cast > div { width:min(34vw,300px);height:100%;filter:brightness(.55);transition:.3s; }
+.intro-cast > div.talking { filter:brightness(1.3);scale:1.06; }
+.intro-cast > div:first-child { animation:enter-left .5s; }
+.intro-fx { position:absolute;inset:0;pointer-events:none; }
+.flash .intro-fx { background:#fff;animation:flash .6s forwards; }
+.hit .intro-fx { background:#ff2448;animation:flash .5s forwards; }
+.hit,.shatter { animation:shake .5s; }
+.shatter .intro-fx { background:conic-gradient(from 20deg,#fff 0 1deg,transparent 1deg 50deg,#fff 50deg 51deg,transparent 51deg 130deg,#fff 130deg 131deg,transparent 131deg 200deg,#fff 200deg 202deg,transparent 202deg 285deg,#fff 285deg 286deg,transparent 286deg);animation:flash 2.2s forwards; }
+.intro-dialog { position:absolute;left:50%;translate:-50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(760px,94%);min-height:120px;padding:14px 20px;background:#0b0918e8;border:1px solid #9c8052;box-sizing:border-box;font-size:18px; }
+.intro-dialog p { margin:8px 0;line-height:1.5; }
+.intro .intro-dialog button { display:block;margin-left:auto;font-size:13px;padding:5px 14px; }
+.intro .intro-skip { position:absolute;top:14px;right:14px; }
+.intro-lp { position:absolute;top:70px;display:flex;gap:30px;font-size:20px;text-shadow:0 2px 8px #000; }
+.intro-title h1 { animation:title 1.6s both; }
+@keyframes zoom { from { scale:1.15; } }
+@keyframes fall { to { translate:-30px 110vh; } }
+@keyframes flash { from { opacity:.9; } to { opacity:0; } }
+@keyframes shake { 20%,60% { translate:-14px 5px; } 40%,80% { translate:14px -5px; } }
+@keyframes enter-left { from { translate:-60px;opacity:0; } }
+@keyframes title { from { scale:2;opacity:0;filter:blur(14px); } }
+@media (prefers-reduced-motion:reduce) { .intro * { animation:none!important; } .intro-fx { display:none; } }

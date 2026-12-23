@@ -1,3 +1,4 @@
+import Intro from './Intro.tsx'
 import { Component, StrictMode, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
@@ -19,6 +20,6 @@ class StartupBoundary extends Component<{ children: ReactNode }, { error: Error 
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <StartupBoundary><App /></StartupBoundary>
+    <StartupBoundary><><App /><Intro /></></StartupBoundary>
   </StrictMode>,
 )
