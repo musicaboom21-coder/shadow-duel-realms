@@ -1926,6 +1926,15 @@ function Game() {
                           <CardView card={card} compact onClick={() => inspectCard(card, key)} />
                           <small>Posees: {ownedCardCount(card, key)}</small>
                           <button type="button" onClick={() => setDeckCardPrompt({ card, key, add: true })}>GESTIONAR CARTA</button>
+                          {normalizeCardSearch(card.name) === 'ofrenda final' && (
+                            <button type="button" onClick={() => {
+                              if (!window.confirm('¿Retirar Ofrenda Final de Mis cartas en este navegador?')) return
+                              const blocked = Array.from(new Set([...blockedCardKeys, key]))
+                              gameStorage.setItem('shadow-blocked-cards', JSON.stringify(blocked))
+                              setBlockedCardKeys(blocked)
+                              setActiveDeckKeys(current => current.filter(k => k !== key))
+                            }}>RETIRAR OFRENDA FINAL</button>
+                          )}
                         </article>
                       ))}
                     </div>
