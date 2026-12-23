@@ -1648,3 +1648,43 @@ button.card.original-card:hover { filter: none; }
   margin-top:18px;
   gap:14px;
 }
+
+
+/* Starter deck controls: separate the base-deck menu from sorting and card rows. */
+.starter-base-menu {
+  width:100%;
+  box-sizing:border-box;
+  margin:8px 0 22px;
+  padding:14px 16px;
+  border:1px solid #756344;
+  border-radius:10px;
+  background:#191a23;
+}
+.starter-base-menu summary {
+  cursor:pointer;
+  color:#eee4ce;
+  font-weight:700;
+  letter-spacing:.04em;
+  padding:4px 0;
+}
+.starter-base-menu p {
+  margin:14px 0;
+  line-height:1.55;
+  color:#c9c0ad;
+}
+.starter-base-menu button {
+  margin:4px 0 2px;
+  padding:10px 16px;
+  background:#292a36;
+  color:#eee4ce;
+  border:1px solid #92794e;
+  border-radius:6px;
+  cursor:pointer;
+}
+.admin-subscreen .admin-deck > label:last-of-type {
+  margin-top:20px;
+  margin-bottom:22px;
+}
+.admin-subscreen .admin-deck-row:first-of-type {
+  margin-top:12px;
+}
