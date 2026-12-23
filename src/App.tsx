@@ -330,7 +330,7 @@ export default function App() {
 }
 
 function CardFrameDraft() {
-  const card = CARD_POOL[1] ?? { id: 0, name: 'Vista de prueba', cardType: 'normal' as CardType, element: 'Luz' as Element, atk: 0, def: 0, glyph: '✦', effect: '' }
+  const card: Card = CARD_POOL[1] ?? { id: 0, name: 'Vista de prueba', cardType: 'normal' as CardType, element: 'Luz' as Element, atk: 0, def: 0, glyph: '✦', effect: '' }
   const [original, setOriginal] = useState(false)
   const stars = card.level ?? Math.max(1, Math.ceil(card.atk / 700))
   return <main className="frame-draft-page">
