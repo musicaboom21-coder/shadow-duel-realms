@@ -1495,14 +1495,17 @@ function Game() {
               <p>Selecciona las cartas que recibirán los jugadores nuevos al iniciar el juego. Los decks ya guardados no se modifican.</p>
               <button type="button" onClick={() => { setStarterDraft([...starterDeckKeys]); setStarterUseBase(false); setStarterCardSearch(''); setStarterCardSort('name'); setEditingStarter(true); setStarterNotice('Editando deck de inicio.') }}>EDITAR DECK DE INICIO</button>
               {editingStarter && <>
-                <label><input type="checkbox" checked={starterUseBase} onChange={e => { setStarterUseBase(e.target.checked); if (e.target.checked) setStarterDraft(baseCards.map(c => c.savedKey ?? `base:${c.id}`).filter(k => k !== 'base:10')) }} /> Usar deck base</label>
-              {starterUseBase ? <p>Actualmente utiliza el deck base. Desmarca la casilla para personalizarlo.</p> : <div className="admin-deck">
-                <p>Cartas del deck principal: {starterDraft.filter(k => cardCatalog.find(e => e.key === k)?.card.cardType !== 'fusion').length} · Fusiones: {starterDraft.filter(k => cardCatalog.find(e => e.key === k)?.card.cardType === 'fusion').length}/10 (mazo separado)</p>
+                <label><input type="checkbox" checked={starterUseBase} onChange={e => { setStarterUseBase(e.target.checked); if (e.target.checked) setStarterDraft(baseCards.map(c => c.savedKey ?? `base:${c.id}`).filter(k => k !== 'base:10')) }} /> DECK BASE DEL OPONENTE</label>
+              {starterUseBase ? <p>Actualmente utiliza el deck base. Desmarca la casilla para personalizarlo.</p> : <div className="admin-deck opponent-deck-list">
+                <div className="opponent-deck-counts">
+                  <p>DECK PRINCIPAL: {adminDraft.deck.filter(k => cardCatalog.find(e => e.key === k)?.card.cardType !== 'fusion').length}</p>
+                  <p>DECK FUSIONES: {adminDraft.deck.filter(k => cardCatalog.find(e => e.key === k)?.card.cardType === 'fusion').length}/10</p>
+                </div>
                 <button type="button" onClick={() => setStarterDraft([])}>Vaciar deck</button>
-                <label>Buscar por nombre o serial
+                <label className="opponent-deck-search">Buscar por nombre o serial
                   <input type="search" placeholder="Nombre o serial de la carta" value={starterCardSearch} onChange={e => setStarterCardSearch(e.target.value)} />
                 </label>
-                <label>Ordenar cartas
+                <label className="opponent-deck-sort">Ordenar cartas
                   <select value={starterCardSort} onChange={e => setStarterCardSort(e.target.value)}>
                     <option value="name">Nombre: A–Z</option>
                     <option value="attack">Ataque: mayor a menor</option>
@@ -1584,9 +1587,9 @@ function Game() {
                 {cardCatalog.map(({ key, card }) => <option key={key} value={key}>{card.name}</option>)}
               </select></label>
               {adminDraft.bestCardKey && cardCatalog.find(e => e.key === adminDraft.bestCardKey) && <div className="admin-best-card-preview"><CardView card={cardCatalog.find(e => e.key === adminDraft.bestCardKey)!.card} fullSize onClick={() => setSelectedCard(cardCatalog.find(e => e.key === adminDraft.bestCardKey)!.card)} /></div>}
-              <h3>DECK DEL OPONENTE</h3>
+              <h3 className="opponent-deck-heading">DECK DEL OPONENTE</h3>
               <p>Selecciona las cartas que tendrá este oponente. Usa + para agregar copias y − para quitarlas.</p>
-              <label><input type="checkbox" checked={adminDraft.deck === null} onChange={e => setAdminDraft({ ...adminDraft, deck: e.target.checked ? null : baseCards.map(c => c.savedKey ?? `base:${c.id}`) })} /> Usar deck base</label>
+              <label className="opponent-base-toggle"><input type="checkbox" checked={adminDraft.deck === null} onChange={e => setAdminDraft({ ...adminDraft, deck: e.target.checked ? null : baseCards.map(c => c.savedKey ?? `base:${c.id}`) })} /> Usar deck base</label>
               {adminDraft.deck === null ? <p>Actualmente utiliza el deck base. Desmarca la casilla para personalizarlo.</p> : <div className="admin-deck">
                 <p>Cartas del deck principal: {adminDraft.deck.filter(k => cardCatalog.find(e => e.key === k)?.card.cardType !== 'fusion').length} · Fusiones: {adminDraft.deck.filter(k => cardCatalog.find(e => e.key === k)?.card.cardType === 'fusion').length}/10 (mazo separado)</p>
                 <button type="button" onClick={() => setAdminDraft({ ...adminDraft, deck: [] })}>Vaciar deck</button>
