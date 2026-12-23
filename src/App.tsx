@@ -1048,7 +1048,7 @@ function Game() {
       setLog('Tus cinco espacios de mágicas y trampas están ocupados.')
       return
     }
-    setPlayerBackrow(current => [...current, { ...card, faceDown: true }])
+    setPlayerBackrow(current => [...current, { ...card, faceDown: true, positionTurn: playerTurnNumber }])
     setPlayerHand(current => current.filter(item => item.boardId !== card.boardId))
     setLog(`${card.name} fue colocada boca abajo en la zona de mágicas y trampas.`)
   }
@@ -1095,6 +1095,22 @@ function Game() {
     }
     return remaining.length === 0
   }
+  function hasCompleteFusionMaterials(target: DuelCard): boolean {
+    const requirements = fusionMaterialRequirements(target)
+    if (!requirements.length) return false
+    const available = fusionCandidates.filter(material => isFusionMaterialEligible(target, material))
+    if (available.length < requirements.length) return false
+    function matchNext(index: number, remaining: DuelCard[]): boolean {
+      if (index >= requirements.length) return true
+      for (let i = 0; i < remaining.length; i++) {
+        if (!isFusionMaterialEligible({ ...target, effect: requirements[index] }, remaining[i])) continue
+        if (matchNext(index + 1, [...remaining.slice(0, i), ...remaining.slice(i + 1)])) return true
+      }
+      return false
+    }
+    return matchNext(0, available)
+  }
+  const availableFusionTargets = playerFusion.filter(card => hasCompleteFusionMaterials(card))
   const selectedFusionMaterials = fusionCandidates.filter(c => fusionMaterials.includes(c.boardId))
   const fusionMaterialsValid = !!fusionTarget && isValidFusionMaterialSet(fusionTarget, selectedFusionMaterials)
   function completePolymerization(position: "attack" | "defense") {
@@ -1174,6 +1190,10 @@ function Game() {
     if (isOfrendaFinal && playerLp <= 500) { setLog('Necesitas más de 500 PV para activar Ofrenda Final.'); return }
     if (turn !== 'player' && card.cardType !== 'trap') return
     if (turn === 'player' && phase !== 'Preparación' && phase !== 'Batalla') return
+    if (card.cardType === 'spell' && card.faceDown && (card.positionTurn ?? playerTurnNumber) >= playerTurnNumber) {
+      setLog('Una Mágica normal colocada boca abajo solo puede activarse a partir de tu siguiente turno.')
+      return
+    }
 
     setPlayerBackrow(current => current.map(item => item.boardId === card.boardId ? { ...item, faceDown: false } : item))
     revealEffect(card, () => {
@@ -2191,14 +2211,15 @@ function Game() {
             <section className="deck-card-dialog fusion-dialog" style={{ transform: `translateY(${fusionOffset}px)` }} role="dialog" aria-modal="true" aria-label="Tu mazo de fusión">
               <div className="fusion-drag-handle" onPointerDown={e => { if (e.button !== 0) return; fusionDrag.current = { y: e.clientY, offset: fusionOffset }; e.currentTarget.setPointerCapture(e.pointerId) }} onPointerMove={e => { if (fusionDrag.current) setFusionOffset(Math.max(-window.innerHeight * .3, Math.min(window.innerHeight * .3, fusionDrag.current.offset + e.clientY - fusionDrag.current.y))) }} onPointerUp={() => { fusionDrag.current = null }} onPointerCancel={() => { fusionDrag.current = null }}></div>
               <h2 className="fusion-external-title">{fusionChoice ? 'Selecciona un monstruo de fusión' : 'Tu mazo de fusión'}</h2>
+              {fusionChoice && !fusionTarget && availableFusionTargets.length === 0 && <p>No puedes invocar por Fusión todavía: no tienes todos los materiales requeridos en tu mano o en el campo.</p>}
               {fusionChoice && !fusionTarget && <button type="button" className="fusion-back-button" onClick={() => { setFusionView(false); setFusionChoice(false); setFusionTarget(null); setFusionMaterials([]); setFusionInspect(null); setFusionOffset(0) }}>ATRÁS</button>}
-              {!fusionTarget && <div className="deck-card-grid">{playerFusion.map(card => <article className="deck-card-item" key={card.boardId}>
+              {!fusionTarget && <div className="deck-card-grid">{(fusionChoice ? availableFusionTargets : playerFusion).map(card => <article className="deck-card-item" key={card.boardId}>
                 <CardView card={card} compact onClick={() => setFusionInspect(card)} />
                 {fusionChoice && <button type="button" onClick={() => { setFusionTarget(card); setFusionMaterials([]); setFusionInspect(null) }}>SELECCIONAR FUSIÓN</button>}
               </article>)}</div>}
               {fusionChoice && fusionTarget && <div className="fusion-material-panel">
                 <h3>Materiales para {fusionTarget.name}</h3>
-                <p>Selecciona los monstruos de tu mano o campo que requiere esta Fusión.</p>
+                <p>Selecciona únicamente los materiales exactos indicados en esta carta, disponibles en tu mano o en el campo.</p>
                 <div className="fusion-invocation-summary">
                   <div className="fusion-selected-materials">
                     {fusionCandidates.filter(card => fusionMaterials.includes(card.boardId)).map(card => <div key={card.boardId}>
