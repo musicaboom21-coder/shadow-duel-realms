@@ -1526,7 +1526,6 @@ function Game() {
                   <span>{starterDraft.filter(k => k === key).length}</span>
                   <button type="button" aria-label={`Agregar ${card.name}`} disabled={card.cardType === 'fusion' && starterDraft.filter(k => cardCatalog.find(e => e.key === k)?.card.cardType === 'fusion').length >= 10} onClick={() => setStarterDraft([...starterDraft, key])}>+</button>
                 </div>)}
-              }
                 <button type="button" onClick={() => {
                   const next = starterDraft.filter(key => key !== 'base:10')
                   gameStorage.setItem('shadow-starter-deck', JSON.stringify(next));
