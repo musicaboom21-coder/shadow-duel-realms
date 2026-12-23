@@ -17,5 +17,23 @@
     "glyph": "✦",
     "fullCardImage": "/cards/Mago Oscuro .jpeg",
     "shopPrice": 10000
+  },
+  {
+    "id": 1002,
+    "name": "Dragón Meteoro Negro",
+    "cardType": "fusion",
+    "element": "Oscuridad",
+    "race": "Dragón",
+    "level": 8,
+    "atk": 3500,
+    "def": 2000,
+    "effect": "«Dragón Negro de Ojos Rojos» + «Dragón Meteoro»",
+    "rarity": "",
+    "cardCode": "JHA1-00004",
+    "codePrefix": "JHA1",
+    "serial": "90660762",
+    "edition": "1ª Edición",
+    "glyph": "✦",
+    "fullCardImage": "/cards/Dragón Meteoro Negro.jpeg"
   }
 ]
