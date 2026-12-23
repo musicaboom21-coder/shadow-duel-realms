@@ -42,6 +42,15 @@ export async function readCardImage(file: File): Promise<Record<string, string |
     if (level && +level[1] >= 1 && +level[1] <= 12) result.level = +level[1]
     const race = text.match(/\[\s*([^\]/\n]+?)(?:\s*\/[^\]]*)?\s*\]/)
     if (race) result.race = race[1].trim()
+    const bracketLine = lines.findIndex(x => x.includes('[') && x.includes(']'))
+    if (bracketLine >= 0) {
+      const body: string[] = []
+      for (const line of lines.slice(bracketLine + 1)) {
+        if (/(?:ATK|ATQ|DEF|\b\d{8}\b)/i.test(line)) break
+        if (!/^[A-Z0-9]{2,6}[-–][A-Z0-9]{2,8}$/i.test(line)) body.push(line)
+      }
+      if (body.length) result.effect = body.join(' ')
+    }
     // Preserve the recognized text for review, without replacing the original card image.
     if (lines.length) result.ocrText = lines.join('\n')
     return result
