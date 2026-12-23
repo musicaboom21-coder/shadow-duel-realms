@@ -1490,6 +1490,7 @@ function Game() {
             <button className="secondary-button" type="button" onClick={openCampaignAdmin}>EDITAR CAMPAÑA</button>
             <button className="secondary-button" type="button" onClick={() => setAdminSection("starter")}>DECK DE INICIO</button>
             <button className="secondary-button" type="button" onClick={() => setAdminSection("library")}>PERMISOS DE LA BIBLIOTECA</button>
+            </>}
             <details open={adminSection === "starter"} className="admin-editor admin-subscreen" style={{display:adminSection === "starter" ? "block" : "none"}}><summary>DECK DE INICIO</summary><button type="button" onClick={() => setAdminSection("home")}>← VOLVER A ADMINISTRACIÓN</button>
               <p>Selecciona las cartas que recibirán los jugadores nuevos al iniciar el juego. Los decks ya guardados no se modifican.</p>
               <button type="button" onClick={() => { setStarterDraft([...starterDeckKeys]); setStarterUseBase(false); setStarterCardSearch(''); setStarterCardSort('name'); setEditingStarter(true); setStarterNotice('Editando deck de inicio.') }}>EDITAR DECK DE INICIO</button>
@@ -1566,7 +1567,7 @@ function Game() {
                 </div>
               </div>)}
               <button type="button" onClick={() => setMissionDraft(a => [...a, { id: Math.max(...a.map(m => m.id), ...missions.map(m => m.id), ...Object.keys(overrides).map(Number), 3)+1, name:'Nueva misión', enemy:'Nuevo duelista', story:'', reward:100, stars:1 }])}>+ NUEVA MISIÓN</button>
-              <div className="admin-actions"><button className="primary-button" type="button" onClick={saveCampaign}>GUARDAR CAMPAÑA</button><button type="button" onClick={() => { setCampaignAdmin(false); setMissionNotice('') }}>Cerrar editor</button></div>
+              <div className="admin-actions"><button className="primary-button" type="button" onClick={saveCampaign}>GUARDAR CAMPAÑA</button><button type="button" onClick={() => { setCampaignAdmin(false); setAdminSection("home"); setMissionNotice('') }}>Cerrar editor</button></div>
               {missionNotice && <p role="status">{missionNotice}</p>}
             </div>}
             <div className="admin-rivals" style={{display:adminSection === "home" ? "grid" : "none"}}>{rivals.map((r, i) => <button key={i} type="button" onClick={() => openAdminRival(i)}><img src={rivalImage(i)} alt="" />{r.enemy}</button>)}</div>
@@ -1622,7 +1623,6 @@ function Game() {
               <button type="button" onClick={() => { if (window.confirm('¿Restaurar este duelista y su deck originales?')) saveAdminRival(true) }}>Restaurar</button></div>
             </div>}
             {adminNotice && adminSection === "rival" && <p role="status">{adminNotice}</p>}
-            </>}
           </div>}
         </section>
       </div>}
