@@ -1756,3 +1756,66 @@ button.card.original-card:hover { filter: none; }
 .opponent-editor .admin-best-card-preview {
   margin:12px auto 22px;
 }
+
+
+/* Opponent deck: separate heading, compact base selector and narrower filters. */
+.opponent-editor > .opponent-deck-heading {
+  margin:24px 0 10px;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:none;
+  box-shadow:none;
+  color:#f0dfbd;
+}
+.opponent-editor > .opponent-base-toggle {
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  gap:12px;
+  width:25%;
+  min-width:260px;
+  box-sizing:border-box;
+  margin:12px 0 20px;
+  padding:15px 17px;
+  border:1px solid #756344;
+  border-radius:10px;
+  background:linear-gradient(120deg,rgba(91,70,38,.24),rgba(27,28,37,.92));
+  color:#eee4ce;
+  font-weight:800;
+  letter-spacing:.035em;
+}
+.opponent-editor > .opponent-base-toggle input { flex:0 0 auto; }
+.opponent-deck-list .opponent-deck-counts {
+  margin:0 0 18px;
+  padding:13px 16px;
+  border:1px solid #5d503b;
+  border-radius:10px;
+  background:linear-gradient(120deg,rgba(91,70,38,.24),rgba(27,28,37,.92));
+}
+.opponent-deck-list .opponent-deck-counts p {
+  margin:3px 0;
+  color:#eee4ce;
+  font-weight:800;
+  letter-spacing:.035em;
+  line-height:1.6;
+}
+.opponent-deck-list > label.opponent-deck-search,
+.opponent-deck-list > label.opponent-deck-sort {
+  width:25%;
+  min-width:260px;
+  box-sizing:border-box;
+}
+.opponent-deck-list > label.opponent-deck-search input,
+.opponent-deck-list > label.opponent-deck-sort select {
+  width:100%;
+  box-sizing:border-box;
+}
+@media(max-width:700px) {
+  .opponent-editor > .opponent-base-toggle,
+  .opponent-deck-list > label.opponent-deck-search,
+  .opponent-deck-list > label.opponent-deck-sort {
+    width:100%;
+    min-width:0;
+  }
+}
