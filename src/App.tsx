@@ -1112,6 +1112,7 @@ function Game() {
     return matchNext(0, available)
   }
   const availableFusionTargets = playerFusion.filter(card => hasCompleteFusionMaterials(card))
+  function canActivatePolymerization(): boolean { return availableFusionTargets.length > 0 }
   const selectedFusionMaterials = fusionCandidates.filter(c => fusionMaterials.includes(c.boardId))
   const fusionMaterialsValid = !!fusionTarget && isValidFusionMaterialSet(fusionTarget, selectedFusionMaterials)
   function completePolymerization(position: "attack" | "defense") {
@@ -1142,6 +1143,7 @@ function Game() {
 
   function activateCardFromHand(card: DuelCard) {
     if (turn !== 'player' || phase !== 'Preparación') return
+    if (card.cardType === 'spell' && normalizeCardSearch(card.name).replace(/\\s/g, '') === 'polimerizacion' && !canActivatePolymerization()) { setLog('No puedes activar Polimerización: no tienes completos los materiales de ninguna carta de Fusión en tu mano o en tu campo.'); return }
     setPlayerHand(current => current.filter(item => item.boardId !== card.boardId))
     setPlayerBackrow(current => [...current, { ...card, faceDown: false }])
     revealEffect(card, () => {
@@ -1187,6 +1189,7 @@ function Game() {
 
   function activateBackrow(card: DuelCard, owner: 'player' | 'enemy') {
     if (owner !== 'player' || winner) return
+    if (card.cardType === 'spell' && normalizeCardSearch(card.name).replace(/\\s/g, '') === 'polimerizacion' && !canActivatePolymerization()) { setLog('No puedes activar Polimerización: no tienes completos los materiales de ninguna carta de Fusión en tu mano o en tu campo.'); return }
     const isOfrendaFinal = normalizeCardSearch(card.name) === 'ofrenda final'
     if (isOfrendaFinal && playerLp <= 500) { setLog('Necesitas más de 500 PV para activar Ofrenda Final.'); return }
     if (turn !== 'player' && card.cardType !== 'trap') return
