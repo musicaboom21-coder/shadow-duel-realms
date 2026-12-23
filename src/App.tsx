@@ -2142,13 +2142,18 @@ function Game() {
       )}
 
       {faceDownPreview && screen === 'duel' && (
-        <div className="card-lightbox" onClick={() => setFaceDownPreview(null)}>
-          <section className="card-lightbox-content face-down-preview" role="dialog" aria-modal="true" aria-label="Vista de tu carta boca abajo" onClick={() => setFaceDownPreview(null)}>
+        <div className="card-lightbox" onClick={event => {
+          if (event.target === event.currentTarget) setFaceDownPreview(null)
+        }}>
+          <section className="card-lightbox-content face-down-preview" role="dialog" aria-modal="true" aria-label="Vista de tu carta boca abajo">
             <div className="card-lightbox-heading">
               <div><p className="eyebrow">TU CARTA BOCA ABAJO</p><h2>{faceDownPreview.name}</h2></div>
               <button type="button" className="card-lightbox-close" onClick={() => setFaceDownPreview(null)} aria-label="Cerrar vista de carta">×</button>
             </div>
-            <div className="inspect-layout"><CardView card={faceDownPreview} fullSize /></div>
+            <div className="inspect-layout">
+              <CardView card={faceDownPreview} fullSize onClick={() => setFaceDownPreview(null)} />
+              {cardInspector(faceDownPreview)}
+            </div>
             {playerBackrow.some(card => card.boardId === faceDownPreview.boardId) && canActivateBackrowNow(faceDownPreview) && (
               <button type="button" className="primary-button" onClick={event => {
                 event.stopPropagation()
@@ -2224,7 +2229,9 @@ function Game() {
               {Array.from({ length: 5 }, (_, index) => {
                 const card = playerField[index]
                 const hasAttacked = card ? attackedCardIds.includes(card.boardId) : false
-                return <div className={`board-slot ${card?.position === 'defense' ? 'defense-slot' : ''} ${card ? 'filled' : ''} ${hasAttacked ? 'has-attacked' : ''}`} key={index}>
+                return <div className={`board-slot ${card?.position === 'defense' ? 'defense-slot' : ''} ${card ? 'filled' : ''} ${hasAttacked ? 'has-attacked' : ''}`} key={index} onClick={() => {
+                  if (card?.faceDown) setFaceDownPreview(card)
+                }}>
                   {card && <CardView card={card} compact faceDown={card.faceDown} onClick={() => card.faceDown ? setFaceDownPreview(card) : setSelectedFieldCard(card)} />}
                 </div>
               })}
@@ -2232,7 +2239,9 @@ function Game() {
             <div className="field backrow-field player-backrow" aria-label="Cinco zonas de mágicas y trampas del jugador">
               {Array.from({ length: 5 }, (_, index) => {
                 const card = playerBackrow[index]
-                return <div className={`board-slot ${card ? 'filled' : ''}`} key={index}>
+                return <div className={`board-slot ${card ? 'filled' : ''}`} key={index} onClick={() => {
+                  if (card?.faceDown) setFaceDownPreview(card)
+                }}>
                   {card && <CardView card={card} compact faceDown={card.faceDown} onClick={() => card.faceDown
                     ? setFaceDownPreview(card)
                     : undefined} />}
