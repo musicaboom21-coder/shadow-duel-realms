@@ -393,5 +393,23 @@
     "edition": "Edición Especial",
     "glyph": "✦",
     "fullCardImage": "/cards/Yasushi el Caballero del Cráneo.jpeg"
+  },
+  {
+    "id": 1024,
+    "name": "Guardián Celta",
+    "cardType": "normal",
+    "element": "Tierra",
+    "race": "Guerrero",
+    "level": 4,
+    "atk": 1400,
+    "def": 1200,
+    "effect": "Un elfo que aprendió a blandir la espada, y que desconcierta a los enemigos con ataques súbitos relampagueantes.",
+    "rarity": "",
+    "cardCode": "JHA1-01020",
+    "codePrefix": "JHA1",
+    "serial": "91152256",
+    "edition": "1ª Edición",
+    "glyph": "✦",
+    "fullCardImage": "/cards/Guardián Celta.jpeg"
   }
 ]
