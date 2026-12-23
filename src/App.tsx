@@ -1134,8 +1134,11 @@ function Game() {
           if (targets.length === 0) {
             setLog('Raigeki se activó, pero no había monstruos enemigos en el campo.')
           } else {
-            raigekiTargets.current = targets.map(target => target.boardId)
-            setRaigekiStrike(true)
+            const destroyable = targets.filter(target => !isAscendedMage(target))
+            if (destroyable.length) {
+              raigekiTargets.current = destroyable.map(target => target.boardId)
+              setRaigekiStrike(true)
+            } else setLog('Raigeki no pudo destruir a Maga Luminosa-Ascendida.')
           }
         } else if (card.name === 'Cupula Solar') {
           setPlayerLp(value => Math.min(8000, value + 500))
@@ -1178,8 +1181,11 @@ function Game() {
           if (targets.length === 0) {
             setLog('Raigeki se activó, pero no había monstruos enemigos en el campo.')
           } else {
-            raigekiTargets.current = targets.map(target => target.boardId)
-            setRaigekiStrike(true)
+            const destroyable = targets.filter(target => !isAscendedMage(target))
+            if (destroyable.length) {
+              raigekiTargets.current = destroyable.map(target => target.boardId)
+              setRaigekiStrike(true)
+            } else setLog('Raigeki no pudo destruir a Maga Luminosa-Ascendida.')
           }
         } else if (card.name === 'Cupula Solar') {
           setPlayerLp(value => Math.min(8000, value + 500))
@@ -1202,7 +1208,7 @@ function Game() {
     if (enemyField.length === 0 && targetId !== undefined) return
     setAttackedCardIds(current => [...current, attacker.boardId])
     if (enemyField.length === 0) {
-      const damage = attacker.atk + (attacker.element === 'Luz' ? 100 : 0)
+      const damage = ascendedMageAttack(attacker) + (attacker.element === 'Luz' ? 100 : 0)
       setDirectAttack({ card: attacker, damage, id: Date.now(), direct: true })
       setEnemyLp(value => Math.max(0, value - damage))
       setLog(`${attacker.name} infligió ${damage} puntos directos.`)
@@ -1303,9 +1309,10 @@ function Game() {
         if (handIndex >= 0) nextEnemyHand.splice(handIndex, 1)
         else nextEnemyBackrow.splice(nextEnemyBackrow.findIndex(card => card.boardId === raigeki.boardId), 1)
         nextEnemyGraveyard.push(raigeki)
-        nextPlayerGraveyard.push(...nextPlayerField)
-        nextPlayerField.length = 0
-        setLog('Raigeki del adversario destruyó tus monstruos.')
+        const destroyed = nextPlayerField.filter(card => !isAscendedMage(card))
+        nextPlayerGraveyard.push(...destroyed)
+        for (let i = nextPlayerField.length - 1; i >= 0; i--) if (!isAscendedMage(nextPlayerField[i])) nextPlayerField.splice(i, 1)
+        setLog(destroyed.length ? 'Raigeki del adversario destruyó tus monstruos.' : 'Raigeki no pudo destruir a Maga Luminosa-Ascendida.')
       }
       // The rival can activate the same continuous spell from hand or a set card.
       const swords = [...nextEnemyHand, ...nextEnemyBackrow].find(c => isRevealingSwords(c) && !(!c.faceDown && nextEnemyBackrow.some(b => b.boardId === c.boardId)) && (nextEnemyBackrow.some(b => b.boardId === c.boardId) || nextEnemyBackrow.length < 5))
@@ -1329,12 +1336,13 @@ function Game() {
       let remainingPlayerLp = playerLp
       let remainingEnemyDamage = 0
       const attackers = nextEnemyField.filter(card => card.position !== 'defense' && !card.faceDown && !playerBackrow.some(c => isRevealingSwords(c) && !c.faceDown))
-        .sort((a, b) => b.atk - a.atk)
+        .sort((a, b) => ascendedMageAttack(b) - ascendedMageAttack(a))
       for (const attacker of attackers) {
         if (remainingPlayerLp <= 0) break
         if (!nextPlayerField.length) {
-          remainingPlayerLp = Math.max(0, remainingPlayerLp - attacker.atk)
-          setLog(`${rivals[stage].enemy} atacó directamente con ${attacker.name} por ${attacker.atk}.`)
+          const damage = ascendedMageAttack(attacker)
+          remainingPlayerLp = Math.max(0, remainingPlayerLp - damage)
+          setLog(`${rivals[stage].enemy} atacó directamente con ${attacker.name} por ${damage}.`)
           continue
         }
         // Hidden cards are evaluated with an estimate, not their concealed stats.
@@ -1355,11 +1363,11 @@ function Game() {
           if (i >= 0) nextEnemyField.splice(i, 1)
           nextEnemyGraveyard.push(attacker)
         }
-        if (attacker.atk > defense) {
+        if (ascendedMageAttack(attacker) > defense) {
           nextPlayerField.splice(best.index, 1)
           nextPlayerGraveyard.push(defender)
           if (defender.position !== 'defense') {
-            const damage = attacker.atk - defense
+            const damage = ascendedMageAttack(attacker) - defense
             remainingPlayerLp = Math.max(0, remainingPlayerLp - damage)
             setDirectAttack({ card: attacker, damage, id: Date.now(), direct: false })
           }
