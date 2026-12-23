@@ -1905,7 +1905,6 @@ function Game() {
                 </section>
               )}
             </div>
-            {cardInspector()}
           </div>
           {deckCardPrompt && (
             <div className="summon-overlay">
@@ -2025,7 +2024,7 @@ function Game() {
               <div><p className="eyebrow">VISTA AMPLIADA</p><h2 id="card-lightbox-title">Detalles de la carta</h2></div>
               <button type="button" className="card-lightbox-close" onClick={() => setSelectedCard(null)} aria-label="Cerrar carta ampliada">×</button>
             </div>
-            <div className="inspect-layout"><CardView card={selectedCard} fullSize />{cardInspector(selectedCard)}</div>
+            <div className="card-preview-only"><CardView card={selectedCard} fullSize /></div>
           </section>
         </div>
       )}
