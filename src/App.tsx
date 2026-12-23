@@ -1,3 +1,4 @@
+import cardCatalogData from '../public/card-catalog.json'
 import { readCardImage } from './cardOcr'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { removeOwnCloudCard, updateOwnCloudCard, awardCloudCoins, buyCloudCard, cloudCardImageUrl, cloudConfigured as cloudAvailable, fetchMarketplace, fetchPlayerDeck, fetchPlayerInventory, initializeCloudPlayer, publishCloudCard, saveCloudDeck, type CloudCard } from './cloud'
@@ -198,26 +199,10 @@ function formatStoreCardImage(file: File): Promise<File> {
   })
 }
 
-const originalCardAssets = import.meta.glob<string>('../*.jpeg', { eager: true, query: '?url', import: 'default' })
+const originalCardAssets = import.meta.glob<string>(['../*.jpeg', '../*.jpg', '../*.png', '../*.webp'], { eager: true, query: '?url', import: 'default' })
 
-const CARD_POOL: Card[] = [
-  { id: 20, name: "Duende Místico", cardType: 'normal', element: 'Tierra', atk: 300, def: 200, race: "Duende", glyph: '✦', effect: '', shopPrice: 100, fullCardImage: "Duende Místico.jpeg" },
-  { id: 21, name: "Mago del Caos Negro", cardType: 'ritual', element: 'Oscuridad', atk: 3000, def: 2500, race: "Lanzador de conjuros", glyph: '✦', effect: '', shopPrice: 100, fullCardImage: "Mago del Caos Negro.jpeg" },
-  { id: 22, name: "Híper Llamarada", cardType: 'spell', element: 'Fuego', atk: 0, def: 0, race: "", glyph: '✦', effect: '', shopPrice: 100, fullCardImage: "Híper Llamarada.jpeg" },
-  { id: 23, name: "Mago del Tiempo", cardType: 'effect', element: 'Luz', atk: 500, def: 400, race: "Lanzador de conjuros", glyph: '✦', effect: '', shopPrice: 100, fullCardImage: "Mago del Tiempo.jpeg" },
-  { id: 24, name: "Dragón Meteoro Negro", cardType: 'fusion', element: 'Fuego', atk: 3500, def: 2000, race: "Dragón", glyph: '✦', effect: '', shopPrice: 100, fullCardImage: "Dragón Meteoro Negro.jpeg" },
-  { id: 25, name: "Mago Oscuro", cardType: 'normal', element: 'Oscuridad', atk: 2500, def: 2100, race: "Lanzador de conjuros", glyph: '✦', effect: '', shopPrice: 100, fullCardImage: "Mago Oscuro .jpeg" },
-  { id: 1, name: 'Leon del Alba', cardType: 'effect', element: 'Luz', atk: 1800, def: 1400, glyph: '☀', effect: '+300 ATQ contra Oscuridad' },
-  { id: 2, name: 'Dragon Carbon', cardType: 'normal', element: 'Fuego', atk: 2100, def: 1100, glyph: '◆', effect: 'Un antiguo guardian de las llamas.' },
-  { id: 3, name: 'Serpiente Niebla', cardType: 'normal', element: 'Agua', atk: 1500, def: 1600, glyph: '◈', effect: 'Se desliza entre la bruma del valle.' },
-  { id: 4, name: 'Golem del Valle', cardType: 'normal', element: 'Tierra', atk: 1700, def: 2200, glyph: '▲', effect: 'Protector de las ruinas olvidadas.' },
-  { id: 5, name: 'Cuervo Eclipse', cardType: 'normal', element: 'Oscuridad', atk: 1900, def: 1200, glyph: '◉', effect: 'Su vuelo anuncia la noche.' },
-  { id: 6, name: 'Halcon Celeste', cardType: 'normal', element: 'Viento', atk: 1600, def: 1300, glyph: '✦', effect: 'Vigila los cielos del reino.' },
-  { id: 7, name: 'Fenix Ceniza', cardType: 'normal', element: 'Fuego', atk: 2400, def: 1000, glyph: '♨', effect: 'Renace entre brasas antiguas.' },
-  { id: 8, name: 'Tortuga de Cristal', cardType: 'normal', element: 'Agua', atk: 1200, def: 2500, glyph: '❖', effect: 'Su caparazon refleja la luz.' },
-  { id: 9, name: 'Cupula Solar', cardType: 'spell', element: 'Luz', atk: 0, def: 0, glyph: '☼', effect: 'Obtén 500 LP' },
-  { id: 11, name: 'Raigeki', cardType: 'spell', spellSubtype: 'normal', element: 'Luz', atk: 0, def: 0, glyph: 'ϟ', effect: 'Destruye todos los monstruos que controle tu adversario.' },
-]
+// Edit public/card-catalog.json in GitHub to publish cards and their metadata.
+const CARD_POOL: Card[] = cardCatalogData as Card[]
 const SHOP_CARD_PRICES: Record<number, number> = {
   1: 120,
   2: 100,
@@ -297,7 +282,7 @@ function CardView({ card, onClick, compact = false, fullSize = false, faceDown =
 
   if (card.fullCardImage) {
     return <button className={`card original-card ${compact ? 'compact' : ''} ${fullSize ? 'full-size' : ''}`} style={{ padding: 0, overflow: 'hidden', background: 'transparent', border: 0 }} disabled={disabled} onClick={onClick} type="button" aria-label={card.name}>
-      <img src={card.fullCardImage.startsWith("data:") || card.fullCardImage.startsWith("https://") ? card.fullCardImage : originalCardAssets[`../${card.fullCardImage}`]} alt={card.name} style={{ display: 'block', width: '100%', height: '100%', objectFit: 'contain' }} />
+      <img src={card.fullCardImage.startsWith("data:") || card.fullCardImage.startsWith("https://") ? card.fullCardImage : (card.fullCardImage.startsWith('/') ? `${import.meta.env.BASE_URL}${card.fullCardImage.slice(1)}` : originalCardAssets[`../${card.fullCardImage}`])} alt={card.name} style={{ display: 'block', width: '100%', height: '100%', objectFit: 'contain' }} />
     </button>
   }
 
@@ -345,7 +330,7 @@ export default function App() {
 }
 
 function CardFrameDraft() {
-  const card = CARD_POOL[1]
+  const card = CARD_POOL[1] ?? { id: 0, name: 'Vista de prueba', cardType: 'normal' as CardType, element: 'Luz' as Element, atk: 0, def: 0, glyph: '✦', effect: '' }
   const [original, setOriginal] = useState(false)
   const stars = card.level ?? Math.max(1, Math.ceil(card.atk / 700))
   return <main className="frame-draft-page">
@@ -1690,7 +1675,7 @@ function Game() {
                 </div>
                 <div className="rival-best-card">
                   <p className="eyebrow">MEJOR CARTA</p>
-                  <CardView card={bestRivalCard(campaignSelection)} fullSize onClick={() => setSelectedCard(bestRivalCard(campaignSelection))} />
+                  {bestRivalCard(campaignSelection) ? <CardView card={bestRivalCard(campaignSelection)} fullSize onClick={() => setSelectedCard(bestRivalCard(campaignSelection))} /> : <p>Sin carta asignada.</p>}
                 </div>
               </section>
             </div>
@@ -1733,7 +1718,7 @@ function Game() {
                 </div>
                 <div className="rival-best-card">
                   <p className="eyebrow">MEJOR CARTA</p>
-                  <CardView card={bestRivalCard(duelNowSelection)} fullSize onClick={() => setSelectedCard(bestRivalCard(duelNowSelection))} />
+                  {bestRivalCard(duelNowSelection) ? <CardView card={bestRivalCard(duelNowSelection)} fullSize onClick={() => setSelectedCard(bestRivalCard(duelNowSelection))} /> : <p>Sin carta asignada.</p>}
                 </div>
               </section>
             </div>
