@@ -973,7 +973,7 @@ function Game() {
       setLog('Tus cinco espacios de monstruos están ocupados.')
       return
     }
-    setPendingCardAction({ card, actions: ['attack', 'defense'] })
+    setPendingCardAction({ card, actions: ['attack', 'defense'], source: 'hand' })
   }
 
   // Instant effects resolve before any further player action.
