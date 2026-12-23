@@ -231,6 +231,7 @@ function defaultRivalImage(index: number) {
 
 function cardFromCloud(entry: CloudCard): Card | null {
   const raw = entry.card_data
+  if (typeof raw.name === 'string' && isOfrendaFinalCard({ name: raw.name })) return null
   if (
     typeof raw.name !== 'string'
     || typeof raw.cardType !== 'string'
