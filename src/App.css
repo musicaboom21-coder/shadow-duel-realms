@@ -1688,3 +1688,49 @@ button.card.original-card:hover { filter: none; }
 .admin-subscreen .admin-deck-row:first-of-type {
   margin-top:12px;
 }
+
+
+/* Deck de Inicio: separación visible entre el ordenamiento y las cartas. */
+.admin-subscreen .admin-deck > label:nth-of-type(2) {
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+  margin:14px 0 22px;
+  padding:0 0 18px;
+  border-bottom:1px solid #756344;
+}
+.admin-subscreen .admin-deck > label:nth-of-type(2) select {
+  min-height:42px;
+  padding:10px 12px;
+  border:1px solid #92794e;
+  border-radius:7px;
+  background:#191a23;
+  color:#eee4ce;
+}
+.admin-subscreen .admin-deck-row {
+  margin:0 0 9px;
+  padding:10px;
+  min-height:48px;
+  border:1px solid #49402f;
+  border-radius:8px;
+  background:linear-gradient(110deg,#1d1e28,#171820);
+  box-shadow:0 2px 7px rgba(0,0,0,.18);
+}
+.admin-subscreen .admin-deck-row + .admin-deck-row {
+  margin-top:8px;
+}
+.admin-subscreen .admin-deck-row .admin-card-preview {
+  text-align:left;
+  border:0;
+  background:transparent;
+  line-height:1.4;
+}
+.admin-subscreen .starter-base-menu {
+  margin:12px 0 24px;
+  padding:16px 18px;
+}
+.admin-subscreen .starter-base-menu summary {
+  display:block;
+  padding:9px 0;
+  font-size:1rem;
+}
