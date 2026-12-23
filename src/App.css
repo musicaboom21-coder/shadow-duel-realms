@@ -1864,6 +1864,13 @@ button.card.original-card:hover { filter: none; }
 .admin-profile .admin-panel > .profile-admin-menu-action {
   font-size:1.12rem;
 }
+.admin-profile > .profile-admin-action,
+.admin-profile .admin-panel > .profile-admin-menu-action {
+  text-align:center;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
 @media(max-width:700px) {
   .admin-profile > .profile-admin-action,
   .admin-profile .admin-panel > .profile-admin-menu-action {
