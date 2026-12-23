@@ -297,7 +297,7 @@ function CardView({ card, onClick, compact = false, fullSize = false, faceDown =
 
   if (card.fullCardImage) {
     return <button className={`card original-card ${compact ? 'compact' : ''} ${fullSize ? 'full-size' : ''}`} style={{ padding: 0, overflow: 'hidden', background: 'transparent', border: 0 }} disabled={disabled} onClick={onClick} type="button" aria-label={card.name}>
-      <img src={originalCardAssets[`../${card.fullCardImage}`]} alt={card.name} style={{ display: 'block', width: '100%', height: '100%', objectFit: 'contain' }} />
+      <img src={card.fullCardImage.startsWith("data:") || card.fullCardImage.startsWith("https://") ? card.fullCardImage : originalCardAssets[`../${card.fullCardImage}`]} alt={card.name} style={{ display: 'block', width: '100%', height: '100%', objectFit: 'contain' }} />
     </button>
   }
 
