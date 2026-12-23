@@ -1059,7 +1059,7 @@ function Game() {
     }
   }
 
-  const fusionCandidates = [...playerHand, ...playerField].filter(c => isMonsterType(c.cardType))
+  const fusionCandidates = [...playerHand, ...playerField]
   const isAscendedMage = (card: Card) => normalizeCardSearch(card.name) === 'maga luminosa ascendida'
   const effectMonsterCount = playerField.concat(enemyField, playerGraveyard, enemyGraveyard).filter(card => card.cardType === 'effect').length
   const ascendedMageAttack = (card: DuelCard) => card.atk + (isAscendedMage(card) ? effectMonsterCount * 100 : 0)
@@ -1079,9 +1079,9 @@ function Game() {
   function isFusionMaterialEligible(target: DuelCard, material: DuelCard): boolean {
     return fusionMaterialRequirements(target).some(requirement => {
       const attribute = requirement.match(/^1\s+monstruo\s+de\s+(LUZ|OSCURIDAD|FUEGO|AGUA|TIERRA|VIENTO)$/i)
-      return attribute
-        ? normalizeCardSearch(material.element) === normalizeCardSearch(attribute[1])
-        : normalizeCardSearch(material.name) === normalizeCardSearch(requirement)
+      if (attribute) return isMonsterType(material.cardType) && normalizeCardSearch(material.element) === normalizeCardSearch(attribute[1])
+      const requiredCard = CARD_POOL.find(card => normalizeCardSearch(card.name) === normalizeCardSearch(requirement))
+      return !!requiredCard && normalizeCardSearch(material.name) === normalizeCardSearch(requiredCard.name) && material.cardType === requiredCard.cardType
     })
   }
   function isValidFusionMaterialSet(target: DuelCard, materials: DuelCard[]): boolean {
@@ -1089,10 +1089,7 @@ function Game() {
     if (!requirements.length || materials.length !== requirements.length) return false
     const remaining = [...materials]
     for (const requirement of requirements) {
-      const attribute = requirement.match(/^1\s+monstruo\s+de\s+(LUZ|OSCURIDAD|FUEGO|AGUA|TIERRA|VIENTO)$/i)
-      const index = remaining.findIndex(material => attribute
-        ? normalizeCardSearch(material.element) === normalizeCardSearch(attribute[1])
-        : normalizeCardSearch(material.name) === normalizeCardSearch(requirement))
+      const index = remaining.findIndex(material => isFusionMaterialEligible({ ...target, effect: requirement }, material))
       if (index < 0) return false
       remaining.splice(index, 1)
     }
