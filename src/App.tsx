@@ -1590,13 +1590,13 @@ function Game() {
               <h3 className="opponent-deck-heading">DECK DEL OPONENTE</h3>
               <p>Selecciona las cartas que tendrá este oponente. Usa + para agregar copias y − para quitarlas.</p>
               <label className="opponent-base-toggle"><input type="checkbox" checked={adminDraft.deck === null} onChange={e => setAdminDraft({ ...adminDraft, deck: e.target.checked ? null : baseCards.map(c => c.savedKey ?? `base:${c.id}`) })} /> Usar deck base</label>
-              {adminDraft.deck === null ? <p>Actualmente utiliza el deck base. Desmarca la casilla para personalizarlo.</p> : <div className="admin-deck">
+              {adminDraft.deck === null ? <p>Actualmente utiliza el deck base. Desmarca la casilla para personalizarlo.</p> : <div className="admin-deck opponent-deck-list">
                 <p>Cartas del deck principal: {adminDraft.deck.filter(k => cardCatalog.find(e => e.key === k)?.card.cardType !== 'fusion').length} · Fusiones: {adminDraft.deck.filter(k => cardCatalog.find(e => e.key === k)?.card.cardType === 'fusion').length}/10 (mazo separado)</p>
                 <button type="button" onClick={() => setAdminDraft({ ...adminDraft, deck: [] })}>Vaciar deck</button>
-                <label>Buscar por nombre o serial
+                <label className="opponent-deck-search">Buscar por nombre o serial
                   <input type="search" placeholder="Nombre o serial de la carta" value={opponentCardSearch} onChange={e => setOpponentCardSearch(e.target.value)} />
                 </label>
-                <label>Ordenar cartas
+                <label className="opponent-deck-sort">Ordenar cartas
                   <select value={opponentCardSort} onChange={e => setOpponentCardSort(e.target.value)}>
                     <option value="name">Nombre: A–Z</option>
                     <option value="attack">Ataque: mayor a menor</option>
