@@ -50,7 +50,7 @@ type Card = {
   trapSubtype?: TrapSubtype
   savedKey?: string
   shopPrice?: number
-  destination?: 'base' | 'library'
+  destination?: 'base' | 'library' | 'private'
 }
 
 type DuelCard = Card & { boardId: number; position?: 'attack' | 'defense'; faceDown?: boolean; positionTurn?: number; turnsRemaining?: number }
@@ -591,10 +591,10 @@ function Game() {
   const [editorNotice, setEditorNotice] = useState(cardLibrary.error || '')
 
   const baseCards = useMemo(() => [
-    ...CARD_POOL.map(card => savedCards.find(saved => saved.savedKey === `base:${card.id}`) ?? card).filter(card => card.destination !== 'library'),
+    ...CARD_POOL.map(card => savedCards.find(saved => saved.savedKey === `base:${card.id}`) ?? card).filter(card => card.destination !== 'library' && card.destination !== 'private'),
     ...savedCards.filter(card => card.savedKey.startsWith('base-created:') && card.destination !== 'library'),
   ], [savedCards])
-  const customCards = savedCards.filter(card => card.savedKey !== 'base:10' && card.destination === 'library' || (!card.savedKey.startsWith('base:') && !card.savedKey.startsWith('base-created:')))
+  const customCards = savedCards.filter(card => card.destination !== 'private' && (card.savedKey !== 'base:10' && card.destination === 'library' || (!card.savedKey.startsWith('base:') && !card.savedKey.startsWith('base-created:'))))
   const cardCatalog = useMemo(() => [
     ...baseCards.map(card => ({ key: card.savedKey ?? `base:${card.id}`, card })),
     ...customCards.map(card => ({ key: card.savedKey.startsWith('base:') || card.savedKey.startsWith('base-created:') ? card.savedKey : `custom:${card.savedKey}`, card })),
@@ -643,6 +643,7 @@ function Game() {
   }, [])
 
   function ownedCardCount(card: Card, key: string) {
+    if (card.savedKey?.startsWith('base-created:')) return 1
     if (key.startsWith('cloud:')) return cloudInventory.filter(item => item.id === key.slice(6)).length
     const starterCopies = starterDeckKeys.filter(k => k === key).length
     const purchasedCopies = key.startsWith('base:') ? shopOwnedKeys.filter(id => id === card.id).length : 0
@@ -810,6 +811,50 @@ function Game() {
     } catch {
       setOcrNotice('No se pudo cargar el lector. Comprueba tu conexión y vuelve a intentar.')
     } finally { setOcrBusy(false) }
+  }
+
+  const [adminUploadFile, setAdminUploadFile] = useState<File | null>(null)
+  const [adminUploadName, setAdminUploadName] = useState('')
+  const [adminUploadType, setAdminUploadType] = useState<CardType>('normal')
+  const [adminDestination, setAdminDestination] = useState<'base' | 'library' | 'private' | 'store'>('private')
+  const [adminPrice, setAdminPrice] = useState('100')
+  const [adminCardKey, setAdminCardKey] = useState('')
+  const [adminUploadBusy, setAdminUploadBusy] = useState(false)
+
+  async function saveAdminUpload() {
+    if (!adminUploadName.trim()) { setAdminNotice('Escribe el nombre de la carta.'); return }
+    const existing = savedCards.find(c => c.savedKey === adminCardKey)
+    if (!existing && !adminUploadFile) { setAdminNotice('Selecciona la imagen de la carta.'); return }
+    const price = Number(adminPrice)
+    if (adminDestination === 'store' && (!Number.isInteger(price) || price < 1)) { setAdminNotice('Introduce un precio entero mayor que cero.'); return }
+    setAdminUploadBusy(true)
+    try {
+      const file = adminUploadFile ? await formatStoreCardImage(adminUploadFile) : null
+      const art = file ? await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader()
+        reader.onload = () => resolve(String(reader.result))
+        reader.onerror = () => reject(new Error('No se pudo leer la imagen.'))
+        reader.readAsDataURL(file)
+      }) : existing?.fullCardImage
+      if (!art) throw new Error('Falta la imagen de la carta.')
+      const card: SavedCard = {
+        ...(existing ?? { id: Date.now(), savedKey: 'base-created:' + crypto.randomUUID(), element: 'Luz' as Element, atk: 0, def: 0, glyph: '✦', effect: '' }),
+        name: adminUploadName.trim(), cardType: adminUploadType, fullCardImage: art,
+        destination: adminDestination === 'store' ? 'private' : adminDestination,
+      }
+      if (adminDestination === 'store') {
+        if (cloudStatus !== 'ready') throw new Error('Conecta Supabase para publicar en la tienda compartida.')
+        const image = file ?? await (await fetch(art)).blob().then(blob => new File([blob], 'carta.' + (blob.type.split('/')[1] || 'png'), { type: blob.type }))
+        const { fullCardImage: _image, artData: _art, ...metadata } = card
+        const listing = await publishCloudCard(metadata, image, price)
+        setCloudMarketplace(current => [listing, ...current])
+      }
+      const next = [...savedCards.filter(c => c.savedKey !== card.savedKey), card]
+      if (!persistSavedCards(next)) return
+      setAdminCardKey(''); setAdminUploadFile(null); setAdminUploadName(''); setAdminDestination('private')
+      setAdminNotice(adminDestination === 'store' ? 'Carta publicada en la tienda. Se conserva una copia privada local.' : 'Carta guardada en este navegador.')
+    } catch (error) { setAdminNotice(error instanceof Error ? error.message : 'No se pudo guardar la carta.') }
+    finally { setAdminUploadBusy(false) }
   }
 
   async function uploadCardToStore() {
@@ -1484,6 +1529,30 @@ function Game() {
             <p className="eyebrow">PANEL DE ADMINISTRACIÓN LOCAL</p>
             <p>Selecciona un duelista para modificar su personaje y su deck. Los cambios se guardan en este navegador.</p>
             <button className="secondary-button" type="button" onClick={openCampaignAdmin}>EDITAR CAMPAÑA</button>
+            <details className="admin-editor"><summary>SUBIR Y ADMINISTRAR CARTAS</summary>
+              <p>Sube la imagen completa sin modificarla. Las cartas base, de biblioteca y privadas de este panel se guardan en este navegador; la tienda utiliza Supabase.</p>
+              <label>Carta guardada
+                <select value={adminCardKey} onChange={e => {
+                  const key = e.target.value; setAdminCardKey(key); setAdminUploadFile(null)
+                  const c = savedCards.find(x => x.savedKey === key)
+                  setAdminUploadName(c?.name ?? ''); setAdminUploadType(c?.cardType ?? 'normal'); setAdminDestination(c?.destination ?? 'private')
+                }}><option value="">Nueva carta</option>
+                  {savedCards.filter(c => c.savedKey.startsWith('base-created:')).map(c => <option key={c.savedKey} value={c.savedKey}>{c.name} · {c.destination ?? 'base'}</option>)}
+                </select>
+              </label>
+              <label>Nombre<input value={adminUploadName} onChange={e => setAdminUploadName(e.target.value)} /></label>
+              <label>Tipo de carta<select value={adminUploadType} onChange={e => setAdminUploadType(e.target.value as CardType)}>
+                {Object.entries(CARD_TYPE_LABELS).map(([k,v]) => <option key={k} value={k}>{v}</option>)}
+              </select></label>
+              <label>Imagen completa<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={e => setAdminUploadFile(e.target.files?.[0] ?? null)} /></label>
+              <label>Guardar en<select value={adminDestination} onChange={e => setAdminDestination(e.target.value as typeof adminDestination)}>
+                <option value="private">Solo administrador</option><option value="base">Cartas base del juego</option><option value="library">Biblioteca</option><option value="store">Tienda compartida</option>
+              </select></label>
+              {adminDestination === 'store' && <label>Precio en monedas<input type="number" min="1" value={adminPrice} onChange={e => setAdminPrice(e.target.value)} /></label>}
+              <button type="button" disabled={adminUploadBusy} onClick={() => void saveAdminUpload()}>GUARDAR CARTA</button>
+              <p role="status">{adminNotice}</p>
+              <small>Para retirar una publicación de la tienda, usa la sección de publicaciones propias de la tienda. Cambiar la copia local no retira la publicación.</small>
+            </details>
             <details className="admin-editor"><summary>DECK DE INICIO</summary>
               <p>Selecciona las cartas que recibirán los jugadores nuevos al iniciar el juego. Los decks ya guardados no se modifican.</p>
               <button type="button" onClick={() => { setStarterDraft([...starterDeckKeys]); setStarterUseBase(false); setStarterCardSearch(''); setStarterCardSort('name'); setEditingStarter(true); setStarterNotice('Editando deck de inicio.') }}>EDITAR DECK DE INICIO</button>
