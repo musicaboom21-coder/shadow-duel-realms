@@ -205,7 +205,7 @@ function formatStoreCardImage(file: File): Promise<File> {
 const originalCardAssets = import.meta.glob<string>('../*.jpeg', { eager: true, query: '?url', import: 'default' })
 
 const CARD_POOL: Card[] = [
-  { id: 20, name: "Duende Místico", cardType: 'normal', element: 'Tierra', atk: 300, def: 200, race: "Duende", glyph: '✦', effect: '', shopPrice: 100, fullCardImage: "Duende Místico (1).jpeg" },
+  { id: 20, name: "Duende Místico", cardType: 'normal', element: 'Tierra', atk: 300, def: 200, race: "Duende", glyph: '✦', effect: '', shopPrice: 100, fullCardImage: "Duende Místico.jpeg" },
   { id: 21, name: "Mago del Caos Negro", cardType: 'ritual', element: 'Oscuridad', atk: 3000, def: 2500, race: "Lanzador de conjuros", glyph: '✦', effect: '', shopPrice: 100, fullCardImage: "Mago del Caos Negro.jpeg" },
   { id: 22, name: "Híper Llamarada", cardType: 'spell', element: 'Fuego', atk: 0, def: 0, race: "", glyph: '✦', effect: '', shopPrice: 100, fullCardImage: "Híper Llamarada.jpeg" },
   { id: 23, name: "Mago del Tiempo", cardType: 'effect', element: 'Luz', atk: 500, def: 400, race: "Lanzador de conjuros", glyph: '✦', effect: '', shopPrice: 100, fullCardImage: "Mago del Tiempo.jpeg" },
