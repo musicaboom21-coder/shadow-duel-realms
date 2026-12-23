@@ -825,7 +825,7 @@ function Game() {
   }
 
   const previousEnemyLp = useRef(8000)
-  const [directAttack, setDirectAttack] = useState<{ card: DuelCard; damage: number; id: number } | null>(null)
+  const [directAttack, setDirectAttack] = useState<{ card: DuelCard; damage: number; id: number; direct: boolean } | null>(null)
   useEffect(() => {
     if (!directAttack) return
     const timer = window.setTimeout(() => setDirectAttack(null), 1600)
@@ -1058,10 +1058,29 @@ function Game() {
   }
 
   const fusionCandidates = [...playerHand, ...playerField].filter(c => isMonsterType(c.cardType))
+  function fusionMaterialRequirements(card: DuelCard): string[] {
+    return (card.effect || '').split('.')[0].split('+').map(part => part.trim().replace(/^["“”']|["“”']$/g, '')).filter(Boolean)
+  }
+  function isValidFusionMaterialSet(target: DuelCard, materials: DuelCard[]): boolean {
+    const requirements = fusionMaterialRequirements(target)
+    if (!requirements.length || materials.length !== requirements.length) return false
+    const remaining = [...materials]
+    for (const requirement of requirements) {
+      const attribute = requirement.match(/^1\s+monstruo\s+de\s+(LUZ|OSCURIDAD|FUEGO|AGUA|TIERRA|VIENTO)$/i)
+      const index = remaining.findIndex(material => attribute
+        ? normalizeCardSearch(material.element) === normalizeCardSearch(attribute[1])
+        : normalizeCardSearch(material.name) === normalizeCardSearch(requirement))
+      if (index < 0) return false
+      remaining.splice(index, 1)
+    }
+    return remaining.length === 0
+  }
+  const selectedFusionMaterials = fusionCandidates.filter(c => fusionMaterials.includes(c.boardId))
+  const fusionMaterialsValid = !!fusionTarget && isValidFusionMaterialSet(fusionTarget, selectedFusionMaterials)
   function completePolymerization(position: "attack" | "defense") {
-    if (!fusionTarget || !fusionMaterials.length) return
-    const materials = fusionCandidates.filter(c => fusionMaterials.includes(c.boardId))
-    if (materials.length !== fusionMaterials.length || playerField.filter(c => !fusionMaterials.includes(c.boardId)).length >= 5) return
+    if (!fusionTarget || !fusionMaterialsValid) return
+    const materials = selectedFusionMaterials
+    if (playerField.filter(c => !fusionMaterials.includes(c.boardId)).length >= 5) return
     setFusionAnimation({ materials, target: fusionTarget })
     setPlayerHand(current => current.filter(c => !fusionMaterials.includes(c.boardId)))
     setPlayerField(current => [...current.filter(c => !fusionMaterials.includes(c.boardId)), { ...fusionTarget, position, faceDown: position === 'defense', positionTurn: playerTurnNumber }])
@@ -1170,7 +1189,7 @@ function Game() {
     setAttackedCardIds(current => [...current, attacker.boardId])
     if (enemyField.length === 0) {
       const damage = attacker.atk + (attacker.element === 'Luz' ? 100 : 0)
-      setDirectAttack({ card: attacker, damage, id: Date.now() })
+      setDirectAttack({ card: attacker, damage, id: Date.now(), direct: true })
       setEnemyLp(value => Math.max(0, value - damage))
       setLog(`${attacker.name} infligió ${damage} puntos directos.`)
       return
@@ -1324,7 +1343,11 @@ function Game() {
         if (attacker.atk > defense) {
           nextPlayerField.splice(best.index, 1)
           nextPlayerGraveyard.push(defender)
-          if (defender.position !== 'defense') remainingPlayerLp = Math.max(0, remainingPlayerLp - (attacker.atk - defense))
+          if (defender.position !== 'defense') {
+            const damage = attacker.atk - defense
+            remainingPlayerLp = Math.max(0, remainingPlayerLp - damage)
+            setDirectAttack({ card: attacker, damage, id: Date.now(), direct: false })
+          }
           setLog(`${attacker.name} destruyó a ${defender.name}.`)
         } else if (defender.position !== 'defense') {
           if (attacker.atk === defense) {
@@ -1334,6 +1357,7 @@ function Game() {
           } else {
             removeAttacker()
             remainingEnemyDamage += defense - attacker.atk
+            setDirectAttack({ card: attacker, damage: defense - attacker.atk, id: Date.now(), direct: false })
           }
         } else if (defender.def > attacker.atk) {
           remainingEnemyDamage += defender.def - attacker.atk
@@ -2132,7 +2156,7 @@ function Game() {
                   </div>
                   <div className="fusion-position-choice">
                     <h3>Elige la posición de invocación:</h3>
-                    <button type="button" disabled={!fusionMaterials.length || playerField.filter(c => !fusionMaterials.includes(c.boardId)).length >= 5} onClick={() => completePolymerization('attack')}>INVOCAR EN ATAQUE</button>
+                    <button type="button" disabled={!fusionMaterialsValid || playerField.filter(c => !fusionMaterials.includes(c.boardId)).length >= 5} onClick={() => completePolymerization('attack')}>INVOCAR EN ATAQUE</button>
                     <button type="button" disabled={!fusionMaterials.length || playerField.filter(c => !fusionMaterials.includes(c.boardId)).length >= 5} onClick={() => completePolymerization('defense')}>INVOCAR EN DEFENSA</button>
                   </div>
                   <div className="fusion-result-preview">
@@ -2256,7 +2280,7 @@ function Game() {
           {directAttack && <div className="direct-attack-fx" key={directAttack.id} role="status" aria-label={`Ataque directo: ${directAttack.damage} puntos de daño`}>
             <div className="direct-attack-burst" />
             <div className="direct-attack-damage">−{directAttack.damage.toLocaleString()}</div>
-            <strong>¡ATAQUE DIRECTO!</strong>
+            <strong>{directAttack.direct ? '¡ATAQUE DIRECTO!' : '¡DAÑO DE COMBATE!'}</strong>
             <div className="direct-attack-card"><CardView card={directAttack.card} compact /></div>
           </div>}
           {winner && victoryIntro && <div className="victory-intro" role="status"><div><strong>{(winner === 'enemy' ? rivals[stage].enemy : 'JUGADOR').toUpperCase()}</strong><span>GANA EL DUELO</span></div></div>}
