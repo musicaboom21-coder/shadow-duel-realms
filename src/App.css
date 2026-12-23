@@ -1598,3 +1598,100 @@ button.card.original-card:hover { filter: none; }
 .admin-subscreen > p,
 .admin-subscreen > button,
 .admin-subscreen .admin-deck { max-width:none; }
+
+
+/* Starter deck editor: clearer spacing and polished card rows. */
+.admin-subscreen .admin-deck > p {
+  margin:0 0 18px;
+  padding:14px 16px;
+  border:1px solid #5d503b;
+  border-radius:10px;
+  background:linear-gradient(120deg,rgba(91,70,38,.24),rgba(27,28,37,.92));
+  color:#eee4ce;
+  line-height:1.6;
+}
+.admin-subscreen .admin-deck > button {
+  min-height:40px;
+  margin:0 0 20px;
+  padding:9px 16px;
+  border:1px solid #756344;
+  border-radius:8px;
+}
+.admin-subscreen .admin-deck > label {
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+  margin:0 0 18px;
+  color:#e9dcc1;
+  font-weight:700;
+}
+.admin-subscreen .admin-deck > label input:not([type=checkbox]),
+.admin-subscreen .admin-deck > label select {
+  width:100%;
+  min-height:44px;
+  box-sizing:border-box;
+  padding:10px 13px;
+  border:1px solid #756344;
+  border-radius:8px;
+  background:#191a23;
+  color:#eee4ce;
+}
+.admin-subscreen .admin-deck > label:nth-of-type(2) {
+  margin-top:22px;
+  margin-bottom:30px;
+  padding-bottom:22px;
+  border-bottom:1px solid rgba(185,154,91,.38);
+}
+.admin-subscreen .admin-deck-row {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 42px 34px 42px;
+  align-items:center;
+  gap:10px;
+  min-height:60px;
+  margin:0 0 12px;
+  padding:9px 12px;
+  border:1px solid #514630;
+  border-radius:10px;
+  background:linear-gradient(110deg,#20212b,#171820);
+  box-shadow:0 3px 9px rgba(0,0,0,.2);
+}
+.admin-subscreen .admin-deck-row .admin-card-preview {
+  min-width:0;
+  min-height:42px;
+  padding:9px 12px;
+  border:0;
+  background:transparent;
+  color:#eee4ce;
+  text-align:left;
+  line-height:1.45;
+  overflow-wrap:anywhere;
+}
+.admin-subscreen .admin-deck-row > button:not(.admin-card-preview) {
+  width:42px;
+  height:40px;
+  padding:0;
+  border:1px solid #8c754b;
+  border-radius:8px;
+  background:#29251e;
+  color:#f4dfb5;
+  font-size:1.15rem;
+  font-weight:800;
+}
+.admin-subscreen .admin-deck-row > span {
+  min-width:34px;
+  text-align:center;
+  color:#f2dfb8;
+  font-weight:800;
+  font-variant-numeric:tabular-nums;
+}
+@media(max-width:600px) {
+  .admin-subscreen .admin-deck-row {
+    grid-template-columns:minmax(0,1fr) 36px 28px 36px;
+    gap:7px;
+    padding:8px;
+  }
+  .admin-subscreen .admin-deck-row > button:not(.admin-card-preview) {
+    width:36px;
+    height:38px;
+  }
+}
