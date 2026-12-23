@@ -650,28 +650,27 @@ function Game() {
     const inspected = cardOverride
       ? matchingEntry ? { card: cardOverride, key: matchingEntry.key, owned: ownedCardCount(cardOverride, matchingEntry.key) } : null
       : inspectedState
+    const isFusion = inspected?.card.cardType === 'fusion'
     return <aside className="card-inspector" aria-live="polite">
       {inspected ? <>
         <p className="eyebrow">INFORMACIÓN DE LA CARTA</p>
         <h2>{inspected.card.name}</h2>
-        <p><b>Tipo:</b> {inspected.card.cardType === 'spell' ? SPELL_SUBTYPES[inspected.card.spellSubtype || 'normal'].label : inspected.card.cardType === 'trap' ? TRAP_SUBTYPES[inspected.card.trapSubtype || 'normal'].label : CARD_TYPE_LABELS[inspected.card.cardType]}</p>
+        <p><b>Tipo:</b> {inspected.card.cardType === 'fusion' ? 'Monstruo de Fusión' : inspected.card.cardType === 'spell' ? SPELL_SUBTYPES[inspected.card.spellSubtype || 'normal'].label : inspected.card.cardType === 'trap' ? TRAP_SUBTYPES[inspected.card.trapSubtype || 'normal'].label : CARD_TYPE_LABELS[inspected.card.cardType]}</p>
         {isMonsterType(inspected.card.cardType) && <>
-          <p><b>Atributo:</b> {inspected.card.element}</p>
+          <p><b>Atributo:</b> {inspected.card.element.toLocaleUpperCase()}</p>
           <p><b>Tipo de criatura:</b> {inspected.card.race || 'Sin especificar'}</p>
-          <p><b>Nivel:</b> {inspected.card.level ?? 'Sin especificar'}</p>
+          <p><b>Nivel:</b> {inspected.card.level ?? 'Sin especificar'} estrellas</p>
           <p className="inspector-stats"><b>ATQ:</b> {inspected.card.atkDisplay ?? inspected.card.atk.toLocaleString()} <b>DEF:</b> {inspected.card.defDisplay ?? inspected.card.def.toLocaleString()}</p>
         </>}
-        <p className="inspector-description-title"><b>Descripción / Efecto</b></p>
+        <p className="inspector-description-title"><b>{isFusion ? 'Materiales' : 'Descripción / Efecto'}:</b></p>
         <p className="inspector-description">{inspected.card.effect || 'Sin descripción registrada.'}</p>
-        <p><b>Rareza:</b> {inspected.card.rarity || 'Pendiente de verificar'}</p>
-        <p><b>Cartas que posees:</b> {ownedCardCount(inspected.card, inspected.key)}</p>
-        <p><b>{inspected.card.codePrefix || 'Código'}:</b> {inspected.card.cardCode || 'Sin registrar'}</p>
+        {inspected.card.cardCode && <p><b>Código impreso en la imagen:</b> {inspected.card.cardCode}</p>}
         <p className="inspector-serial"><b>Serial:</b> {inspected.card.serial || 'Sin registrar'}</p>
-        <p><b>Tipo de edición:</b> {inspected.card.edition || 'Sin registrar'}</p>
+        <p><b>Edición:</b> {inspected.card.edition || 'Sin registrar'}</p>
+        <p><b>Valor:</b> {(inspected.card.shopPrice ?? 0).toLocaleString()} monedas</p>
       </> : <p>Selecciona una carta para ver sus detalles.</p>}
     </aside>
   }
-
   function navigateTo(next: typeof screen) {
     if (screen !== next) setScreenHistory(current => [...current, screen])
     setScreen(next)
@@ -2177,17 +2176,19 @@ function Game() {
                   <aside className="card-inspector" aria-live="polite">
                     <p className="eyebrow">INFORMACIÓN DE LA CARTA</p>
                     <h2>{selectedFieldCard.name}</h2>
-                    <p><b>Tipo:</b> {CARD_TYPE_LABELS[selectedFieldCard.cardType]}</p>
-                    <p><b>Atributo:</b> {selectedFieldCard.element}</p>
+                    <p><b>Tipo:</b> {selectedFieldCard.cardType === 'fusion' ? 'Monstruo de Fusión' : CARD_TYPE_LABELS[selectedFieldCard.cardType]}</p>
+                    <p><b>Atributo:</b> {selectedFieldCard.element.toLocaleUpperCase()}</p>
                     {isMonsterType(selectedFieldCard.cardType) && <>
-                      <p><b>Tipo de criatura:</b> {selectedFieldCard.race || 'Guardián'}</p>
-                      <p><b>Nivel:</b> {selectedFieldCard.level ?? Math.max(1, Math.ceil(selectedFieldCard.atk / 700))}</p>
+                      <p><b>Tipo de criatura:</b> {selectedFieldCard.race || 'Sin especificar'}</p>
+                      <p><b>Nivel:</b> {selectedFieldCard.level ?? Math.max(1, Math.ceil(selectedFieldCard.atk / 700))} estrellas</p>
                       <p className="inspector-stats"><b>ATQ:</b> {selectedFieldCard.atk.toLocaleString()} <b>DEF:</b> {selectedFieldCard.def.toLocaleString()}</p>
                     </>}
-                    <p className="inspector-description-title"><b>Descripción / Efecto</b></p>
+                    <p className="inspector-description-title"><b>{selectedFieldCard.cardType === 'fusion' ? 'Materiales' : 'Descripción / Efecto'}:</b></p>
                     <p className="inspector-description">{selectedFieldCard.effect}</p>
-                    <p><b>Rareza:</b> {selectedFieldCard.rarity || 'Común'}</p>
-                    <p className="inspector-serial"><b>Serial:</b> {selectedFieldCard.cardCode || selectedFieldCard.id}</p>
+                    {selectedFieldCard.cardCode && <p><b>Código impreso en la imagen:</b> {selectedFieldCard.cardCode}</p>}
+                    <p className="inspector-serial"><b>Serial:</b> {selectedFieldCard.serial || 'Sin registrar'}</p>
+                    <p><b>Edición:</b> {selectedFieldCard.edition || 'Sin registrar'}</p>
+                    <p><b>Valor:</b> {(selectedFieldCard.shopPrice ?? 0).toLocaleString()} monedas</p>
                   </aside>
                 </div>
                 {playerField.some(card => card.boardId === selectedFieldCard.boardId)
