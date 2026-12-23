@@ -1087,30 +1087,33 @@ function Game() {
   function activateCardFromHand(card: DuelCard) {
     if (turn !== 'player' || phase !== 'Preparación') return
     setPlayerHand(current => current.filter(item => item.boardId !== card.boardId))
-    if (!isRevealingSwords(card)) setPlayerGraveyard(current => [...current, card])
+    setPlayerBackrow(current => [...current, { ...card, faceDown: false }])
     revealEffect(card, () => {
-    offerFusionEffect(card)
-    requestShuffleFromEffect(card, 'player')
-    if (isRevealingSwords(card)) {
-      activateSwords(card)
-    } else if (card.cardType === 'spell' && card.name.trim().toLowerCase() === 'raigeki') {
-      const targets = [...enemyField]
-      if (targets.length === 0) {
-        setLog('Raigeki se activó, pero no había monstruos enemigos en el campo.')
+      offerFusionEffect(card)
+      requestShuffleFromEffect(card, 'player')
+      if (isRevealingSwords(card)) {
+        activateSwords(card)
       } else {
-        raigekiTargets.current = targets.map(card => card.boardId)
-        setRaigekiStrike(true)
+        setPlayerBackrow(current => current.filter(item => item.boardId !== card.boardId))
+        setPlayerGraveyard(current => [...current, card])
+        if (card.cardType === 'spell' && card.name.trim().toLowerCase() === 'raigeki') {
+          const targets = [...enemyField]
+          if (targets.length === 0) {
+            setLog('Raigeki se activó, pero no había monstruos enemigos en el campo.')
+          } else {
+            raigekiTargets.current = targets.map(target => target.boardId)
+            setRaigekiStrike(true)
+          }
+        } else if (card.name === 'Cupula Solar') {
+          setPlayerLp(value => Math.min(8000, value + 500))
+          setLog('Cúpula Solar restauró 500 LP y fue al cementerio.')
+        } else {
+          setLog(card.name + ' se activó: ' + card.effect)
+        }
       }
-    } else if (card.name === 'Cupula Solar') {
-      setPlayerLp(value => Math.min(8000, value + 500))
-      setLog('Cúpula Solar restauró 500 LP y fue al cementerio.')
-    } else {
-      setLog(`${card.name} se activó: ${card.effect}`)
-    }
-    setPendingCardAction(null)
+      setPendingCardAction(null)
     })
   }
-
   function resolvePendingCardAction(action: CardAction) {
     const card = pendingCardAction?.card
     if (!card || !pendingCardAction.actions.includes(action)) return
@@ -1128,33 +1131,35 @@ function Game() {
     if (turn !== 'player' && card.cardType !== 'trap') return
     if (turn === 'player' && phase !== 'Preparación' && phase !== 'Batalla') return
 
-    setPlayerBackrow(current => current.filter(item => item.boardId !== card.boardId))
-    if (!isRevealingSwords(card)) setPlayerGraveyard(current => [...current, card])
+    setPlayerBackrow(current => current.map(item => item.boardId === card.boardId ? { ...item, faceDown: false } : item))
     revealEffect(card, () => {
-    offerFusionEffect(card)
-    requestShuffleFromEffect(card, 'player')
-    if (isRevealingSwords(card)) {
-      activateSwords(card)
-    } else if (card.cardType === 'spell' && card.name.trim().toLowerCase() === 'raigeki') {
-      const targets = [...enemyField]
-      if (targets.length === 0) {
-        setLog('Raigeki se activó, pero no había monstruos enemigos en el campo.')
+      offerFusionEffect(card)
+      requestShuffleFromEffect(card, 'player')
+      if (isRevealingSwords(card)) {
+        activateSwords(card)
       } else {
-        raigekiTargets.current = targets.map(card => card.boardId)
-        setRaigekiStrike(true)
+        setPlayerBackrow(current => current.filter(item => item.boardId !== card.boardId))
+        setPlayerGraveyard(current => [...current, card])
+        if (card.cardType === 'spell' && card.name.trim().toLowerCase() === 'raigeki') {
+          const targets = [...enemyField]
+          if (targets.length === 0) {
+            setLog('Raigeki se activó, pero no había monstruos enemigos en el campo.')
+          } else {
+            raigekiTargets.current = targets.map(target => target.boardId)
+            setRaigekiStrike(true)
+          }
+        } else if (card.name === 'Cupula Solar') {
+          setPlayerLp(value => Math.min(8000, value + 500))
+          setLog('Cúpula Solar restauró 500 LP y fue al cementerio.')
+        } else if (card.name === 'Tormenta del Norte') {
+          setEnemyLp(value => Math.max(0, value - 400))
+          setLog('Tormenta del Norte infligió 400 puntos y fue al cementerio.')
+        } else {
+          setLog(card.name + ' se activó: ' + card.effect)
+        }
       }
-    } else if (card.name === 'Cupula Solar') {
-      setPlayerLp(value => Math.min(8000, value + 500))
-      setLog('Cúpula Solar restauró 500 LP y fue al cementerio.')
-    } else if (card.name === 'Tormenta del Norte') {
-      setEnemyLp(value => Math.max(0, value - 400))
-      setLog('Tormenta del Norte infligió 400 puntos y fue al cementerio.')
-    } else {
-      setLog(`${card.name} se activó: ${card.effect}`)
-    }
     })
   }
-
   function playerAttack(attacker: DuelCard, targetId?: number) {
     if (turn !== 'player' || phase !== 'Batalla' || attacker.position !== 'attack' || attackedCardIds.includes(attacker.boardId)) return
     if (!playerField.some(card => card.boardId === attacker.boardId)) return
@@ -2056,7 +2061,7 @@ function Game() {
               {Array.from({ length: 5 }, (_, index) => {
                 const card = enemyBackrow[index]
                 return <div className={`board-slot ${card ? 'filled' : ''}`} key={index}>
-                  {card && <CardView card={card} compact faceDown />}
+                  {card && <CardView card={card} compact faceDown={card.faceDown} />}
                 </div>
               })}
             </div>
@@ -2089,7 +2094,7 @@ function Game() {
               {Array.from({ length: 5 }, (_, index) => {
                 const card = playerBackrow[index]
                 return <div className={`board-slot ${card ? 'filled' : ''}`} key={index}>
-                  {card && <CardView card={card} compact faceDown onClick={() => activateBackrow(card, 'player')} />}
+                  {card && <CardView card={card} compact faceDown={card.faceDown} onClick={() => card.faceDown ? activateBackrow(card, 'player') : undefined} />}
                 </div>
               })}
             </div>
