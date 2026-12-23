@@ -375,5 +375,23 @@
     "edition": "1ª Edición",
     "glyph": "✦",
     "fullCardImage": "/cards/Reflejo de Demonio 2.jpeg"
+  },
+  {
+    "id": 1023,
+    "name": "Yasushi el Caballero del Cráneo",
+    "cardType": "fusion",
+    "element": "Oscuridad",
+    "race": "Lanzador De Conjuros",
+    "level": 7,
+    "atk": 2650,
+    "def": 2250,
+    "effect": "«Ofrenda Final» + «Bruja del Bosque Negro». ¡El camino a la victoria es luchar con la cabeza fría!",
+    "rarity": "",
+    "cardCode": "JHA1-01082",
+    "codePrefix": "JHA1",
+    "serial": "S/C",
+    "edition": "Edición Especial",
+    "glyph": "✦",
+    "fullCardImage": "/cards/Yasushi el Caballero del Cráneo.jpeg"
   }
 ]
