@@ -1864,12 +1864,14 @@ button.card.original-card:hover { filter: none; }
 .admin-profile .admin-panel > .profile-admin-menu-action {
   font-size:1.12rem;
 }
-.admin-profile > .profile-admin-action,
-.admin-profile .admin-panel > .profile-admin-menu-action {
-  text-align:center;
-  display:flex;
-  align-items:center;
-  justify-content:center;
+.card-lightbox-content.admin-profile > button.profile-admin-action,
+.card-lightbox-content.admin-profile .admin-panel > button.profile-admin-menu-action {
+  text-align:center !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  padding-left:8px !important;
+  padding-right:8px !important;
 }
 @media(max-width:700px) {
   .admin-profile > .profile-admin-action,
