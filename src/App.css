@@ -1788,10 +1788,10 @@ button.card.original-card:hover { filter: none; }
 .opponent-editor > .opponent-base-toggle input { flex:0 0 auto; }
 .opponent-deck-list .opponent-deck-counts {
   margin:0 0 18px;
-  padding:13px 16px;
-  border:1px solid #5d503b;
-  border-radius:10px;
-  background:linear-gradient(120deg,rgba(91,70,38,.24),rgba(27,28,37,.92));
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:none;
 }
 .opponent-deck-list .opponent-deck-counts p {
   margin:3px 0;
