@@ -36,5 +36,24 @@
     "glyph": "✦",
     "fullCardImage": "/cards/Dragón Meteoro Negro.jpeg",
     "shopPrice": 1750000
+  },
+  {
+    "id": 1003,
+    "name": "Duende Místico",
+    "cardType": "normal",
+    "element": "Luz",
+    "race": "Lanzador De Conjuros",
+    "level": 4,
+    "atk": 800,
+    "def": 2000,
+    "effect": "Un elfo delicado que carece de ataque, pero que tiene una defensa fantástica respaldada por poderes místicos.",
+    "rarity": "",
+    "cardCode": "JHA1-01031",
+    "codePrefix": "JHA1",
+    "serial": "15025844",
+    "edition": "1ª Edición",
+    "glyph": "✦",
+    "fullCardImage": "/cards/Duende Místico.jpeg",
+    "shopPrice": 0
   }
 ]
