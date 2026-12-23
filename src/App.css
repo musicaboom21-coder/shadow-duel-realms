@@ -1884,3 +1884,28 @@ button.card.original-card:hover { filter: none; }
   }
 }
 
+
+
+/* Selector de Fusión: cartas en una sola fila, centradas y con salida clara. */
+.fusion-dialog .fusion-material-panel > .deck-card-grid,
+.fusion-dialog > .deck-card-grid {
+  display:flex !important;
+  flex-flow:row nowrap !important;
+  justify-content:center !important;
+  align-items:flex-start;
+  gap:16px;
+  width:100%;
+  overflow-x:auto;
+  padding:12px 8px 18px;
+  box-sizing:border-box;
+}
+.fusion-dialog .fusion-material-panel > .deck-card-grid > .deck-card-item,
+.fusion-dialog > .deck-card-grid > .deck-card-item {
+  flex:0 0 clamp(112px,12vw,160px) !important;
+  width:clamp(112px,12vw,160px);
+}
+.fusion-back-button { display:block; margin:0 auto 14px; min-width:120px; }
+.mage-effect-dialog { width:min(1100px,calc(100vw - 28px)); max-height:85vh; overflow:auto; text-align:center; }
+.mage-effect-dialog > p { color:#e8d8b6; }
+.mage-effect-dialog > .deck-card-grid { display:flex; flex-flow:row wrap; justify-content:center; gap:14px; }
+.mage-effect-dialog > .deck-card-grid > .deck-card-item { flex:0 1 145px; }
