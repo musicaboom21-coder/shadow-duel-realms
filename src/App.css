@@ -1883,3 +1883,10 @@ button.card.original-card:hover { filter: none; }
     max-width:100%;
   }
 }
+
+
+/* Vista ampliada de Biblioteca: mostrar únicamente la carta. */
+.card-lightbox-content:has(.card-preview-only) { width:min(440px,94vw); max-height:94vh; align-items:center; }
+.card-lightbox-content:has(.card-preview-only) .card-lightbox-heading { justify-content:flex-end; }
+.card-preview-only { display:flex; justify-content:center; width:100%; }
+.card-preview-only .card.full-size { width:min(100%,360px); max-height:calc(94vh - 100px); height:auto; aspect-ratio:1388 / 2026; }
