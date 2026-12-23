@@ -1,3 +1,4 @@
+import { analyzeCardImage, visionConfigured } from './cardVision'
 import { readCardImage } from './cardOcr'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { removeOwnCloudCard, updateOwnCloudCard, awardCloudCoins, buyCloudCard, cloudCardImageUrl, cloudConfigured as cloudAvailable, fetchMarketplace, fetchPlayerDeck, fetchPlayerInventory, initializeCloudPlayer, publishCloudCard, saveCloudDeck, type CloudCard } from './cloud'
@@ -804,9 +805,9 @@ function Game() {
   async function scanStoreImage(file: File) {
     setOcrBusy(true); setOcrResult(null); setOcrNotice('Leyendo la imagen…')
     try {
-      const result = await readCardImage(file)
+      const result = visionConfigured ? await analyzeCardImage(file) : await readCardImage(file)
       setOcrResult(result)
-      setOcrNotice('Lectura terminada. Revisa los datos antes de publicar.')
+      setOcrNotice(visionConfigured ? 'Visión avanzada: revisa los datos antes de publicar.' : 'Lector de texto: la visión avanzada aún no está configurada.')
     } catch {
       setOcrNotice('No se pudo cargar el lector. Comprueba tu conexión y vuelve a intentar.')
     } finally { setOcrBusy(false) }
@@ -836,11 +837,21 @@ function Game() {
       const { artData: _artData, ...metadata } = selected.card
       // OCR is advisory: only recognized fields are copied, never the image itself.
       if (ocrResult) {
-        const fields = ['atk','def','atkDisplay','defDisplay','cardCode','codePrefix','serial','edition','race','level','effect','element'] as const
+        const fields = ['atk','def','atkDisplay','defDisplay','cardCode','codePrefix','serial','edition','race','level','effect','element','rarity'] as const
         for (const field of fields) {
           const value = ocrResult[field]
           if (value !== undefined) Object.assign(metadata, { [field]: value })
         }
+      }
+      if (visionConfigured && ocrResult) {
+        const types: CardType[] = ['normal','effect','fusion','ritual','synchro','xyz','link','pendulum','spell','trap']
+        const elements: Element[] = ['Oscuridad','Divinidad','Tierra','Fuego','Luz','Agua','Viento']
+        if (types.includes(ocrResult.cardType as CardType)) metadata.cardType = ocrResult.cardType as CardType
+        if (elements.includes(ocrResult.element as Element)) metadata.element = ocrResult.element as Element
+        const spell = ocrResult.spellSubtype as SpellSubtype
+        const trap = ocrResult.trapSubtype as TrapSubtype
+        if (spell in SPELL_SUBTYPES) metadata.spellSubtype = spell
+        if (trap in TRAP_SUBTYPES) metadata.trapSubtype = trap
       }
       const listing = await publishCloudCard(metadata, image, price)
       setCloudMarketplace(current => [listing, ...current])
