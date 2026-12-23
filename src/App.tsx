@@ -1480,16 +1480,16 @@ function Game() {
             <button className="card-lightbox-close" type="button" onClick={() => setProfileOpen(false)} aria-label="Cerrar perfil">×</button></div>
           <p>Monedas: ◈ {coins.toLocaleString()}</p><p>Duelistas derrotados: {defeatedRivals.length}/{rivals.length}</p>
           <p>Cartas en el deck: {activeDeckKeys.length}</p>
-          {!playerTestMode && <button className="secondary-button" type="button" onClick={() => { setAdminOpen(!adminOpen); setAdminDraft(null) }}>ADMINISTRACIÓN</button>}
-          {!playerTestMode && <button className="secondary-button" type="button" onClick={() => switchPlayerTest(true)}>PROBAR COMO JUGADOR</button>}
+          {!playerTestMode && <button className="secondary-button profile-admin-action" type="button" onClick={() => { setAdminOpen(!adminOpen); setAdminDraft(null) }}>ADMINISTRACIÓN</button>}
+          {!playerTestMode && <button className="secondary-button profile-admin-action" type="button" onClick={() => switchPlayerTest(true)}>PROBAR COMO JUGADOR</button>}
           {playerTestMode && <button className="secondary-button" type="button" onClick={() => switchPlayerTest(false)}>REGRESAR A ADMINISTRACIÓN</button>}
           {!playerTestMode && adminOpen && <div className="admin-panel">
             {adminSection === "home" && <>
             <p className="eyebrow">PANEL DE ADMINISTRACIÓN LOCAL</p>
             <p>Selecciona un duelista para modificar su personaje y su deck. Los cambios se guardan en este navegador.</p>
-            <button className="secondary-button" type="button" onClick={openCampaignAdmin}>EDITAR CAMPAÑA</button>
-            <button className="secondary-button" type="button" onClick={() => setAdminSection("starter")}>DECK DE INICIO</button>
-            <button className="secondary-button" type="button" onClick={() => setAdminSection("library")}>PERMISOS DE LA BIBLIOTECA</button>
+            <button className="secondary-button profile-admin-menu-action" type="button" onClick={openCampaignAdmin}>EDITAR CAMPAÑA</button>
+            <button className="secondary-button profile-admin-menu-action" type="button" onClick={() => setAdminSection("starter")}>DECK DE INICIO</button>
+            <button className="secondary-button profile-admin-menu-action" type="button" onClick={() => setAdminSection("library")}>PERMISOS DE LA BIBLIOTECA</button>
             </>}
             <details open={adminSection === "starter"} className="admin-editor admin-subscreen" style={{display:adminSection === "starter" ? "block" : "none"}}><summary>DECK DE INICIO</summary><button type="button" onClick={() => setAdminSection("home")}>← VOLVER A ADMINISTRACIÓN</button>
               <p>Selecciona las cartas que recibirán los jugadores nuevos al iniciar el juego. Los decks ya guardados no se modifican.</p>
