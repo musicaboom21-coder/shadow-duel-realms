@@ -1577,3 +1577,24 @@ button.card.original-card:hover { filter: none; }
 .admin-subscreen summary { display:none; }
 .admin-subscreen > button:first-child { position:sticky; top:0; z-index:2; }
 .admin-rivals[style*="display: grid"] { justify-content:center; }
+
+
+/* Starter deck editor: use the full screen, without a nested scroll box. */
+.admin-subscreen .admin-deck {
+  width:100%;
+  max-height:none;
+  height:auto;
+  overflow:visible;
+  box-sizing:border-box;
+  padding:0;
+  margin:12px 0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+.admin-subscreen .admin-deck-row { width:100%; box-sizing:border-box; }
+.admin-subscreen > label,
+.admin-subscreen > p,
+.admin-subscreen > button,
+.admin-subscreen .admin-deck { max-width:none; }
