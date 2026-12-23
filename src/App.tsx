@@ -526,6 +526,7 @@ function Game() {
   const [fusionInspect, setFusionInspect] = useState<DuelCard | null>(null)
   const [fusionOffset, setFusionOffset] = useState(0)
   const [ascendedMagePicker, setAscendedMagePicker] = useState(false)
+  const [ofrendaSummonOpen, setOfrendaSummonOpen] = useState(false)
   const fusionDrag = useRef<{ y: number; offset: number } | null>(null)
   const [playerTurnNumber, setPlayerTurnNumber] = useState(1)
   const [totalTurnCount, setTotalTurnCount] = useState(1)
@@ -1164,6 +1165,8 @@ function Game() {
 
   function activateBackrow(card: DuelCard, owner: 'player' | 'enemy') {
     if (owner !== 'player' || winner) return
+    const isOfrendaFinal = normalizeCardSearch(card.name) === 'ofrenda final'
+    if (isOfrendaFinal && playerLp <= 500) { setLog('Necesitas más de 500 PV para activar Ofrenda Final.'); return }
     if (turn !== 'player' && card.cardType !== 'trap') return
     if (turn === 'player' && phase !== 'Preparación' && phase !== 'Batalla') return
 
@@ -1190,6 +1193,18 @@ function Game() {
         } else if (card.name === 'Cupula Solar') {
           setPlayerLp(value => Math.min(8000, value + 500))
           setLog('Cúpula Solar restauró 500 LP y fue al cementerio.')
+        } else if (isOfrendaFinal) {
+          setPlayerLp(value => Math.max(0, value - 500))
+          const witchPresent = [...playerField, ...playerGraveyard].some(item => normalizeCardSearch(item.name) === 'bruja del bosque negro')
+          if (witchPresent) {
+            const yasushi = playerDeck.find(item => normalizeCardSearch(item.name) === 'yasushi el caballero del craneo')
+            if (yasushi && playerField.length < 5) {
+              setPlayerDeck(current => current.filter(item => item.boardId !== yasushi.boardId))
+              setPlayerField(current => [...current, { ...yasushi, position: 'attack', faceDown: false, positionTurn: playerTurnNumber }])
+              setLog('Ofrenda Final pagó 500 PV e invocó especialmente a Yasushi el Caballero del Cráneo desde el Deck.')
+            } else setLog('Ofrenda Final pagó 500 PV. No se encontró a Yasushi en el Deck o no hay espacio en el campo.')
+          } else setLog('Ofrenda Final pagó 500 PV. Elige un monstruo de tu mano para Invocarlo de Modo Normal o Colocarlo.')
+          setOfrendaSummonOpen(true)
         } else if (card.name === 'Tormenta del Norte') {
           setEnemyLp(value => Math.max(0, value - 400))
           setLog('Tormenta del Norte infligió 400 puntos y fue al cementerio.')
@@ -1199,6 +1214,14 @@ function Game() {
       }
     })
   }
+  function resolveOfrendaSummon(position: 'attack' | 'defense', card: DuelCard) {
+    if (!ofrendaSummonOpen || card.cardType === 'fusion' || !isMonsterType(card.cardType) || playerField.length >= 5) return
+    setPlayerHand(current => current.filter(item => item.boardId !== card.boardId))
+    setPlayerField(current => [...current, { ...card, position, faceDown: position === 'defense', positionTurn: playerTurnNumber }])
+    setOfrendaSummonOpen(false)
+    setLog(`Ofrenda Final permitió Invocar/Colocar a ${card.name} en posición de ${position === 'attack' ? 'ataque' : 'defensa boca abajo'}.`)
+  }
+
   function playerAttack(attacker: DuelCard, targetId?: number) {
     if (turn !== 'player' || phase !== 'Batalla' || attacker.position !== 'attack' || attackedCardIds.includes(attacker.boardId)) return
     if (!playerField.some(card => card.boardId === attacker.boardId)) return
@@ -2214,6 +2237,7 @@ function Game() {
               onClick={() => chooseHandCard(card)} />)}</div>
             <div className="battle-log"><span>REGISTRO</span><p>{log}</p></div>
           </section>
+          {ofrendaSummonOpen && <div className="summon-overlay"><section className="deck-card-dialog fusion-dialog mage-effect-dialog" role="dialog" aria-modal="true" aria-label="Invocación de Ofrenda Final"><h2>OFRENDA FINAL</h2><p>Elige un monstruo de tu mano para Invocarlo de Modo Normal o Colocarlo sin consumir tu Invocación normal del turno.</p><div className="deck-card-grid">{playerHand.filter(card => isMonsterType(card.cardType) && card.cardType !== 'fusion').map(card => <article className="deck-card-item" key={card.boardId}><CardView card={card} compact /><p>{card.name}</p><button type="button" onClick={() => resolveOfrendaSummon('attack', card)}>INVOCAR</button><button type="button" onClick={() => resolveOfrendaSummon('defense', card)}>COLOCAR</button></article>)}</div><button type="button" onClick={() => setOfrendaSummonOpen(false)}>ATRÁS</button></section></div>}
           {ascendedMagePicker && selectedFieldCard && isAscendedMage(selectedFieldCard) && <div className="summon-overlay" onClick={event => { if (event.target === event.currentTarget) setAscendedMagePicker(false) }}><section className="deck-card-dialog fusion-dialog mage-effect-dialog" role="dialog" aria-modal="true" aria-label="Invocar monstruo con Maga Luminosa-Ascendida"><h2>ELIGE UN MONSTRUO PARA INVOCAR</h2><p>Desde tu Deck o Deck Extra. Solo Guerrero o Lanzador De Conjuros.</p><div className="deck-card-grid">{ascendedMageCandidates.map(card => <article className="deck-card-item" key={card.boardId}><CardView card={card} compact onClick={() => setFusionInspect(card)} /><p>{playerFusion.some(item => item.boardId === card.boardId) ? 'Deck Extra' : 'Deck'}</p><button type="button" onClick={() => summonByAscendedMage(card)}>INVOCAR</button></article>)}</div><button type="button" onClick={() => setAscendedMagePicker(false)}>ATRÁS</button></section></div>}
           {selectedFieldCard && (
             <div className="card-lightbox" onClick={event => {
