@@ -1,5 +1,4 @@
 import cardCatalogData from '../public/card-catalog.json'
-import { readCardImage } from './cardOcr'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { removeOwnCloudCard, updateOwnCloudCard, awardCloudCoins, buyCloudCard, cloudCardImageUrl, cloudConfigured as cloudAvailable, fetchMarketplace, fetchPlayerDeck, fetchPlayerInventory, initializeCloudPlayer, publishCloudCard, saveCloudDeck, type CloudCard } from './cloud'
 import './App.css'
@@ -555,9 +554,6 @@ function Game() {
   const [storeEditBusy, setStoreEditBusy] = useState(false)
   const [storeUploadOpen, setStoreUploadOpen] = useState(false)
   const [storeImageFile, setStoreImageFile] = useState<File | null>(null)
-  const [ocrResult, setOcrResult] = useState<Record<string, string | number> | null>(null)
-  const [ocrBusy, setOcrBusy] = useState(false)
-  const [ocrNotice, setOcrNotice] = useState('')
   const [storeCardKey, setStoreCardKey] = useState('')
   const [storeCardPrice, setStoreCardPrice] = useState('100')
   const storeFileInput = useRef<HTMLInputElement>(null)
@@ -789,17 +785,6 @@ function Game() {
     } finally { setStoreEditBusy(false) }
   }
 
-  async function scanStoreImage(file: File) {
-    setOcrBusy(true); setOcrResult(null); setOcrNotice('Leyendo la imagen…')
-    try {
-      const result = await readCardImage(file)
-      setOcrResult(result)
-      setOcrNotice('Lectura gratuita en el navegador. Revisa los datos detectados antes de publicar.')
-    } catch {
-      setOcrNotice('No se pudo cargar el lector. Comprueba tu conexión y vuelve a intentar.')
-    } finally { setOcrBusy(false) }
-  }
-
   async function uploadCardToStore() {
     if (!storeImageFile || !storeCardKey) {
       setStoreNotice('Selecciona una carta de tu colección y un archivo de imagen.')
@@ -822,24 +807,6 @@ function Game() {
     try {
       const image = await formatStoreCardImage(storeImageFile)
       const { artData: _artData, ...metadata } = selected.card
-      // OCR is advisory: only recognized fields are copied, never the image itself.
-      if (ocrResult) {
-        const fields = ['atk','def','atkDisplay','defDisplay','cardCode','codePrefix','serial','edition','race','level','effect','element','rarity'] as const
-        for (const field of fields) {
-          const value = ocrResult[field]
-          if (value !== undefined) Object.assign(metadata, { [field]: value })
-        }
-      }
-      if (ocrResult) {
-        const types: CardType[] = ['normal','effect','fusion','ritual','synchro','xyz','link','pendulum','spell','trap']
-        const elements: Element[] = ['Oscuridad','Divinidad','Tierra','Fuego','Luz','Agua','Viento']
-        if (types.includes(ocrResult.cardType as CardType)) metadata.cardType = ocrResult.cardType as CardType
-        if (elements.includes(ocrResult.element as Element)) metadata.element = ocrResult.element as Element
-        const spell = ocrResult.spellSubtype as SpellSubtype
-        const trap = ocrResult.trapSubtype as TrapSubtype
-        if (spell in SPELL_SUBTYPES) metadata.spellSubtype = spell
-        if (trap in TRAP_SUBTYPES) metadata.trapSubtype = trap
-      }
       const listing = await publishCloudCard(metadata, image, price)
       setCloudMarketplace(current => [listing, ...current])
       setStoreUploadOpen(false)
@@ -1836,17 +1803,13 @@ function Game() {
                   </select>
                 </label>
                 <label>Imagen JPEG
-                  <input ref={storeFileInput} type="file" accept="image/jpeg,.jpg,.jpeg" onChange={event => { const file = event.currentTarget.files?.[0] ?? null; setStoreImageFile(file); setOcrResult(null); setOcrNotice(''); if (file) void scanStoreImage(file) }} />
+                  <input ref={storeFileInput} type="file" accept="image/jpeg,.jpg,.jpeg" onChange={event => { const file = event.currentTarget.files?.[0] ?? null; setStoreImageFile(file) }} />
                   <small>Se aceptan imágenes JPEG de cualquier dimensión. La ilustración conservará sus proporciones y se adaptará al espacio de arte de la carta.</small>
                 </label>
-                {ocrNotice && <p role="status">{ocrNotice}</p>}
-                {ocrResult && <details open><summary>Datos detectados por el lector gratuito</summary><pre style={{whiteSpace:'pre-wrap'}}>{JSON.stringify(ocrResult, null, 2)}</pre></details>}
-                {ocrResult && <details><summary>Texto reconocido por el lector</summary><pre style={{whiteSpace:'pre-wrap'}}>{String(ocrResult.ocrText || 'No se reconoció texto.')}</pre></details>}
-                {storeImageFile && !ocrBusy && <button type="button" className="secondary-button" onClick={() => void scanStoreImage(storeImageFile)}>RELEER IMAGEN</button>}
                 <label>Precio en monedas
                   <input type="number" min="1" value={storeCardPrice} onChange={event => setStoreCardPrice(event.target.value)} />
                 </label>
-                <button className="primary-button" disabled={!storeCardKey || !storeImageFile || ocrBusy} onClick={() => void uploadCardToStore()} type="button">PUBLICAR CARTA</button>
+                <button className="primary-button" disabled={!storeCardKey || !storeImageFile} onClick={() => void uploadCardToStore()} type="button">PUBLICAR CARTA</button>
               </section>
             </div>
           )}
