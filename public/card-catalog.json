@@ -216,24 +216,6 @@
     "fullCardImage": "/cards/Maga Luminosa-Ascendida.jpeg"
   },
   {
-    "id": 1013,
-    "name": "Maga Oscura Superior",
-    "cardType": "effect",
-    "element": "Oscuridad",
-    "race": "Lanzador De Conjuros",
-    "level": 7,
-    "atk": 2500,
-    "def": 2000,
-    "effect": "Gana 300 ATQ por cada \"Mago Oscuro\" o \"Mago del Caos Negro\" en los Cementerios.",
-    "rarity": "",
-    "cardCode": "JHA1-01106",
-    "codePrefix": "JHA1",
-    "serial": "S/C",
-    "edition": "Edición Exclusiva",
-    "glyph": "✦",
-    "fullCardImage": "/cards/Maga Oscura Superior.jpeg"
-  },
-  {
     "id": 1014,
     "name": "Ofrenda Final",
     "cardType": "trap",
