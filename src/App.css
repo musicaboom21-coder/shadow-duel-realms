@@ -1851,3 +1851,23 @@ button.card.original-card:hover { filter: none; }
     min-width:0;
   }
 }
+
+
+/* Profile administration buttons: narrower boxes and clearer section labels. */
+.admin-profile > .profile-admin-action,
+.admin-profile .admin-panel > .profile-admin-menu-action {
+  width:25%;
+  max-width:25%;
+  min-width:0;
+  box-sizing:border-box;
+}
+.admin-profile .admin-panel > .profile-admin-menu-action {
+  font-size:1.12rem;
+}
+@media(max-width:700px) {
+  .admin-profile > .profile-admin-action,
+  .admin-profile .admin-panel > .profile-admin-menu-action {
+    width:100%;
+    max-width:100%;
+  }
+}
