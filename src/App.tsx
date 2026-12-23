@@ -1585,7 +1585,7 @@ function Game() {
               </select></label>
               {adminDraft.bestCardKey && cardCatalog.find(e => e.key === adminDraft.bestCardKey) && <div className="admin-best-card-preview"><CardView card={cardCatalog.find(e => e.key === adminDraft.bestCardKey)!.card} fullSize onClick={() => setSelectedCard(cardCatalog.find(e => e.key === adminDraft.bestCardKey)!.card)} /></div>}
               <h3 className="opponent-deck-heading">DECK DEL OPONENTE</h3>
-              <p>Selecciona las cartas que tendrá este oponente. Usa + para agregar copias y − para quitarlas.</p>
+              <p>Selecciona las cartas que tendrá este oponente.</p>
               <label className="opponent-base-toggle"><input type="checkbox" checked={adminDraft.deck === null} onChange={e => setAdminDraft({ ...adminDraft, deck: e.target.checked ? null : baseCards.map(c => c.savedKey ?? `base:${c.id}`) })} /> Usar deck base</label>
               {adminDraft.deck === null ? <p>Actualmente utiliza el deck base. Desmarca la casilla para personalizarlo.</p> : <div className="admin-deck opponent-deck-list">
                 <div className="opponent-deck-counts">
