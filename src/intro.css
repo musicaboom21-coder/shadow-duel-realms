@@ -45,3 +45,8 @@
 @keyframes enter-left { from { translate:-60px;opacity:0; } }
 @keyframes title { from { scale:2;opacity:0;filter:blur(14px); } }
 @media (prefers-reduced-motion:reduce) { .intro * { animation:none!important; } .intro-fx { display:none; } }
+.intro .intro-mute { position:absolute;top:14px;left:14px; }
+.intro-cast > div.ishizu { width:min(52vw,560px);display:flex;align-items:flex-end;justify-content:center; }
+.intro-cast .ishizu img { max-width:100%;max-height:100%;animation:float 4s ease-in-out infinite;transform-origin:bottom; }
+.intro-cast > div.ishizu.talking { filter:brightness(1.08) drop-shadow(0 0 22px #e8c46a88); }
+@keyframes float { 50% { translate:0 -8px;scale:1.01; } }
