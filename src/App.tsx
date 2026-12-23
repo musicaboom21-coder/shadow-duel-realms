@@ -1532,6 +1532,7 @@ function Game() {
                   localStorage.removeItem('shadow-test:shadow-active-deck');
                   setStarterDeckKeys(next); setEditingStarter(false); setStarterNotice('Deck de inicio guardado. La próxima prueba como jugador usará este deck.')
                 }}>GUARDAR DECK DE INICIO</button>
+                </div>
               </>}
               <p role="status">{starterNotice}</p>
               <small>Configuración local de este navegador.</small>
