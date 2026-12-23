@@ -30,9 +30,6 @@ const TEMPLATE_FILES: Record<TemplateKey, string> = {
   slifer: 'dios egipcio slifer.jpeg', ra: 'dios egipcio ra.jpeg', obelisk: 'dios egipcio obelisco.jpeg',
   spell: 'mgica.jpeg', trap: 'trampa.jpeg',
 }
-const SPECIAL_TEMPLATES: Partial<Record<TemplateKey, string>> = {
-  'dark-synchro': 'Sincronía Oscura', slifer: 'Dios Egipcio Slifer', ra: 'Dios Egipcio Ra', obelisk: 'Dios Egipcio Obelisco',
-}
 function templateForType(type: CardType): TemplateKey | undefined {
   return type in TEMPLATE_FILES ? type as TemplateKey : undefined
 }
@@ -117,34 +114,6 @@ const ELEMENT_SYMBOLS: Record<Element, string> = {
   Agua: '水',
   Viento: '風',
 }
-const MONSTER_RACES = [
-  'Aqua',
-  'Bestia',
-  'Bestia alada',
-  'Bestia divina',
-  'Bestia guerrera',
-  'Ciberso',
-  'Dinosaurio',
-  'Demonio',
-  'Dragón',
-  'Hada',
-  'Ilusión',
-  'Insecto',
-  'Máquina',
-  'Pez',
-  'Piro',
-  'Planta',
-  'Psíquico',
-  'Reptil',
-  'Roca',
-  'Serpiente marina',
-  'Trueno',
-  'Guerrero',
-  'Zombi',
-  'Wyrm',
-  'Lanzador de conjuros',
-  'Dios creador',
-] as const
 const SPELL_SUBTYPE_KEYS = Object.keys(SPELL_SUBTYPES) as SpellSubtype[]
 const TRAP_SUBTYPE_KEYS = Object.keys(TRAP_SUBTYPES) as TrapSubtype[]
 const CARD_STORAGE_KEY = 'shadow-custom-cards'
