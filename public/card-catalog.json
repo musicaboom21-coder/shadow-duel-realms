@@ -268,5 +268,40 @@
     "edition": "1ª Edición",
     "glyph": "✦",
     "fullCardImage": "/cards/Sabiduría Manchada.jpeg"
+  },
+  {
+    "id": 1016,
+    "name": "Golpe de Lanza en Espiral",
+    "cardType": "spell",
+    "element": "",
+    "race": "",
+    "atk": 0,
+    "def": 0,
+    "effect": "Si \"Gaia el Caballero Feroz\", \"Gaia el Caballero Feroz Rápido\", o \"Gaia el Campeón Dragón\" que controlas ataca a un monstruo en Posición de Defensa, inflige daño de batalla de penetración a tu adversario. Si \"Gaia el Campeón Dragón\" inflige daño de batalla con este efecto: roba 2 cartas, y después descarta 1 carta.",
+    "rarity": "",
+    "cardCode": "JHA1-00209",
+    "codePrefix": "JHA1",
+    "serial": "49328340",
+    "edition": "1ª Edición",
+    "glyph": "魔",
+    "fullCardImage": "/cards/Golpe de Lanza en Espiral.jpeg"
+  },
+  {
+    "id": 1017,
+    "name": "Mago del Tiempo",
+    "cardType": "effect",
+    "element": "Luz",
+    "race": "Lanzador De Conjuros",
+    "level": 2,
+    "atk": 500,
+    "def": 400,
+    "effect": "Una vez por turno: puedes lanzar una moneda y elegir Cara o Cruz. Si aciertas, destruye todos los monstruos que controle tu adversario. Si fallas, destruye tantos monstruos que controles como sea posible y, si lo haces, recibes daño igual a la mitad del ATK total que esos monstruos destruidos tenían mientras estaban boca arriba en el Campo.",
+    "rarity": "",
+    "cardCode": "JHA1-00017",
+    "codePrefix": "JHA1",
+    "serial": "71625222",
+    "edition": "1ª Edición",
+    "glyph": "✦",
+    "fullCardImage": "/cards/Mago del Tiempo.jpeg"
   }
 ]
