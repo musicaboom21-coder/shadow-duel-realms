@@ -64,23 +64,6 @@ type DuelCard = Card & { boardId: number; position?: 'attack' | 'defense'; faceD
 type SavedCard = Card & { savedKey: string }
 type CardAction = 'attack' | 'defense' | 'activate' | 'set'
 
-type CardDraft = {
-  template?: TemplateKey
-  name: string
-  cardType: CardType
-  element: Element
-  level: string
-  race: string
-  atk: string
-  def: string
-  effect: string
-  cardCode: string
-  rarity: string
-  artData: string
-  spellSubtype: SpellSubtype
-  trapSubtype: TrapSubtype
-}
-
 type CardLibrary = {
   cards: SavedCard[]
   error: string
@@ -172,32 +155,8 @@ function isMonsterType(cardType: CardType) {
   return cardType !== 'spell' && cardType !== 'trap'
 }
 
-function createEmptyDraft(): CardDraft {
-  return {
-    name: '',
-    cardType: 'normal',
-    element: 'Luz',
-    level: '4',
-    race: '',
-    atk: '1000',
-    def: '1000',
-    effect: '',
-    cardCode: '',
-    rarity: 'Común',
-    artData: '',
-    spellSubtype: 'normal',
-    trapSubtype: 'normal',
-  }
-}
-
 function normalizeElement(element: string): Element {
   return element === 'Sombra' ? 'Oscuridad' : CARD_ELEMENTS.find(option => option === element) ?? 'Luz'
-}
-
-function splitCardCode(code: string) {
-  const separatorIndex = code.lastIndexOf('-')
-  if (separatorIndex < 0) return { prefix: code, number: '' }
-  return { prefix: code.slice(0, separatorIndex), number: code.slice(separatorIndex + 1) }
 }
 
 function isSavedCard(value: unknown): value is SavedCard {
@@ -232,45 +191,6 @@ function loadCardLibrary(): CardLibrary {
     console.error('No se pudieron cargar las cartas guardadas.', error)
     return { cards: [], error: 'No se pudieron cargar las cartas guardadas de este navegador.' }
   }
-}
-
-function resizeCardArt(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    if (!file.type.startsWith('image/')) {
-      reject(new Error('Selecciona un archivo de imagen.'))
-      return
-    }
-    if (file.size > 15 * 1024 * 1024) {
-      reject(new Error('La imagen debe pesar menos de 15 MB.'))
-      return
-    }
-
-    const objectUrl = URL.createObjectURL(file)
-    const image = new Image()
-    image.onload = () => {
-      URL.revokeObjectURL(objectUrl)
-      try {
-        const scale = Math.min(1, 1200 / Math.max(image.naturalWidth, image.naturalHeight))
-        const canvas = document.createElement('canvas')
-        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale))
-        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale))
-        const context = canvas.getContext('2d')
-        if (!context) {
-          reject(new Error('No se pudo preparar la ilustración en este navegador.'))
-          return
-        }
-        context.drawImage(image, 0, 0, canvas.width, canvas.height)
-        resolve(canvas.toDataURL('image/jpeg', 0.82))
-      } catch (error) {
-        reject(error instanceof Error ? error : new Error('No se pudo procesar la ilustración.'))
-      }
-    }
-    image.onerror = () => {
-      URL.revokeObjectURL(objectUrl)
-      reject(new Error('No se pudo abrir la imagen seleccionada.'))
-    }
-    image.src = objectUrl
-  })
 }
 
 function formatStoreCardImage(file: File): Promise<File> {
@@ -1035,11 +955,11 @@ function Game() {
     try {
       gameStorage.setItem(CARD_STORAGE_KEY, JSON.stringify(nextCards))
       setCardLibrary({ cards: nextCards, error: '' })
-      setEditorError('')
+      setEditorNotice('')
       return true
     } catch (error) {
       console.error('No se pudieron guardar las cartas.', error)
-      setEditorError('No se pudieron guardar las cartas. Puede que el almacenamiento del navegador esté lleno.')
+      setEditorNotice('No se pudieron guardar las cartas. Puede que el almacenamiento del navegador esté lleno.')
       return false
     }
   }
