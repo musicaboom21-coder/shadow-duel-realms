@@ -187,6 +187,22 @@ export async function updateOwnCloudCard(id: string, card: Record<string, unknow
   return rows[0]
 }
 
+export async function deleteOwnCloudCard(id: string, imagePath: string): Promise<void> {
+  const session = await getSession()
+  const rows = await cloudFetch<CloudCard[]>(`/rest/v1/marketplace_cards?id=eq.${encodeURIComponent(id)}&created_by=eq.${session.user.id}&select=id`, {
+    method: 'DELETE',
+    headers: { Prefer: 'return=representation' },
+  }, session)
+  if (!rows[0]) throw new Error('No se pudo borrar la carta de la nube: no pertenece a esta cuenta o no existe.')
+  const storageResponse = await fetch(`${CLOUD_URL}/storage/v1/object/marketplace-cards/${imagePath.split('/').map(encodeURIComponent).join('/')}`, {
+    method: 'DELETE',
+    headers: { apikey: CLOUD_KEY, Authorization: `Bearer ${session.access_token}` },
+  })
+  if (!storageResponse.ok && storageResponse.status !== 404) {
+    console.warn('La carta se borró, pero no se pudo retirar su imagen de la nube.')
+  }
+}
+
 export async function removeOwnCloudCard(id: string): Promise<void> {
   const session = await getSession()
   const rows = await cloudFetch<CloudCard[]>(`/rest/v1/marketplace_cards?id=eq.${encodeURIComponent(id)}&created_by=eq.${session.user.id}`, {
