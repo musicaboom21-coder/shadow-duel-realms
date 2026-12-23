@@ -1,3 +1,4 @@
+import { getVisionAccessToken } from './cloud'
 export type VisionFields = Record<string, string | number>
 export const visionConfigured = Boolean(import.meta.env.VITE_CARD_VISION_URL)
 export async function analyzeCardImage(file: File): Promise<VisionFields> {
@@ -9,7 +10,8 @@ export async function analyzeCardImage(file: File): Promise<VisionFields> {
     reader.onerror = () => reject(new Error('No se pudo leer la imagen.'))
     reader.readAsDataURL(file)
   })
-  const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image }) })
+  const token = await getVisionAccessToken()
+  const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ image }) })
   if (!response.ok) throw new Error('El servicio de visión no pudo analizar la imagen.')
   const data = await response.json() as { fields?: VisionFields }
   if (!data.fields || typeof data.fields !== 'object') throw new Error('Respuesta de visión inválida.')
