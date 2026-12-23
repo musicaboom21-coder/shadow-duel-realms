@@ -1494,3 +1494,40 @@ button.card.original-card:hover { filter: none; }
 .redesigned-editor .save-card-button { width:100%; margin-top:24px; min-height:46px; }
 @media(max-width:850px) { .redesigned-editor { grid-template-columns:minmax(0,1fr); } .redesigned-editor .editor-preview { position:static; grid-row:1; } .redesigned-editor .editor-preview .card { width:min(100%,220px); } }
 @media(max-width:480px) { .redesigned-editor .editor-fields { grid-template-columns:1fr; } }
+
+
+/* Full viewport workspaces: collection, deck and administration. */
+.editor-screen.deck-screen {
+  width:100%; max-width:none; min-height:calc(100dvh - 74px);
+  box-sizing:border-box; padding:24px clamp(14px,2.5vw,42px) 36px;
+}
+.deck-screen .inspect-layout {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(220px,24%);
+  align-items:start; gap:22px; width:100%;
+}
+.deck-screen .deck-columns { display:block; min-width:0; width:100%; }
+.deck-screen .deck-column { width:100%; box-sizing:border-box; }
+.deck-screen .deck-card-grid,
+.deck-screen .deck-column:first-child .deck-card-grid {
+  max-height:none; overflow:visible;
+  grid-template-columns:repeat(auto-fill,minmax(145px,1fr)) !important;
+}
+.deck-screen .deck-card-item>.card { width:min(100%,180px); }
+.deck-screen .card-inspector { position:sticky; top:12px; }
+.card-lightbox:has(.admin-fullscreen) { padding:0; display:block; }
+.card-lightbox-content.admin-profile.admin-fullscreen {
+  width:100%; max-width:none; min-height:100dvh; max-height:100dvh;
+  box-sizing:border-box; overflow-y:auto; padding:clamp(16px,3vw,44px);
+  border:0; gap:18px;
+}
+.admin-fullscreen .admin-panel { width:100%; box-sizing:border-box; }
+.admin-fullscreen .admin-editor { width:100%; box-sizing:border-box; }
+@media(max-width:760px) {
+  .deck-screen .inspect-layout { grid-template-columns:minmax(0,1fr); }
+  .deck-screen .card-inspector { position:static; max-height:none; }
+  .deck-screen .deck-card-grid,
+  .deck-screen .deck-column:first-child .deck-card-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:10px !important;
+  }
+  .deck-screen .deck-column { padding:12px !important; }
+}
