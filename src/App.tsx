@@ -667,7 +667,6 @@ function Game() {
         {inspected.card.cardCode && <p><b>Código impreso en la imagen:</b> {inspected.card.cardCode}</p>}
         <p className="inspector-serial"><b>Serial:</b> {inspected.card.serial || 'Sin registrar'}</p>
         <p><b>Edición:</b> {inspected.card.edition || 'Sin registrar'}</p>
-        <p><b>Valor:</b> {(inspected.card.shopPrice ?? 0).toLocaleString()} monedas</p>
       </> : <p>Selecciona una carta para ver sus detalles.</p>}
     </aside>
   }
@@ -2188,7 +2187,6 @@ function Game() {
                     {selectedFieldCard.cardCode && <p><b>Código impreso en la imagen:</b> {selectedFieldCard.cardCode}</p>}
                     <p className="inspector-serial"><b>Serial:</b> {selectedFieldCard.serial || 'Sin registrar'}</p>
                     <p><b>Edición:</b> {selectedFieldCard.edition || 'Sin registrar'}</p>
-                    <p><b>Valor:</b> {(selectedFieldCard.shopPrice ?? 0).toLocaleString()} monedas</p>
                   </aside>
                 </div>
                 {playerField.some(card => card.boardId === selectedFieldCard.boardId)
