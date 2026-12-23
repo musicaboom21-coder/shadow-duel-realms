@@ -46,6 +46,11 @@ type Card = {
   level?: number
   race?: string
   cardCode?: string
+  serial?: string
+  edition?: string
+  codePrefix?: string
+  atkDisplay?: string
+  defDisplay?: string
   rarity?: string
   artData?: string
   template?: TemplateKey
@@ -682,21 +687,20 @@ function Game() {
       {inspected ? <>
         <p className="eyebrow">INFORMACIÓN DE LA CARTA</p>
         <h2>{inspected.card.name}</h2>
-        <p><b>Tipo:</b> {CARD_TYPE_LABELS[inspected.card.cardType]}</p>
-        <p><b>Atributo:</b> {inspected.card.element}</p>
+        <p><b>Tipo:</b> {inspected.card.cardType === 'spell' ? SPELL_SUBTYPES[inspected.card.spellSubtype || 'normal'].label : inspected.card.cardType === 'trap' ? TRAP_SUBTYPES[inspected.card.trapSubtype || 'normal'].label : CARD_TYPE_LABELS[inspected.card.cardType]}</p>
         {isMonsterType(inspected.card.cardType) && <>
-          <p><b>Tipo de criatura:</b> {inspected.card.race || 'Guardián'}</p>
-          <p><b>Nivel:</b> {inspected.card.level ?? Math.max(1, Math.ceil(inspected.card.atk / 700))}</p>
-          <p className="inspector-stats"><b>ATQ:</b> {inspected.card.atk.toLocaleString()} <b>DEF:</b> {inspected.card.def.toLocaleString()}</p>
+          <p><b>Atributo:</b> {inspected.card.element}</p>
+          <p><b>Tipo de criatura:</b> {inspected.card.race || 'Sin especificar'}</p>
+          <p><b>Nivel:</b> {inspected.card.level ?? 'Sin especificar'}</p>
+          <p className="inspector-stats"><b>ATQ:</b> {inspected.card.atkDisplay ?? inspected.card.atk.toLocaleString()} <b>DEF:</b> {inspected.card.defDisplay ?? inspected.card.def.toLocaleString()}</p>
         </>}
-        <p className="inspector-description-title"><b>Descripción y efecto</b></p>
-        <p className="inspector-description">{inspected.card.effect}</p>
+        <p className="inspector-description-title"><b>Descripción / Efecto</b></p>
+        <p className="inspector-description">{inspected.card.effect || 'Sin descripción registrada.'}</p>
         <p><b>Rareza:</b> {inspected.card.rarity || 'Común'}</p>
-        {libraryTab === 'deck' && screen === 'deck'
-          ? <p><b>En el Deck:</b> {activeDeckKeys.filter(key => key === inspected.key).length} de {inspected.card.cardType === 'fusion' ? 10 : 40}</p>
-          : <p><b>Cartas que posees:</b> {ownedCardCount(inspected.card, inspected.key)}</p>}
-        <p><b>Estado:</b> {blockedCardKeys.includes(inspected.key) ? 'Bloqueada por el administrador' : ownedCardCount(inspected.card, inspected.key) > 0 ? 'Disponible para jugar' : 'No posees esta carta'}</p>
-        <p className="inspector-serial"><b>Serial:</b> {inspected.card.cardCode || inspected.key}</p>
+        <p><b>Cartas que posees:</b> {ownedCardCount(inspected.card, inspected.key)}</p>
+        {inspected.card.codePrefix && <p><b>{inspected.card.codePrefix}:</b> {inspected.card.cardCode || 'Sin registrar'}</p>}
+        <p className="inspector-serial"><b>Serial:</b> {inspected.card.serial || 'Sin registrar'}</p>
+        <p><b>Tipo de edición:</b> {inspected.card.edition || 'Sin registrar'}</p>
       </> : <p>Selecciona una carta para ver sus detalles.</p>}
     </aside>
   }
@@ -2196,7 +2200,7 @@ function Game() {
                       <p><b>Nivel:</b> {selectedFieldCard.level ?? Math.max(1, Math.ceil(selectedFieldCard.atk / 700))}</p>
                       <p className="inspector-stats"><b>ATQ:</b> {selectedFieldCard.atk.toLocaleString()} <b>DEF:</b> {selectedFieldCard.def.toLocaleString()}</p>
                     </>}
-                    <p className="inspector-description-title"><b>Descripción y efecto</b></p>
+                    <p className="inspector-description-title"><b>Descripción / Efecto</b></p>
                     <p className="inspector-description">{selectedFieldCard.effect}</p>
                     <p><b>Rareza:</b> {selectedFieldCard.rarity || 'Común'}</p>
                     <p className="inspector-serial"><b>Serial:</b> {selectedFieldCard.cardCode || selectedFieldCard.id}</p>
