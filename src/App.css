@@ -1819,3 +1819,35 @@ button.card.original-card:hover { filter: none; }
     min-width:0;
   }
 }
+
+
+/* Enforce the requested 75% horizontal reduction in the opponent editor.
+   These selectors match the actual opponent editor markup and override the
+   generic full-width admin deck field rules above. */
+.opponent-editor > label.opponent-base-toggle {
+  width:25%;
+  max-width:25%;
+  min-width:0;
+}
+.opponent-editor .admin-deck.opponent-deck-list > label.opponent-deck-search,
+.opponent-editor .admin-deck.opponent-deck-list > label.opponent-deck-sort {
+  width:25%;
+  max-width:25%;
+  min-width:0;
+}
+.opponent-editor .admin-deck.opponent-deck-list > label.opponent-deck-search input,
+.opponent-editor .admin-deck.opponent-deck-list > label.opponent-deck-sort select {
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  box-sizing:border-box;
+}
+@media(max-width:700px) {
+  .opponent-editor > label.opponent-base-toggle,
+  .opponent-editor .admin-deck.opponent-deck-list > label.opponent-deck-search,
+  .opponent-editor .admin-deck.opponent-deck-list > label.opponent-deck-sort {
+    width:100%;
+    max-width:100%;
+    min-width:0;
+  }
+}
