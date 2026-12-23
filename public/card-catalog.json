@@ -330,7 +330,7 @@
     "race": "",
     "atk": 0,
     "def": 0,
-    "effect": "Invoca por Fusión 1 Monstruo de Fusión desde tu Deck Extra, usando monstruos en tu mano o Campo.",
+    "effect": "Invoca por Fusión 1 Monstruo de Fusión desde tu Deck Extra, usando los materiales requeridos en tu mano o Campo. Solo puedes activar esta carta si tienes todos los materiales necesarios para al menos 1 Monstruo de Fusión de tu Deck Extra.",
     "rarity": "",
     "cardCode": "JHA1-00607",
     "codePrefix": "JHA1",
