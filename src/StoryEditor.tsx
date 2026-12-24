@@ -1,3 +1,4 @@
+import { EFFECTS, StoryEffects } from './StoryEffects'
 import { useState } from 'react'
 import { DEFAULT_STORY, readStory, type Story, type Line } from './story'
 
@@ -20,7 +21,7 @@ function imageFile(file: File, done: (s: string) => void, fail: () => void) {
 }
 export default function StoryEditor({ close }: { close: () => void }) {
   const [story,setStory] = useState<Story>(() => structuredClone(readStory()))
-  const [tab,setTab] = useState<'lines'|'characters'|'backgrounds'>('lines')
+  const [tab,setTab] = useState<'lines'|'characters'|'backgrounds'|'effects'>('lines')
   const [scene,setScene] = useState(1)
   const [notice,setNotice] = useState('')
   const scenes = Array.from(new Set([1,2,3,4,5,...story.lines.map(l=>l.scene),...Object.keys(story.backgrounds).map(Number)])).sort((a,b)=>a-b)
@@ -40,7 +41,7 @@ export default function StoryEditor({ close }: { close: () => void }) {
       <h1>Editar historia introductoria</h1>
       <p>Personaliza el relato, los letreros, los personajes y los fondos. Los cambios se guardan en este navegador.</p>
       <div style={{display:'flex',flexWrap:'wrap',gap:8}}>
-        <button onClick={()=>setTab('lines')}>Diálogos y escenas</button><button onClick={()=>setTab('characters')}>Personajes</button><button onClick={()=>setTab('backgrounds')}>Fondos</button>
+        <button onClick={()=>setTab('lines')}>Diálogos y escenas</button><button onClick={()=>setTab('characters')}>Personajes</button><button onClick={()=>setTab('backgrounds')}>Fondos</button><button onClick={()=>setTab('effects')}>Efectos de fondo</button>
       </div>
       {tab==='lines' && <>
         <label>Escena <select value={scene} onChange={e=>setScene(Number(e.target.value))}>{scenes.map(n=><option key={n} value={n}>Escena {n}</option>)}</select></label>
@@ -84,6 +85,17 @@ export default function StoryEditor({ close }: { close: () => void }) {
         <input type="file" accept="image/*" onChange={e=>upload(e.target.files?.[0],image=>setStory(s=>({...s,backgrounds:{...s.backgrounds,[n]:image}})))}/>
         <button onClick={()=>setStory(s=>({...s,backgrounds:{...s.backgrounds,[n]:''}}))}>Restaurar fondo</button>
       </div>)}
+      {tab==='effects' && <>
+        <p>Elige un efecto para cada escena. Se reproducirá detrás de los personajes durante la narración.</p>
+        <label>Escena <select value={scene} onChange={e=>setScene(Number(e.target.value))}>{scenes.map(n=><option key={n} value={n}>Escena {n}</option>)}</select></label>
+        <label>Efecto de fondo <select value={story.backgroundEffects?.[String(scene)] ?? -1} onChange={e=>{const v=Number(e.target.value);setStory(s=>({...s,backgroundEffects:{...s.backgroundEffects,[String(scene)]:v}}))}}>
+          <option value={-1}>Ninguno</option>{EFFECTS.map((fx,i)=><option key={i} value={i}>{fx.name}</option>)}
+        </select></label>
+        <div style={{position:'relative',height:220,overflow:'hidden',background:'#19132c',border:'1px solid #555'}}>
+          {story.backgrounds[String(scene)] && <img src={story.backgrounds[String(scene)]} alt="" style={{width:'100%',height:'100%',objectFit:'cover'}}/>}
+          <StoryEffects effect={story.backgroundEffects?.[String(scene)]}/>
+        </div>
+      </>}
       <button onClick={save}>GUARDAR HISTORIA</button>
       <button onClick={()=>{if(window.confirm('¿Restaurar toda la historia original?')){setStory(structuredClone(DEFAULT_STORY));setScene(1);setNotice('Historia original cargada. Guarda para confirmar.')}}}>Restaurar historia original</button>
       {notice && <p role="status">{notice}</p>}
