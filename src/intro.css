@@ -66,3 +66,8 @@
 .intro-cast > div.talking { filter:brightness(1.08) drop-shadow(0 0 22px #e8c46a88); scale:1; }
 .intro-cast > div.talking img { animation:float 4s ease-in-out infinite; }
 @media(max-width:480px) { .intro-hero-image, .intro-heroes .intro-figure { height:200px; } }
+
+/* Misma escala y movimiento para ambos interlocutores */
+.intro-cast > div:first-child img, .intro-cast > div.ishizu img { width:100%; height:100%; object-fit:contain; }
+.intro-cast > div:first-child.talking img, .intro-cast > div.ishizu.talking img { animation:float 4s ease-in-out infinite; }
+@media (prefers-reduced-motion:reduce) { .intro-cast > div img { animation:none!important; } }
