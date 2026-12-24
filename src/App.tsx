@@ -1,3 +1,4 @@
+import StoryEditor from './StoryEditor'
 import { readHeroes, DEFAULT_HEROES, type Hero } from './Intro'
 import { CountingLp, DuelReactions, SlotFx } from './DuelFx'
 import cardCatalogData from '../public/card-catalog.json'
@@ -415,6 +416,7 @@ function Game() {
   const [heroDrafts, setHeroDrafts] = useState<Hero[]>(readHeroes)
   const [heroIndex, setHeroIndex] = useState(0)
   const [editingHeroes, setEditingHeroes] = useState(false)
+  const [editingStory, setEditingStory] = useState(false)
   const changeHero = (patch: Partial<Hero>) => setHeroDrafts(list => list.map((h, i) => i === heroIndex ? {...h, ...patch} : h))
   const [profileOpen, setProfileOpen] = useState(false)
   const [adminOpen, setAdminOpen] = useState(false)
@@ -1573,6 +1575,8 @@ function Game() {
             {adminSection === "home" && <>
             <p className="eyebrow">PANEL DE ADMINISTRACIÓN LOCAL</p>
             <button className="secondary-button profile-admin-menu-action" type="button" onClick={() => { setHeroDrafts(readHeroes()); setHeroIndex(0); setIdentityNotice(''); setEditingHeroes(true) }}>EDITAR MI PERFIL</button>
+            {editingStory && <StoryEditor close={() => setEditingStory(false)} />}
+            <button className="secondary-button profile-admin-menu-action" type="button" onClick={() => setEditingStory(true)}>EDITAR HISTORIA INTRODUCTORIA</button>
             {editingHeroes && <div role="dialog" aria-modal="true" aria-label="Editar mi perfil" style={{position:'fixed',inset:0,zIndex:10000,background:'#101522',color:'#fff',overflowY:'auto',padding:'clamp(16px,4vw,48px)'}}>
               <div style={{maxWidth:900,margin:'auto',display:'grid',gap:16}}>
               <button type="button" onClick={() => {setEditingHeroes(false);setIdentityNotice('')}}>← VOLVER A ADMINISTRACIÓN</button>
