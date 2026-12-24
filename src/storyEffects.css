@@ -1,0 +1,19 @@
+.story-fx{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1;--fx-color:#fff}
+.story-fx i{position:absolute;left:calc(var(--x)*1%);top:calc(var(--y)*1%);width:var(--sz);height:var(--sz);background:var(--fx-color);border-radius:50%;box-shadow:0 0 12px var(--fx-color);opacity:.65;animation:story-float var(--dur) var(--delay) linear infinite}
+.story-fx-rain i{top:-12%;height:32px;width:2px;border-radius:0;box-shadow:none;animation-name:story-rain}
+.story-fx-id-1 i,.story-fx-id-11 i,.story-fx-id-17 i,.story-fx-id-31 i{width:var(--sz);height:var(--sz);border-radius:50%;box-shadow:0 0 5px var(--fx-color);animation-duration:calc(var(--dur)*2)}
+.story-fx-rise i{top:105%;animation-name:story-rise}
+.story-fx-flash i{width:2px;height:40vh;transform:rotate(22deg);animation-name:story-flash;opacity:0}
+.story-fx-rings i{background:transparent;border:2px solid var(--fx-color);width:calc(var(--sz)*5);height:calc(var(--sz)*5);animation-name:story-ring}
+.story-fx-mist i{width:40vw;height:12vh;filter:blur(25px);opacity:.22;animation-name:story-mist}
+@keyframes story-float{0%{opacity:0;transform:translate(0,20px)}30%{opacity:.8}100%{opacity:0;transform:translate(35px,-80px)}}
+@keyframes story-rain{to{transform:translate(-8vw,125vh)}}
+@keyframes story-rise{to{transform:translate(30px,-120vh);opacity:0}}
+@keyframes story-flash{0%,85%,100%{opacity:0}86%,89%{opacity:.9}92%{opacity:.15}}
+@keyframes story-ring{0%{transform:scale(.2);opacity:0}25%{opacity:.7}100%{transform:scale(2.5);opacity:0}}
+@keyframes story-mist{from{transform:translateX(-25vw)}to{transform:translateX(30vw)}}
+.intro-cast{inset:2% 3% 20%;z-index:2}
+.intro-cast > div:first-child,.intro-cast > div.ishizu{width:min(48vw,760px);height:100%}
+.intro-cast > div:first-child img,.intro-cast > div.ishizu img{width:100%;height:100%;object-fit:contain;object-position:center bottom}
+@media(max-width:600px){.intro-cast{inset:3% 1% 26%}.intro-cast > div:first-child,.intro-cast > div.ishizu{width:49vw}}
+@media(prefers-reduced-motion:reduce){.story-fx i{animation:none!important}}
