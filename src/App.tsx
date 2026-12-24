@@ -404,6 +404,15 @@ function Game() {
     }) }).catch(() => {})
     return () => { active = false }
   }, [])
+  const [playerIdentity, setPlayerIdentity] = useState(() => {
+    try {
+      const p = JSON.parse(localStorage.getItem('shadow-player-identity') || '{}')
+      return { name: typeof p.name === 'string' ? p.name : '', title: typeof p.title === 'string' ? p.title : '', image: typeof p.image === 'string' ? p.image : '' }
+    } catch { return { name: '', title: '', image: '' } }
+  })
+  const [identityDraft, setIdentityDraft] = useState(playerIdentity)
+  const [identityNotice, setIdentityNotice] = useState('')
+  const [editingIdentity, setEditingIdentity] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
   const [adminOpen, setAdminOpen] = useState(false)
   const [adminSection, setAdminSection] = useState<'home' | 'rival' | 'starter' | 'library' | 'campaign'>('home')
@@ -1543,13 +1552,15 @@ function Game() {
           <span><b>SHADOW</b><i>DUEL REALMS</i></span>
         </button>
         {screen !== 'duel' && <div className="wallet"><span>{playerTestMode ? 'PRUEBA · MONEDAS' : 'MONEDAS'}</span><b>{coins.toLocaleString()}</b></div>}
-        {screen !== 'duel' && <button className="profile" type="button" aria-label="Abrir perfil" onClick={() => { setProfileOpen(true); setAdminOpen(false); setAdminDraft(null) }}>P</button>}
+        {screen !== 'duel' && <button className="profile" type="button" aria-label="Abrir perfil" onClick={() => { setProfileOpen(true); setAdminOpen(false); setAdminDraft(null); setEditingIdentity(false) }}>{playerIdentity.image ? <img src={playerIdentity.image} alt="Duelista" style={{width:"100%",height:"100%",objectFit:"cover",borderRadius:"50%"}} /> : (playerIdentity.name.trim().charAt(0).toUpperCase() || "P")}</button>}
       </header>
 
       {profileOpen && <div className="card-lightbox" onClick={e => { if (e.target === e.currentTarget) setProfileOpen(false) }}>
         <section className={`card-lightbox-content admin-profile ${adminOpen ? "admin-fullscreen" : ""}`} role="dialog" aria-modal="true" aria-label="Perfil del jugador">
           <div className="card-lightbox-heading"><div><p className="eyebrow">JUGADOR</p><h2>Mi perfil</h2></div>
             <button className="card-lightbox-close" type="button" onClick={() => setProfileOpen(false)} aria-label="Cerrar perfil">×</button></div>
+          {playerIdentity.name && <h3>{playerIdentity.name}</h3>}
+          {playerIdentity.title && <p>{playerIdentity.title}</p>}
           <p>Monedas: ◈ {coins.toLocaleString()}</p><p>Duelistas derrotados: {defeatedRivals.length}/{rivals.length}</p>
           <p>Cartas en el deck: {activeDeckKeys.length}</p>
           {!playerTestMode && <button className="secondary-button profile-admin-action" type="button" onClick={() => { setAdminOpen(!adminOpen); setAdminDraft(null) }}>ADMINISTRACIÓN</button>}
@@ -1558,6 +1569,24 @@ function Game() {
           {!playerTestMode && adminOpen && <div className="admin-panel">
             {adminSection === "home" && <>
             <p className="eyebrow">PANEL DE ADMINISTRACIÓN LOCAL</p>
+            <button className="secondary-button profile-admin-menu-action" type="button" onClick={() => { setIdentityDraft(playerIdentity); setIdentityNotice(''); setEditingIdentity(!editingIdentity) }}>EDITAR MI PERFIL</button>
+            {editingIdentity && <div className="admin-editor">
+              <h3>Elige tu duelista</h3>
+              <label>Nombre del duelista<input value={identityDraft.name} maxLength={60} onChange={e => setIdentityDraft({...identityDraft, name:e.target.value})} /></label>
+              <label>Letreros debajo del nombre<textarea value={identityDraft.title} maxLength={160} onChange={e => setIdentityDraft({...identityDraft, title:e.target.value})} /></label>
+              <label>Agregar imagen del duelista (hasta 15 MB)<input type="file" accept="image/*" onChange={e => {
+                const file = e.target.files?.[0]; if (!file) return;
+                if (!file.type.startsWith('image/') || file.size > 15 * 1024 * 1024) { setIdentityNotice('Selecciona una imagen de hasta 15 MB.'); return }
+                const reader = new FileReader();
+                reader.onload = () => { if (typeof reader.result === 'string') { const img = new Image(); const src = reader.result; img.onload = () => { const canvas = document.createElement('canvas'); const scale = Math.min(1, 736 / Math.max(img.width, img.height)); canvas.width = Math.max(1, Math.round(img.width * scale)); canvas.height = Math.max(1, Math.round(img.height * scale)); const ctx = canvas.getContext('2d'); if (!ctx) return; ctx.drawImage(img,0,0,canvas.width,canvas.height); setIdentityDraft(d => ({...d,image:canvas.toDataURL('image/png')})); setIdentityNotice('Imagen preparada. Guarda los cambios.'); }; img.onerror = () => setIdentityNotice('No se pudo abrir la imagen.'); img.src = src; } };
+                reader.readAsDataURL(file);
+              }} /></label>
+              {identityDraft.image && <img src={identityDraft.image} alt="Vista previa del duelista" style={{width:160,height:160,objectFit:'contain'}} />}
+              <button type="button" onClick={() => setIdentityDraft(d => ({...d,image:''}))}>Quitar imagen</button>
+              <button type="button" onClick={() => { try { localStorage.setItem('shadow-player-identity', JSON.stringify(identityDraft)); setPlayerIdentity(identityDraft); setEditingIdentity(false); setIdentityNotice('Perfil guardado en este navegador.'); } catch { setIdentityNotice('No se pudo guardar el perfil: almacenamiento lleno.'); } }}>Guardar perfil</button>
+              <button type="button" onClick={() => { setEditingIdentity(false); setIdentityNotice(''); }}>Cancelar</button>
+            </div>}
+            {identityNotice && <p>{identityNotice}</p>}
             <p>Selecciona un duelista para modificar su personaje y su deck. Los cambios se guardan en este navegador.</p>
             <button className="secondary-button profile-admin-menu-action" type="button" onClick={openCampaignAdmin}>EDITAR CAMPAÑA</button>
             <button className="secondary-button profile-admin-menu-action" type="button" onClick={() => setAdminSection("starter")}>DECK DE INICIO</button>
