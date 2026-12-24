@@ -44,6 +44,17 @@ export default function StoryEditor({ close }: { close: () => void }) {
       </div>
       {tab==='lines' && <>
         <label>Escena <select value={scene} onChange={e=>setScene(Number(e.target.value))}>{scenes.map(n=><option key={n} value={n}>Escena {n}</option>)}</select></label>
+        <fieldset><legend>Personajes presentes en esta escena</legend>
+          {story.characters.map(c=>{
+            const present=(story.cast?.[String(scene)] ?? (scene===2?[]:['ishizu'])).includes(c.id)
+            return <label key={c.id} style={{display:'block'}}><input type="checkbox" checked={present} onChange={e=>{
+              const current=story.cast?.[String(scene)] ?? (scene===2?[]:['ishizu'])
+              const next=e.target.checked?[...current,c.id]:current.filter(id=>id!==c.id)
+              setStory(s=>({...s,cast:{...s.cast,[String(scene)]:next}}))
+            }}/>{c.name}</label>
+          })}
+          <small>El personaje que habla aparece automáticamente.</small>
+        </fieldset>
         <button onClick={()=>{const n=Math.max(...scenes)+1;setStory(s=>({...s,backgrounds:{...s.backgrounds,[n]:''}}));setScene(n)}}>Añadir escena</button>
         {story.lines.map((l,i)=>l.scene!==scene?null:<div key={i} style={{border:'1px solid #555',padding:14,display:'grid',gap:8}}>
           <b>Letrero {i+1}</b>
