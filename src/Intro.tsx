@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import ishizu from './assets/ishizu.webp'
-import { startSound } from './introSound'
+import { startSound } from './campaignScore'
 import './intro.css'
 
 // Para usar tus imágenes o videos: súbelos a src/assets/intro/ con los nombres
@@ -8,7 +8,7 @@ import './intro.css'
 const MEDIA = import.meta.glob<string>('./assets/intro/*.{jpg,png,webp,mp4}', { eager: true, query: '?url', import: 'default' })
 const media = (n: number) => Object.entries(MEDIA).find(([path]) => path.includes(`/escena${n}.`))?.[1]
 
-const VOICES = import.meta.glob<string>('./assets/audio/*.mp3', { eager: true, query: '?url', import: 'default' })
+
 
 const HEROES = [
   { name: 'Alex', trait: 'Decidido y bromista', color: '#f08a24' },
@@ -23,26 +23,35 @@ const i = (scene: number, text: string, extra: Partial<Line> = {}): Line => ({ s
 const h = (scene: number, text: string): Line => ({ scene, who: 'hero', text })
 
 const SCRIPT: Line[] = [
-  n(1, 'Llueve. Tomas el callejón de siempre para volver a casa… pero hoy alguien te espera.'),
-  i(1, 'Te he buscado durante mucho tiempo, {nombre}.'),
-  h(1, '¿Nos conocemos?'),
-  i(1, 'Yo a ti sí. Me llamo Ishizu. Y antes de que te vayas, vas a escucharme.', { fx: 'flash' }),
-  i(2, 'Hace tres mil años, un faraón selló una gran oscuridad. El precio fueron sus propios recuerdos.'),
-  i(2, 'Siglos después, un muchacho llamado Yugi Moto armó el Rompecabezas del Milenio y despertó su espíritu.'),
-  i(2, 'Juntos vencieron a quienes codiciaban los Artículos del Milenio. Incluso a mi hermano, Marik.'),
-  i(2, 'Al final, el faraón recordó su nombre, Atem, detuvo a la oscuridad y partió al más allá.'),
-  h(1, 'Ok, buena historia. Pero no me interesa.'),
-  i(3, 'Entonces juguemos.', { fx: 'flash' }),
-  h(3, 'Si gano, me dejas en paz.'),
-  i(3, 'Si ganas.'),
+  n(1, 'La tarde cae sobre la ciudad. Hace días que una mujer pregunta por ti. También has visto a desconocidos observándote desde lejos.'),
+  n(1, 'No sabes qué quieren. Cada vez que alguien te propone un duelo, prefieres marcharte.'),
+  i(1, 'Por fin te encuentro, {nombre}.'),
+  h(1, '¿Quién eres? ¿Por qué me estás buscando?'),
+  i(1, 'Soy Ishizu. Mi hermana Marit y yo hemos seguido tu rastro. Hay algo que debes saber.'),
+  h(1, 'No estoy interesado en un duelo. Déjame pasar.'),
+  i(2, 'No he venido a hacerte daño. Quiero ver tu conexión con el corazón en las cartas.', { fx: 'flash' }),
+  h(2, '¿Mi conexión con el corazón? No entiendo de qué hablas.'),
+  i(2, 'Los sellos antiguos han comenzado a despertar. Una oscuridad olvidada amenaza con regresar.'),
+  i(2, 'Necesitamos encontrar a alguien capaz de escuchar la voz de las cartas.'),
+  h(2, '¿Y por qué crees que esa persona soy yo?'),
+  i(3, 'Porque una carta legendaria te ha estado esperando.'),
+  n(3, 'Ishizu abre una pequeña caja. Una luz violeta ilumina el rostro de ambos. El Mago Oscuro aparece ante tus ojos.', { fx: 'flash' }),
+  h(3, '¡El Mago Oscuro! ¿De dónde sacaste esa carta?'),
+  i(3, 'Esta carta ha permanecido protegida durante mucho tiempo. Quiero que la tengas.'),
+  h(3, '¿Me la vas a dar a mí?'),
+  i(3, 'Sí. No como premio por vencerme, sino porque creo que te ha elegido.'),
+  n(3, 'Tomas la carta entre tus manos. Por un instante sientes una energía que nunca habías experimentado.'),
+  h(3, 'Está bien. Ahora sí me interesa. Acepto tu duelo.'),
+  n(4, 'Sonríes mientras preparas tu disco de duelo. Ishizu hace lo mismo.'),
+  i(4, 'Que las cartas revelen la verdad de tu corazón.', { fx: 'flash' }),
   n(4, '¡DUELO!', { fx: 'flash', lp: 8000 }),
-  h(4, '¡Ataco con todo lo que tengo!'),
-  i(4, 'Predecible. Mi carta boca abajo anula tu ataque.', { fx: 'hit', lp: 5500 }),
-  n(4, 'Una criatura inmensa se alza detrás de ella. Tus cartas tiemblan.', { fx: 'hit', lp: 2500 }),
-  i(4, 'Se acabó.', { fx: 'shatter', lp: 0 }),
-  i(5, 'Los Artículos han vuelto a brillar. El mundo está en peligro.'),
-  i(5, 'Todo puede repetirse… y esta vez no están ni el faraón ni Yugi Moto.'),
-  i(5, 'Ahora la responsabilidad es tuya, {nombre}.', { fx: 'flash' }),
+  h(4, '¡Mago Oscuro, adelante!'),
+  n(4, 'Una energía mágica se eleva sobre el campo de duelo.', { fx: 'flash' }),
+  i(4, 'Tu vínculo con esa carta es más fuerte de lo que imaginaba.'),
+  n(5, 'El duelo termina, pero el misterio apenas comienza.'),
+  i(5, 'Los sellos han despertado. Debemos encontrar a Marit y descubrir qué está ocurriendo.'),
+  h(5, 'Entonces iremos juntos. Quiero saber la verdad.'),
+  n(5, 'Así comienza tu historia en los Reinos del Duelo de Sombras.', { fx: 'flash' }),
 ]
 
 function read() {
@@ -73,33 +82,29 @@ export default function Intro() {
   }, [typed, text])
 
   const sound = useRef<ReturnType<typeof startSound> | null>(null)
-  const voice = useRef<HTMLAudioElement | null>(null)
   const [muted, setMuted] = useState(false)
-
-  useEffect(() => () => sound.current?.stop(), [])
-
-  // Cada línea: su escena, su voz y, al terminar la voz, pasa a la siguiente
+  useEffect(() => () => { sound.current?.stop(); window.speechSynthesis?.cancel() }, [])
   useEffect(() => {
     const current = SCRIPT[step]
     if (!current) return
     sound.current?.setScene(current.scene)
-    if (current.fx === 'hit' || current.fx === 'shatter') sound.current?.hit()
-    const female = current.who === 'hero' && (hero.name === 'Dana' || hero.name === 'Mía')
-    const url = VOICES[`./assets/audio/${female ? 'f' : 'l'}${step}.mp3`]
-    if (!url) return
-    const audio = new Audio(url)
-    voice.current = audio
-    audio.muted = muted
-    let timer = 0
-    audio.onended = () => { timer = window.setTimeout(() => { setTyped(0); setStep(step + 1) }, 900) }
-    audio.play().catch(() => { /* sin sonido: se avanza con clic */ })
-    return () => { window.clearTimeout(timer); audio.onended = null; audio.pause() }
-  }, [step])
-
+    if (current.fx) sound.current?.hit()
+    // Voz sintetizada del dispositivo; no se cargan grabaciones del proyecto.
+    if (!('speechSynthesis' in window) || muted) return
+    const speech = new SpeechSynthesisUtterance(current.text.replace('{nombre}', player))
+    speech.lang = 'es-ES'
+    speech.rate = current.who === 'narrator' ? 0.92 : 1
+    speech.pitch = current.who === 'ishizu' ? 1.15 : current.who === 'narrator' ? 0.82 : 1
+    const voices = window.speechSynthesis.getVoices().filter(v => v.lang.startsWith('es'))
+    if (voices.length) speech.voice = voices[current.who === 'ishizu' && voices.length > 1 ? 1 : 0]
+    window.speechSynthesis.cancel()
+    window.speechSynthesis.speak(speech)
+    return () => window.speechSynthesis.cancel()
+  }, [step, muted, player])
   const toggleSound = () => {
     setMuted(!muted)
     sound.current?.mute(!muted)
-    if (voice.current) voice.current.muted = !muted
+    if (!muted) window.speechSynthesis?.cancel()
   }
   if (!open) return null
   const finish = () => {
@@ -119,7 +124,7 @@ export default function Intro() {
       <Figure color={option.color} /><b>{option.name}</b><small>{option.trait}</small></button>)}</div>
     <label>Tu nombre <input value={name} maxLength={16} placeholder={hero.name} onChange={event => setName(event.target.value)} /></label>
     <button type="button" className="intro-go" onClick={() => { sound.current = startSound(); setStep(0) }}>Comenzar historia</button>
-    <small>Voces: Piper (es_AR «daniela», CC BY-SA 4.0; es_MX «claude» y «ald»)</small>
+    <small>Música original de campaña · Voces sintetizadas del dispositivo</small>
   </div>
 
   if (!line) return <div className="intro intro-title">
