@@ -1,10 +1,14 @@
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import ishizu from './assets/ishizu.webp'
+import { startSound } from './introSound'
 import './intro.css'
 
 // Para usar tus imágenes o videos: súbelos a src/assets/intro/ con los nombres
 // escena1.jpg ... escena5.mp4 (jpg, png, webp o mp4). Reemplazan al fondo dibujado.
 const MEDIA = import.meta.glob<string>('./assets/intro/*.{jpg,png,webp,mp4}', { eager: true, query: '?url', import: 'default' })
 const media = (n: number) => Object.entries(MEDIA).find(([path]) => path.includes(`/escena${n}.`))?.[1]
+
+const VOICES = import.meta.glob<string>('./assets/audio/*.mp3', { eager: true, query: '?url', import: 'default' })
 
 const HEROES = [
   { name: 'Alex', trait: 'Decidido y bromista', color: '#f08a24' },
@@ -45,10 +49,10 @@ function read() {
   try { return JSON.parse(localStorage.getItem('shadow-hero') ?? 'null') as { name: string; color: string } | null } catch { return null }
 }
 
-function Figure({ color, hooded }: { color: string; hooded?: boolean }) {
+function Figure({ color }: { color: string }) {
   return <svg viewBox="0 0 200 320" className="intro-figure" style={{ '--c': color } as CSSProperties} aria-hidden="true">
-    <path className="body" d={hooded ? 'M100 18C48 22 46 90 60 130C38 170 22 250 14 320H186C178 250 162 170 140 130C154 90 152 22 100 18Z' : 'M100 40a42 46 0 1 1-.1 0ZM70 132C40 150 34 220 30 320H170C166 220 160 150 130 132Q100 150 70 132Z'} />
-    {hooded ? <><path className="face" d="M100 45C74 48 72 96 100 120C128 96 126 48 100 45Z" /><path className="eye" d="M83 80l11 3M117 80l-11 3" /><circle className="gem" cx="100" cy="150" r="7" /></> : <path className="eye" d="M82 84h12M106 84h12" />}
+    <path className="body" d="M100 40a42 46 0 1 1-.1 0ZM70 132C40 150 34 220 30 320H170C166 220 160 150 130 132Q100 150 70 132Z" />
+    <path className="eye" d="M82 84h12M106 84h12" />
   </svg>
 }
 
@@ -68,6 +72,35 @@ export default function Intro() {
     return () => window.clearTimeout(timer)
   }, [typed, text])
 
+  const sound = useRef<ReturnType<typeof startSound> | null>(null)
+  const voice = useRef<HTMLAudioElement | null>(null)
+  const [muted, setMuted] = useState(false)
+
+  useEffect(() => () => sound.current?.stop(), [])
+
+  // Cada línea: su escena, su voz y, al terminar la voz, pasa a la siguiente
+  useEffect(() => {
+    const current = SCRIPT[step]
+    if (!current) return
+    sound.current?.setScene(current.scene)
+    if (current.fx === 'hit' || current.fx === 'shatter') sound.current?.hit()
+    const female = current.who === 'hero' && (hero.name === 'Dana' || hero.name === 'Mía')
+    const url = VOICES[`./assets/audio/${female ? 'f' : 'l'}${step}.mp3`]
+    if (!url) return
+    const audio = new Audio(url)
+    voice.current = audio
+    audio.muted = muted
+    let timer = 0
+    audio.onended = () => { timer = window.setTimeout(() => { setTyped(0); setStep(step + 1) }, 900) }
+    audio.play().catch(() => { /* sin sonido: se avanza con clic */ })
+    return () => { window.clearTimeout(timer); audio.onended = null; audio.pause() }
+  }, [step])
+
+  const toggleSound = () => {
+    setMuted(!muted)
+    sound.current?.mute(!muted)
+    if (voice.current) voice.current.muted = !muted
+  }
   if (!open) return null
   const finish = () => {
     try { localStorage.setItem('shadow-hero', JSON.stringify({ name: player, color: hero.color })) } catch { /* sin almacenamiento */ }
@@ -85,7 +118,8 @@ export default function Intro() {
     <div className="intro-heroes">{HEROES.map(option => <button type="button" key={option.name} aria-pressed={option === hero} style={{ '--c': option.color } as CSSProperties} onClick={() => setHero(option)}>
       <Figure color={option.color} /><b>{option.name}</b><small>{option.trait}</small></button>)}</div>
     <label>Tu nombre <input value={name} maxLength={16} placeholder={hero.name} onChange={event => setName(event.target.value)} /></label>
-    <button type="button" className="intro-go" onClick={() => setStep(0)}>Comenzar historia</button>
+    <button type="button" className="intro-go" onClick={() => { sound.current = startSound(); setStep(0) }}>Comenzar historia</button>
+    <small>Voces: Piper (es_AR «daniela», CC BY-SA 4.0; es_MX «claude» y «ald»)</small>
   </div>
 
   if (!line) return <div className="intro intro-title">
@@ -100,11 +134,12 @@ export default function Intro() {
         : <div className="intro-bg drawn">{Array.from({ length: 40 }, (_, k) => <i key={k} style={{ '--x': (k * 37) % 100, '--d': (k % 9) / 4 } as CSSProperties} />)}{line.scene === 2 && <><span className="sun" /><span className="pyramid a" /><span className="pyramid b" /></>}</div>}
       {!src && line.scene !== 2 && <div className="intro-cast">
         <div className={line.who === 'hero' ? 'talking' : ''}><Figure color={hero.color} /></div>
-        <div className={line.who === 'ishizu' ? 'talking' : ''}><Figure color="#d9b45a" hooded /></div>
+        <div className={`ishizu ${line.who === 'ishizu' ? 'talking' : ''}`}><img src={ishizu} alt="Ishizu" /></div>
       </div>}
       {line.fx && <span className="intro-fx" />}
     </div>
     {line.lp !== undefined && <div className="intro-lp"><span>{player}: <b>{line.lp.toLocaleString()} LP</b></span><span>Ishizu: <b>8,000 LP</b></span></div>}
+    <button type="button" className="intro-mute" onClick={event => { event.stopPropagation(); toggleSound() }}>{muted ? 'Activar sonido' : 'Silenciar'}</button>
     <button type="button" className="intro-skip" onClick={event => { event.stopPropagation(); setTyped(0); setStep(SCRIPT.length) }}>Saltar</button>
     <div className="intro-dialog">
       {line.who !== 'narrator' && <b style={{ color: line.who === 'hero' ? hero.color : '#e8c46a' }}>{line.who === 'hero' ? player : 'Ishizu'}</b>}
