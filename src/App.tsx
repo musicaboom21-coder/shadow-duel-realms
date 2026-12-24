@@ -411,9 +411,7 @@ function Game() {
       return { name: typeof p.name === 'string' ? p.name : '', title: typeof p.title === 'string' ? p.title : '', image: typeof p.image === 'string' ? p.image : '' }
     } catch { return { name: '', title: '', image: '' } }
   })
-  const [identityDraft, setIdentityDraft] = useState(playerIdentity)
   const [identityNotice, setIdentityNotice] = useState('')
-  const [editingIdentity, setEditingIdentity] = useState(false)
   const [heroDrafts, setHeroDrafts] = useState<Hero[]>(readHeroes)
   const [heroIndex, setHeroIndex] = useState(0)
   const [editingHeroes, setEditingHeroes] = useState(false)
@@ -1557,7 +1555,7 @@ function Game() {
           <span><b>SHADOW</b><i>DUEL REALMS</i></span>
         </button>
         {screen !== 'duel' && <div className="wallet"><span>{playerTestMode ? 'PRUEBA · MONEDAS' : 'MONEDAS'}</span><b>{coins.toLocaleString()}</b></div>}
-        {screen !== 'duel' && <button className="profile" type="button" aria-label="Abrir perfil" onClick={() => { setProfileOpen(true); setAdminOpen(false); setAdminDraft(null); setEditingIdentity(false) }}>{playerIdentity.image ? <img src={playerIdentity.image} alt="Duelista" style={{width:"100%",height:"100%",objectFit:"cover",borderRadius:"50%"}} /> : (playerIdentity.name.trim().charAt(0).toUpperCase() || "P")}</button>}
+        {screen !== 'duel' && <button className="profile" type="button" aria-label="Abrir perfil" onClick={() => { setProfileOpen(true); setAdminOpen(false); setAdminDraft(null) }}>{playerIdentity.image ? <img src={playerIdentity.image} alt="Duelista" style={{width:"100%",height:"100%",objectFit:"cover",borderRadius:"50%"}} /> : (playerIdentity.name.trim().charAt(0).toUpperCase() || "P")}</button>}
       </header>
 
       {profileOpen && <div className="card-lightbox" onClick={e => { if (e.target === e.currentTarget) setProfileOpen(false) }}>
