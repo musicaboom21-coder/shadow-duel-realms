@@ -15,11 +15,13 @@ export const DEFAULT_HEROES = [
   { name: 'Dana', trait: 'Calculadora', color: '#35cfff' },
   { name: 'Leo', trait: 'Desconfiado', color: '#5ee6a0' },
   { name: 'Mía', trait: 'Valiente e impulsiva', color: '#ff5c8a' },
+  { name: 'Duelista 5', trait: 'Por definir', color: '#b68cff' },
+  { name: 'Duelista 6', trait: 'Por definir', color: '#f0cf65' },
 ]
 
 export type Hero = { name: string; trait: string; color: string; image?: string }
 export function readHeroes(): Hero[] {
-  try { const data = JSON.parse(localStorage.getItem('shadow-heroes') || 'null'); return Array.isArray(data) && data.length === 4 ? data : DEFAULT_HEROES } catch { return DEFAULT_HEROES }
+  try { const data = JSON.parse(localStorage.getItem('shadow-heroes') || 'null'); return Array.isArray(data) && data.length >= 4 ? DEFAULT_HEROES.map((h, i) => data[i] || h) : DEFAULT_HEROES } catch { return DEFAULT_HEROES }
 }
 
 type Line = { scene: number; who: 'ishizu' | 'hero' | 'narrator'; text: string; fx?: 'flash' | 'hit' | 'shatter'; lp?: number }
@@ -127,7 +129,7 @@ export default function Intro() {
   if (step < 0) return <div className="intro intro-select">
     <h1>Elige tu duelista</h1>
     <div className="intro-heroes">{heroes.map((option, index) => <button type="button" key={index} aria-pressed={option === hero} style={{ '--c': option.color } as CSSProperties} onClick={() => setHero(option)}>
-      {option.image ? <img src={option.image} alt={option.name} style={{width:"100%",height:200,objectFit:"contain"}} /> : <Figure color={option.color} />}<b>{option.name}</b><small>{option.trait}</small></button>)}</div>
+      {option.image ? <img src={option.image} alt={option.name} className="intro-hero-image" /> : <Figure color={option.color} />}<b>{option.name}</b><small>{option.trait}</small></button>)}</div>
     <label>Tu nombre <input value={name} maxLength={16} placeholder={hero.name} onChange={event => setName(event.target.value)} /></label>
     <button type="button" className="intro-go" onClick={() => { sound.current = startSound(); setStep(0) }}>Comenzar historia</button>
     <small>Música original de campaña · Voces sintetizadas del dispositivo</small>
