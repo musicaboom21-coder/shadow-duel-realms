@@ -1,3 +1,4 @@
+import { readHeroes, DEFAULT_HEROES, type Hero } from './Intro'
 import { CountingLp, DuelReactions, SlotFx } from './DuelFx'
 import cardCatalogData from '../public/card-catalog.json'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -413,6 +414,10 @@ function Game() {
   const [identityDraft, setIdentityDraft] = useState(playerIdentity)
   const [identityNotice, setIdentityNotice] = useState('')
   const [editingIdentity, setEditingIdentity] = useState(false)
+  const [heroDrafts, setHeroDrafts] = useState<Hero[]>(readHeroes)
+  const [heroIndex, setHeroIndex] = useState(0)
+  const [editingHeroes, setEditingHeroes] = useState(false)
+  const changeHero = (patch: Partial<Hero>) => setHeroDrafts(list => list.map((h, i) => i === heroIndex ? {...h, ...patch} : h))
   const [profileOpen, setProfileOpen] = useState(false)
   const [adminOpen, setAdminOpen] = useState(false)
   const [adminSection, setAdminSection] = useState<'home' | 'rival' | 'starter' | 'library' | 'campaign'>('home')
@@ -1569,24 +1574,34 @@ function Game() {
           {!playerTestMode && adminOpen && <div className="admin-panel">
             {adminSection === "home" && <>
             <p className="eyebrow">PANEL DE ADMINISTRACIÓN LOCAL</p>
-            <button className="secondary-button profile-admin-menu-action" type="button" onClick={() => { setIdentityDraft(playerIdentity); setIdentityNotice(''); setEditingIdentity(!editingIdentity) }}>EDITAR MI PERFIL</button>
-            {editingIdentity && <div className="admin-editor">
-              <h3>Elige tu duelista</h3>
-              <label>Nombre del duelista<input value={identityDraft.name} maxLength={60} onChange={e => setIdentityDraft({...identityDraft, name:e.target.value})} /></label>
-              <label>Letreros debajo del nombre<textarea value={identityDraft.title} maxLength={160} onChange={e => setIdentityDraft({...identityDraft, title:e.target.value})} /></label>
-              <label>Agregar imagen del duelista (hasta 15 MB)<input type="file" accept="image/*" onChange={e => {
-                const file = e.target.files?.[0]; if (!file) return;
-                if (!file.type.startsWith('image/') || file.size > 15 * 1024 * 1024) { setIdentityNotice('Selecciona una imagen de hasta 15 MB.'); return }
-                const reader = new FileReader();
-                reader.onload = () => { if (typeof reader.result === 'string') { const img = new Image(); const src = reader.result; img.onload = () => { const canvas = document.createElement('canvas'); const scale = Math.min(1, 736 / Math.max(img.width, img.height)); canvas.width = Math.max(1, Math.round(img.width * scale)); canvas.height = Math.max(1, Math.round(img.height * scale)); const ctx = canvas.getContext('2d'); if (!ctx) return; ctx.drawImage(img,0,0,canvas.width,canvas.height); setIdentityDraft(d => ({...d,image:canvas.toDataURL('image/png')})); setIdentityNotice('Imagen preparada. Guarda los cambios.'); }; img.onerror = () => setIdentityNotice('No se pudo abrir la imagen.'); img.src = src; } };
-                reader.readAsDataURL(file);
-              }} /></label>
-              {identityDraft.image && <img src={identityDraft.image} alt="Vista previa del duelista" style={{width:160,height:160,objectFit:'contain'}} />}
-              <button type="button" onClick={() => setIdentityDraft(d => ({...d,image:''}))}>Quitar imagen</button>
-              <button type="button" onClick={() => { try { localStorage.setItem('shadow-player-identity', JSON.stringify(identityDraft)); setPlayerIdentity(identityDraft); setEditingIdentity(false); setIdentityNotice('Perfil guardado en este navegador.'); } catch { setIdentityNotice('No se pudo guardar el perfil: almacenamiento lleno.'); } }}>Guardar perfil</button>
-              <button type="button" onClick={() => { setEditingIdentity(false); setIdentityNotice(''); }}>Cancelar</button>
+            <button className="secondary-button profile-admin-menu-action" type="button" onClick={() => { setHeroDrafts(readHeroes()); setHeroIndex(0); setIdentityNotice(''); setEditingHeroes(true) }}>EDITAR MI PERFIL</button>
+            {editingHeroes && <div role="dialog" aria-modal="true" aria-label="Editar mi perfil" style={{position:'fixed',inset:0,zIndex:10000,background:'#101522',color:'#fff',overflowY:'auto',padding:'clamp(16px,4vw,48px)'}}>
+              <div style={{maxWidth:900,margin:'auto',display:'grid',gap:16}}>
+              <button type="button" onClick={() => {setEditingHeroes(false);setIdentityNotice('')}}>← VOLVER A ADMINISTRACIÓN</button>
+              <h2>Elige tu duelista</h2>
+              <p>Selecciona un duelista para editarlo.</p>
+              <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(120px,1fr))',gap:12}}>
+              {heroDrafts.map((h,i) => <button key={i} type="button" aria-pressed={heroIndex===i} onClick={() => setHeroIndex(i)} style={{border:heroIndex===i?'2px solid #e8c46a':'1px solid #555',padding:12}}>
+                {h.image && <img src={h.image} alt={h.name} style={{width:'100%',height:140,objectFit:'contain'}}/>}<b>{h.name}</b><br/>{h.trait}
+              </button>)}
+              </div>
+              <label>Nombre del duelista<input value={heroDrafts[heroIndex].name} onChange={e=>changeHero({name:e.target.value})}/></label>
+              <label>Letreros debajo del nombre<textarea value={heroDrafts[heroIndex].trait} onChange={e=>changeHero({trait:e.target.value})}/></label>
+              <label>Color del duelista<input type="color" value={heroDrafts[heroIndex].color} onChange={e=>changeHero({color:e.target.value})}/></label>
+              <label>Imagen del duelista<input type="file" accept="image/*" onChange={e=>{
+                const f=e.target.files?.[0]; if(!f)return;
+                if(!f.type.startsWith('image/')||f.size>15*1024*1024){setIdentityNotice('Selecciona una imagen de hasta 15 MB.');return}
+                const index=heroIndex; const reader=new FileReader();
+                reader.onload=()=>{if(typeof reader.result!=='string')return; const img=new Image(); const src=reader.result;
+                  img.onload=()=>{const c=document.createElement('canvas');const scale=Math.min(1,736/Math.max(img.width,img.height));c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));const ctx=c.getContext('2d');if(!ctx)return;ctx.drawImage(img,0,0,c.width,c.height);const image=c.toDataURL('image/webp',0.85);setHeroDrafts(list=>list.map((h,i)=>i===index?{...h,image}:h));setIdentityNotice('Imagen preparada.');};img.onerror=()=>setIdentityNotice('No se pudo abrir la imagen.');img.src=src;
+                };reader.readAsDataURL(f);
+              }}/></label>
+              <button type="button" onClick={()=>changeHero({image:''})}>Quitar imagen</button>
+              <button type="button" onClick={()=>{try{if(heroDrafts.some(h=>!h.name.trim())){setIdentityNotice('Todos los duelistas necesitan un nombre.');return}localStorage.setItem('shadow-heroes',JSON.stringify(heroDrafts));setIdentityNotice('Duelistas guardados en este navegador.')}catch{setIdentityNotice('No se pudo guardar: almacenamiento lleno.')}}}>GUARDAR CAMBIOS</button>
+              <button type="button" onClick={()=>setHeroDrafts(DEFAULT_HEROES.map(h=>({...h})))}>Restaurar valores iniciales</button>
+              {identityNotice && <p>{identityNotice}</p>}
+              </div>
             </div>}
-            {identityNotice && <p>{identityNotice}</p>}
             <p>Selecciona un duelista para modificar su personaje y su deck. Los cambios se guardan en este navegador.</p>
             <button className="secondary-button profile-admin-menu-action" type="button" onClick={openCampaignAdmin}>EDITAR CAMPAÑA</button>
             <button className="secondary-button profile-admin-menu-action" type="button" onClick={() => setAdminSection("starter")}>DECK DE INICIO</button>
