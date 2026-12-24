@@ -37,7 +37,7 @@ export const SCRIPT: Line[] = [
 
 
 export type StoryCharacter = { id: string; name: string; image?: string }
-export type Story = { lines: Line[]; characters: StoryCharacter[]; backgrounds: Record<string,string>; cast?: Record<string,string[]> }
+export type Story = { lines: Line[]; characters: StoryCharacter[]; backgrounds: Record<string,string>; cast?: Record<string,string[]>; backgroundEffects?: Record<string,number> }
 export const DEFAULT_STORY: Story = { lines: SCRIPT, characters: [{id:'ishizu',name:'Ishizu'}], backgrounds: {} }
 export function readStory(): Story {
   try {
