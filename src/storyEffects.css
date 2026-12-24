@@ -17,3 +17,20 @@
 .intro-cast > div:first-child img,.intro-cast > div.ishizu img{width:100%;height:100%;object-fit:contain;object-position:center bottom}
 @media(max-width:600px){.intro-cast{inset:3% 1% 26%}.intro-cast > div:first-child,.intro-cast > div.ishizu{width:49vw}}
 @media(prefers-reduced-motion:reduce){.story-fx i{animation:none!important}}
+
+/* Personajes de cuerpo completo: aprovechar la altura de la escena. */
+.intro-cast{inset:0 1% 0;align-items:flex-end;justify-content:space-around;pointer-events:none}
+.intro-cast > div:first-child,.intro-cast > div.ishizu{
+ width:49%;height:calc(100% - 112px);max-width:none;max-height:none;
+ display:flex;align-items:flex-end;justify-content:center;flex:0 1 49%;
+}
+.intro-cast > div:first-child img,.intro-cast > div.ishizu img{
+ width:100%;height:100%;max-width:100%;max-height:100%;
+ object-fit:contain;object-position:center bottom;
+}
+.intro-dialog{min-height:0;bottom:8px;padding:8px 14px}
+.intro-dialog p{margin:4px 0;line-height:1.3}
+@media(max-width:600px){
+ .intro-cast{inset:0 0 0}
+ .intro-cast > div:first-child,.intro-cast > div.ishizu{width:50%;flex-basis:50%;height:calc(100% - 130px)}
+}
