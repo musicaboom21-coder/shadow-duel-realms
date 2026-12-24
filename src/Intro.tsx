@@ -44,6 +44,8 @@ export default function Intro() {
   const [typed, setTyped] = useState(0)
   const [story] = useState(readStory)
   const line = story.lines[step]
+  const sceneCast = story.cast?.[String(line?.scene)] ?? (line?.scene === 2 ? [] : ['ishizu'])
+  const visibleCharacters = story.characters.filter(c => sceneCast.includes(c.id) || c.id === line?.who)
   const speaker = story.characters.find(c => c.id === line?.who)
   const player = name.trim() || hero.name
   const text = line?.text.replace('{nombre}', player) ?? ''
@@ -85,14 +87,13 @@ export default function Intro() {
     <div className={`intro-stage ${line.fx ?? ''}`} key={step}>
       {src ? (src.includes('.mp4') ? <video src={src} autoPlay muted loop playsInline /> : <img className="intro-bg" src={src} alt="" />)
         : <div className="intro-bg drawn">{Array.from({ length: 40 }, (_, k) => <i key={k} style={{ '--x': (k * 37) % 100, '--d': (k % 9) / 4 } as CSSProperties} />)}{line.scene === 2 && <><span className="sun" /><span className="pyramid a" /><span className="pyramid b" /></>}</div>}
-      {!src && line.scene !== 2 && <div className="intro-cast">
+      {<div className="intro-cast">
         <div className={line.who === 'hero' ? 'talking' : ''}>{hero.image ? <img src={hero.image} alt={player} style={{height:"100%",maxWidth:"100%",objectFit:"contain"}} /> : <Figure color={hero.color} />}</div>
-        <div className={`ishizu ${line.who === 'ishizu' ? 'talking' : ''}`}><img src={speaker?.image || ishizu} alt={speaker?.name || "Ishizu"} /></div>
+        {visibleCharacters.map(c => <div key={c.id} className={`ishizu ${line.who === c.id ? 'talking' : ''}`}><img src={c.image || ishizu} alt={c.name} /></div>)}
       </div>}
       {line.fx && <span className="intro-fx" />}
     </div>
     {line.lp !== undefined && <div className="intro-lp"><span>{player}: <b>{line.lp.toLocaleString()} LP</b></span><span>Ishizu: <b>8,000 LP</b></span></div>}
-    <button type="button" className="intro-mute" onClick={event => { event.stopPropagation(); toggleSound() }}>{muted ? 'Activar sonido' : 'Silenciar'}</button>
     <button type="button" className="intro-skip" onClick={event => { event.stopPropagation(); setTyped(0); setStep(story.lines.length) }}>Saltar</button>
     <div className="intro-dialog">
       {line.who !== 'narrator' && <b style={{ color: line.who === 'hero' ? hero.color : '#e8c46a' }}>{line.who === 'hero' ? player : speaker?.name || 'Ishizu'}</b>}
