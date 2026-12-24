@@ -1,3 +1,4 @@
+import { StoryEffects } from './StoryEffects'
 import { useEffect, useState, type CSSProperties } from 'react'
 import ishizu from './assets/ishizu.webp'
 import { readStory } from './story'
@@ -87,6 +88,7 @@ export default function Intro() {
     <div className={`intro-stage ${line.fx ?? ''}`} key={step}>
       {src ? (src.includes('.mp4') ? <video src={src} autoPlay muted loop playsInline /> : <img className="intro-bg" src={src} alt="" />)
         : <div className="intro-bg drawn">{Array.from({ length: 40 }, (_, k) => <i key={k} style={{ '--x': (k * 37) % 100, '--d': (k % 9) / 4 } as CSSProperties} />)}{line.scene === 2 && <><span className="sun" /><span className="pyramid a" /><span className="pyramid b" /></>}</div>}
+      <StoryEffects effect={story.backgroundEffects?.[String(line.scene)]}/>
       {<div className="intro-cast">
         <div className={line.who === 'hero' ? 'talking' : ''}>{hero.image ? <img src={hero.image} alt={player} style={{height:"100%",maxWidth:"100%",objectFit:"contain"}} /> : <Figure color={hero.color} />}</div>
         {visibleCharacters.map(c => <div key={c.id} className={`ishizu ${line.who === c.id ? 'talking' : ''}`}>{c.image || c.id === "ishizu" ? <img src={c.image || ishizu} alt={c.name} /> : <Figure color="#e8c46a" />}</div>)}
