@@ -10,12 +10,17 @@ const media = (n: number) => Object.entries(MEDIA).find(([path]) => path.include
 
 
 
-const HEROES = [
+export const DEFAULT_HEROES = [
   { name: 'Alex', trait: 'Decidido y bromista', color: '#f08a24' },
   { name: 'Dana', trait: 'Calculadora', color: '#35cfff' },
   { name: 'Leo', trait: 'Desconfiado', color: '#5ee6a0' },
   { name: 'Mía', trait: 'Valiente e impulsiva', color: '#ff5c8a' },
 ]
+
+export type Hero = { name: string; trait: string; color: string; image?: string }
+export function readHeroes(): Hero[] {
+  try { const data = JSON.parse(localStorage.getItem('shadow-heroes') || 'null'); return Array.isArray(data) && data.length === 4 ? data : DEFAULT_HEROES } catch { return DEFAULT_HEROES }
+}
 
 type Line = { scene: number; who: 'ishizu' | 'hero' | 'narrator'; text: string; fx?: 'flash' | 'hit' | 'shatter'; lp?: number }
 const n = (scene: number, text: string, extra: Partial<Line> = {}): Line => ({ scene, who: 'narrator', text, ...extra })
@@ -67,7 +72,8 @@ function Figure({ color }: { color: string }) {
 
 export default function Intro() {
   const [open] = useState(() => new URLSearchParams(location.search).has('intro') || !read())
-  const [hero, setHero] = useState(HEROES[0])
+  const [heroes] = useState(readHeroes)
+  const [hero, setHero] = useState(heroes[0])
   const [name, setName] = useState('')
   const [step, setStep] = useState(-1)
   const [typed, setTyped] = useState(0)
@@ -120,8 +126,8 @@ export default function Intro() {
 
   if (step < 0) return <div className="intro intro-select">
     <h1>Elige tu duelista</h1>
-    <div className="intro-heroes">{HEROES.map(option => <button type="button" key={option.name} aria-pressed={option === hero} style={{ '--c': option.color } as CSSProperties} onClick={() => setHero(option)}>
-      <Figure color={option.color} /><b>{option.name}</b><small>{option.trait}</small></button>)}</div>
+    <div className="intro-heroes">{heroes.map((option, index) => <button type="button" key={index} aria-pressed={option === hero} style={{ '--c': option.color } as CSSProperties} onClick={() => setHero(option)}>
+      {option.image ? <img src={option.image} alt={option.name} style={{width:"100%",height:200,objectFit:"contain"}} /> : <Figure color={option.color} />}<b>{option.name}</b><small>{option.trait}</small></button>)}</div>
     <label>Tu nombre <input value={name} maxLength={16} placeholder={hero.name} onChange={event => setName(event.target.value)} /></label>
     <button type="button" className="intro-go" onClick={() => { sound.current = startSound(); setStep(0) }}>Comenzar historia</button>
     <small>Música original de campaña · Voces sintetizadas del dispositivo</small>
@@ -138,7 +144,7 @@ export default function Intro() {
       {src ? (src.includes('.mp4') ? <video src={src} autoPlay muted loop playsInline /> : <img className="intro-bg" src={src} alt="" />)
         : <div className="intro-bg drawn">{Array.from({ length: 40 }, (_, k) => <i key={k} style={{ '--x': (k * 37) % 100, '--d': (k % 9) / 4 } as CSSProperties} />)}{line.scene === 2 && <><span className="sun" /><span className="pyramid a" /><span className="pyramid b" /></>}</div>}
       {!src && line.scene !== 2 && <div className="intro-cast">
-        <div className={line.who === 'hero' ? 'talking' : ''}><Figure color={hero.color} /></div>
+        <div className={line.who === 'hero' ? 'talking' : ''}>{hero.image ? <img src={hero.image} alt={player} style={{height:"100%",maxWidth:"100%",objectFit:"contain"}} /> : <Figure color={hero.color} />}</div>
         <div className={`ishizu ${line.who === 'ishizu' ? 'talking' : ''}`}><img src={ishizu} alt="Ishizu" /></div>
       </div>}
       {line.fx && <span className="intro-fx" />}
