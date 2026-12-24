@@ -1,0 +1,81 @@
+import { useState } from 'react'
+import { DEFAULT_STORY, readStory, type Story, type Line } from './story'
+
+function imageFile(file: File, done: (s: string) => void, fail: () => void) {
+  if (!file.type.startsWith('image/') || file.size > 15*1024*1024) return fail()
+  const reader = new FileReader()
+  reader.onerror = fail
+  reader.onload = () => {
+    const img = new Image()
+    img.onerror = fail
+    img.onload = () => {
+      const c = document.createElement('canvas'), scale = Math.min(1, 1000 / Math.max(img.width,img.height))
+      c.width = Math.max(1,Math.round(img.width*scale)); c.height = Math.max(1,Math.round(img.height*scale))
+      const ctx = c.getContext('2d'); if (!ctx) return fail()
+      ctx.drawImage(img,0,0,c.width,c.height); done(c.toDataURL('image/webp',0.8))
+    }
+    img.src = String(reader.result)
+  }
+  reader.readAsDataURL(file)
+}
+export default function StoryEditor({ close }: { close: () => void }) {
+  const [story,setStory] = useState<Story>(() => structuredClone(readStory()))
+  const [tab,setTab] = useState<'lines'|'characters'|'backgrounds'>('lines')
+  const [scene,setScene] = useState(1)
+  const [notice,setNotice] = useState('')
+  const scenes = Array.from(new Set([1,2,3,4,5,...story.lines.map(l=>l.scene),...Object.keys(story.backgrounds).map(Number)])).sort((a,b)=>a-b)
+  const updateLine = (i:number, patch:Partial<Line>) => setStory(s=>({...s,lines:s.lines.map((l,j)=>j===i?{...l,...patch}:l)}))
+  const move = (i:number, delta:number) => setStory(s=>{const lines=[...s.lines], j=i+delta;if(j<0||j>=lines.length)return s;[lines[i],lines[j]]=[lines[j],lines[i]];return {...s,lines}})
+  const upload = (file:File|undefined, done:(v:string)=>void) => { if(file) imageFile(file,done,()=>setNotice('No se pudo abrir la imagen. Usa una imagen de hasta 15 MB.')) }
+  const save = () => {
+    if(!story.lines.length || story.lines.some(l=>!l.text.trim()) || story.characters.some(c=>!c.name.trim())) return setNotice('Completa los diálogos y nombres antes de guardar.')
+    try { localStorage.setItem('shadow-intro-story-v1',JSON.stringify(story));setNotice('Historia guardada en este navegador.') } catch { setNotice('No hay espacio suficiente para guardar las imágenes.') }
+  }
+  const addLine = () => setStory(s=>({...s,lines:[...s.lines,{scene,who:'narrator',text:'Nuevo diálogo'}].sort((a,b)=>a.scene-b.scene)}))
+  const addCharacter = () => setStory(s=>({...s,characters:[...s.characters,{id:'personaje-'+Date.now(),name:'Nuevo personaje'}]}))
+  const field = {width:'100%',padding:10,boxSizing:'border-box' as const}
+  return <div role="dialog" aria-modal="true" aria-label="Editar historia introductoria" style={{position:'fixed',inset:0,zIndex:11000,background:'#101522',color:'#fff',overflowY:'auto',padding:'clamp(16px,4vw,48px)'}}>
+    <div style={{maxWidth:1000,margin:'auto',display:'grid',gap:16}}>
+      <button onClick={close}>← VOLVER A ADMINISTRACIÓN</button>
+      <h1>Editar historia introductoria</h1>
+      <p>Personaliza el relato, los letreros, los personajes y los fondos. Los cambios se guardan en este navegador.</p>
+      <div style={{display:'flex',flexWrap:'wrap',gap:8}}>
+        <button onClick={()=>setTab('lines')}>Diálogos y escenas</button><button onClick={()=>setTab('characters')}>Personajes</button><button onClick={()=>setTab('backgrounds')}>Fondos</button>
+      </div>
+      {tab==='lines' && <>
+        <label>Escena <select value={scene} onChange={e=>setScene(Number(e.target.value))}>{scenes.map(n=><option key={n} value={n}>Escena {n}</option>)}</select></label>
+        <button onClick={()=>{const n=Math.max(...scenes)+1;setStory(s=>({...s,backgrounds:{...s.backgrounds,[n]:''}}));setScene(n)}}>Añadir escena</button>
+        {story.lines.map((l,i)=>l.scene!==scene?null:<div key={i} style={{border:'1px solid #555',padding:14,display:'grid',gap:8}}>
+          <b>Letrero {i+1}</b>
+          <label>Personaje que habla <select value={l.who} onChange={e=>updateLine(i,{who:e.target.value})}><option value="narrator">Narrador</option><option value="hero">Tu duelista</option>{story.characters.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+          <textarea style={field} rows={3} value={l.text} onChange={e=>updateLine(i,{text:e.target.value})}/>
+          <small>Usa { '{nombre}' } para mostrar el nombre del jugador.</small>
+          <label>Efecto <select value={l.fx||''} onChange={e=>updateLine(i,{fx:(e.target.value||undefined) as Line['fx']})}><option value="">Ninguno</option><option value="flash">Destello</option><option value="hit">Impacto</option><option value="shatter">Ruptura</option></select></label>
+          <label>Escena <select value={l.scene} onChange={e=>updateLine(i,{scene:Number(e.target.value)})}>{scenes.map(n=><option key={n} value={n}>{n}</option>)}</select></label>
+          <div><button onClick={()=>move(i,-1)}>↑</button> <button onClick={()=>move(i,1)}>↓</button> <button onClick={()=>setStory(s=>({...s,lines:s.lines.filter((_,j)=>j!==i)}))}>Eliminar letrero</button></div>
+        </div>)}
+        <button onClick={addLine}>Añadir diálogo o narración</button>
+      </>}
+      {tab==='characters' && <>
+        <p>El jugador se selecciona al comenzar. Aquí puedes añadir los demás personajes del relato.</p>
+        {story.characters.map((c,i)=><div key={c.id} style={{border:'1px solid #555',padding:14,display:'grid',gap:8}}>
+          <label>Nombre <input style={field} value={c.name} onChange={e=>setStory(s=>({...s,characters:s.characters.map((v,j)=>j===i?{...v,name:e.target.value}:v)}))}/></label>
+          {c.image && <img src={c.image} alt={c.name} style={{height:180,objectFit:'contain'}}/>}
+          <label>Imagen del personaje <input type="file" accept="image/*" onChange={e=>upload(e.target.files?.[0],image=>setStory(s=>({...s,characters:s.characters.map((v,j)=>j===i?{...v,image}:v)})))}/></label>
+          <button onClick={()=>setStory(s=>({...s,characters:s.characters.map((v,j)=>j===i?{...v,image:undefined}:v)}))}>Quitar imagen</button>
+          <button onClick={()=>{if(story.lines.some(l=>l.who===c.id))return setNotice('Primero cambia los letreros de este personaje.');setStory(s=>({...s,characters:s.characters.filter(v=>v.id!==c.id)}))}}>Eliminar personaje</button>
+        </div>)}
+        <button onClick={addCharacter}>Añadir personaje</button>
+      </>}
+      {tab==='backgrounds' && scenes.map(n=><div key={n} style={{border:'1px solid #555',padding:12}}>
+        <b>Fondo de escena {n}</b>
+        {story.backgrounds[String(n)] && <img src={story.backgrounds[String(n)]} alt={'Escena '+n} style={{display:'block',maxWidth:'100%',height:160,objectFit:'contain'}}/>}
+        <input type="file" accept="image/*" onChange={e=>upload(e.target.files?.[0],image=>setStory(s=>({...s,backgrounds:{...s.backgrounds,[n]:image}})))}/>
+        <button onClick={()=>setStory(s=>({...s,backgrounds:{...s.backgrounds,[n]:''}}))}>Restaurar fondo</button>
+      </div>)}
+      <button onClick={save}>GUARDAR HISTORIA</button>
+      <button onClick={()=>{if(window.confirm('¿Restaurar toda la historia original?')){setStory(structuredClone(DEFAULT_STORY));setScene(1);setNotice('Historia original cargada. Guarda para confirmar.')}}}>Restaurar historia original</button>
+      {notice && <p role="status">{notice}</p>}
+    </div>
+  </div>
+}
