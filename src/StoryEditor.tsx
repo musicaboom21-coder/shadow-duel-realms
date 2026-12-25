@@ -1,3 +1,4 @@
+import GaleriaPersonajes from './GaleriaPersonajes'
 import { EFFECTS, StoryEffects } from './StoryEffects'
 import { useState } from 'react'
 import { DEFAULT_STORY, readStory, type Story, type Line } from './story'
@@ -69,6 +70,7 @@ export default function StoryEditor({ close }: { close: () => void }) {
         <p>El jugador se selecciona al comenzar. Aquí puedes añadir los demás personajes del relato.</p>
         {story.characters.map((c,i)=><div key={c.id} style={{border:'1px solid #555',padding:14,display:'grid',gap:8}}>
           <label>Nombre <input style={field} value={c.name} onChange={e=>setStory(s=>({...s,characters:s.characters.map((v,j)=>j===i?{...v,name:e.target.value}:v)}))}/></label>
+          <GaleriaPersonajes key={c.id} onSelect={image=>setStory(s=>({...s,characters:s.characters.map((v,j)=>j===i?{...v,image}:v)}))}/>
           {c.image && <img src={c.image} alt={c.name} style={{height:180,objectFit:'contain'}}/>}
           <label>Imagen del personaje <input type="file" accept="image/*" onChange={e=>upload(e.target.files?.[0],image=>setStory(s=>({...s,characters:s.characters.map((v,j)=>j===i?{...v,image}:v)})))}/></label>
           <button onClick={()=>setStory(s=>({...s,characters:s.characters.map((v,j)=>j===i?{...v,image:undefined}:v)}))}>Quitar imagen</button>
