@@ -49,3 +49,8 @@
 .intro-stage .intro-cast > div:first-child,
 .intro-stage .intro-cast > div.ishizu { height:calc(100% - 155px); scale:1; }
 @media(max-width:600px){.intro-stage .intro-cast > div:first-child,.intro-stage .intro-cast > div.ishizu{height:calc(100% - 175px)}}
+
+/* Tamaño intermedio para los diálogos. */
+.intro-stage .intro-cast > div:first-child,
+.intro-stage .intro-cast > div.ishizu { height:calc(100% - 105px); transform:scale(1.12); transform-origin:center bottom; }
+@media(max-width:600px){.intro-stage .intro-cast > div:first-child,.intro-stage .intro-cast > div.ishizu{height:calc(100% - 145px);transform:scale(1.08)}}
