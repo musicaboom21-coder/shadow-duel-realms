@@ -1,0 +1,37 @@
+name: Integrar galería de personajes
+on:
+  push:
+    paths:
+      - '.github/workflows/galeria-personajes.yml'
+permissions:
+  contents: write
+jobs:
+  integrar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Integrar selección
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('src/App.tsx')
+          s=p.read_text()
+          if "import GaleriaPersonajes" not in s:
+              s="import GaleriaPersonajes from './GaleriaPersonajes'\n"+s
+              old='<label>Imagen del duelista<input type="file"'
+              assert old in s
+              s=s.replace(old,'<GaleriaPersonajes key={heroIndex} onSelect={image=>changeHero({image})}/>\n              '+old,1)
+              a=s.index("img.onload=()=>{const c=document.createElement('canvas');const scale=Math.min(1,736/Math.max(img.width,img.height));")
+              b=s.index(';img.onerror=',a)
+              s=s[:a]+"img.onload=()=>{setHeroDrafts(list=>list.map((h,i)=>i===index?{...h,image:src}:h));setIdentityNotice('Imagen preparada sin reducir su resolución.') }"+s[b:]
+              p.write_text(s)
+          PY
+      - name: Guardar cambios
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/App.tsx
+          if ! git diff --cached --quiet; then
+            git commit -m "Integrar galería HD en perfiles"
+            git push
+          fi
