@@ -6,16 +6,13 @@ function imageFile(file: File, done: (s: string) => void, fail: () => void) {
   if (!file.type.startsWith('image/') || file.size > 15*1024*1024) return fail()
   const reader = new FileReader()
   reader.onerror = fail
+  // Conservar la resolución y los colores originales sin recomprimir.
   reader.onload = () => {
+    if (typeof reader.result !== 'string') return fail()
     const img = new Image()
     img.onerror = fail
-    img.onload = () => {
-      const c = document.createElement('canvas'), scale = Math.min(1, 1000 / Math.max(img.width,img.height))
-      c.width = Math.max(1,Math.round(img.width*scale)); c.height = Math.max(1,Math.round(img.height*scale))
-      const ctx = c.getContext('2d'); if (!ctx) return fail()
-      ctx.drawImage(img,0,0,c.width,c.height); done(c.toDataURL('image/webp',0.8))
-    }
-    img.src = String(reader.result)
+    img.onload = () => done(String(reader.result))
+    img.src = reader.result
   }
   reader.readAsDataURL(file)
 }
