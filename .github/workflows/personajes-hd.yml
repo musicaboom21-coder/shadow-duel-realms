@@ -1,0 +1,43 @@
+name: Mejorar resolución de personajes
+on:
+  push:
+    paths:
+      - '.github/workflows/personajes-hd.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  mejorar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install Pillow
+      - name: Crear copias de alta resolución
+        run: |
+          python - <<'PY'
+          from PIL import Image, ImageFilter
+          from pathlib import Path
+          root=Path('src/assets')
+          out=root/'full-hd'
+          out.mkdir(exist_ok=True)
+          for p in root.glob('*.png'):
+              if p.name == 'hero.png': continue
+              im=Image.open(p).convert('RGBA')
+              w,h=im.size
+              scale=max(1,1920/max(w,h))
+              size=(round(w*scale),round(h*scale))
+              im=im.resize(size,Image.Resampling.LANCZOS)
+              im.save(out/p.name)
+          PY
+      - name: Guardar copias
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/assets/full-hd
+          if ! git diff --cached --quiet; then
+            git commit -m "Crear copias de personajes en alta resolución"
+            git push
+          fi
