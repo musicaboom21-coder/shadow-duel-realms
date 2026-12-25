@@ -1,6 +1,6 @@
 import { StoryEffects } from './StoryEffects'
 import { useEffect, useState, type CSSProperties } from 'react'
-import ishizu from './assets/ishizu.webp'
+import ishizu from './assets/hero.png'
 import { readStory } from './story'
 import './intro.css'
 
