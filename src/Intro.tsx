@@ -47,7 +47,14 @@ export default function Intro() {
   useEffect(()=>{let active=true;loadStory().then(s=>{if(active)setStory(s)});return ()=>{active=false}},[])
   const line = story.lines[step]
   const sceneCast = story.cast?.[String(line?.scene)] ?? (line?.scene === 2 ? [] : ['ishizu'])
-  const visibleCharacters = story.characters.filter(c => sceneCast.includes(c.id) || c.id === line?.who)
+  // Solo el protagonista y un personaje de la escena. No añadir el retrato
+  // antiguo por defecto si la escena ya tiene otro personaje seleccionado.
+  const candidates = story.characters.filter(c => sceneCast.includes(c.id) || c.id === line?.who)
+  const visibleCharacters = candidates
+    .sort((a, b) => Number(b.id === line?.who) - Number(a.id === line?.who)
+      || Number(Boolean(b.image)) - Number(Boolean(a.image))
+      || Number(a.id === 'ishizu') - Number(b.id === 'ishizu'))
+    .slice(0, 1)
   const speaker = story.characters.find(c => c.id === line?.who)
   const player = name.trim() || hero.name
   const text = line?.text.replace('{nombre}', player) ?? ''
