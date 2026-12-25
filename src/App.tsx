@@ -1,3 +1,4 @@
+import GaleriaPersonajes from './GaleriaPersonajes'
 import StoryEditor from './StoryEditor'
 import { readHeroes, DEFAULT_HEROES, type Hero } from './Intro'
 import { CountingLp, DuelReactions, SlotFx } from './DuelFx'
@@ -1590,12 +1591,13 @@ function Game() {
               <label>Nombre del duelista<input value={heroDrafts[heroIndex].name} onChange={e=>changeHero({name:e.target.value})}/></label>
               <label>Letreros debajo del nombre<textarea value={heroDrafts[heroIndex].trait} onChange={e=>changeHero({trait:e.target.value})}/></label>
               <label>Color del duelista<input type="color" value={heroDrafts[heroIndex].color} onChange={e=>changeHero({color:e.target.value})}/></label>
+              <GaleriaPersonajes key={heroIndex} onSelect={image=>changeHero({image})}/>
               <label>Imagen del duelista<input type="file" accept="image/*" onChange={e=>{
                 const f=e.target.files?.[0]; if(!f)return;
                 if(!f.type.startsWith('image/')||f.size>15*1024*1024){setIdentityNotice('Selecciona una imagen de hasta 15 MB.');return}
                 const index=heroIndex; const reader=new FileReader();
                 reader.onload=()=>{if(typeof reader.result!=='string')return; const img=new Image(); const src=reader.result;
-                  img.onload=()=>{const c=document.createElement('canvas');const scale=Math.min(1,736/Math.max(img.width,img.height));c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));const ctx=c.getContext('2d');if(!ctx)return;ctx.drawImage(img,0,0,c.width,c.height);const image=c.toDataURL('image/webp',0.85);setHeroDrafts(list=>list.map((h,i)=>i===index?{...h,image}:h));setIdentityNotice('Imagen preparada.');};img.onerror=()=>setIdentityNotice('No se pudo abrir la imagen.');img.src=src;
+                  img.onload=()=>{setHeroDrafts(list=>list.map((h,i)=>i===index?{...h,image:src}:h));setIdentityNotice('Imagen preparada sin reducir su resolución.') };img.onerror=()=>setIdentityNotice('No se pudo abrir la imagen.');img.src=src;
                 };reader.readAsDataURL(f);
               }}/></label>
               <button type="button" onClick={()=>changeHero({image:''})}>Quitar imagen</button>
