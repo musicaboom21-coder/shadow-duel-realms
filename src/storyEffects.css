@@ -34,3 +34,12 @@
  .intro-cast{inset:0 0 0}
  .intro-cast > div:first-child,.intro-cast > div.ishizu{width:50%;flex-basis:50%;height:calc(100% - 130px)}
 }
+
+/* Ampliar los personajes durante el diálogo sin deformar las ilustraciones. */
+.intro-stage .intro-cast > div:first-child,
+.intro-stage .intro-cast > div.ishizu { transform:scale(1.35); transform-origin:center bottom; }
+.intro-stage .intro-cast { inset:0 4% 0; }
+.intro-stage .intro-cast > div { filter:brightness(.8); }
+.intro-stage .intro-cast > div.talking { filter:brightness(1.12) drop-shadow(0 0 18px #e8c46a66); }
+.intro .intro-dialog,.intro .intro-skip,.intro .intro-lp { z-index:5; }
+@media(max-width:600px){.intro-stage .intro-cast > div:first-child,.intro-stage .intro-cast > div.ishizu{transform:scale(1.18)}}
