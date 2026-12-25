@@ -1,7 +1,7 @@
 import { StoryEffects } from './StoryEffects'
 import { useEffect, useState, type CSSProperties } from 'react'
 import ishizu from './assets/hero.png'
-import { readStory } from './story'
+import { readStory, loadStory } from './story'
 import './intro.css'
 
 // Para usar tus imágenes o videos: súbelos a src/assets/intro/ con los nombres
@@ -43,7 +43,8 @@ export default function Intro() {
   const [name, setName] = useState('')
   const [step, setStep] = useState(-1)
   const [typed, setTyped] = useState(0)
-  const [story] = useState(readStory)
+  const [story, setStory] = useState(readStory)
+  useEffect(()=>{let active=true;loadStory().then(s=>{if(active)setStory(s)});return ()=>{active=false}},[])
   const line = story.lines[step]
   const sceneCast = story.cast?.[String(line?.scene)] ?? (line?.scene === 2 ? [] : ['ishizu'])
   const visibleCharacters = story.characters.filter(c => sceneCast.includes(c.id) || c.id === line?.who)
