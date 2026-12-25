@@ -35,3 +35,5 @@ jobs:
             git commit -m "Integrar galería HD en perfiles"
             git push
           fi
+
+# Reintento sobre la versión actual
