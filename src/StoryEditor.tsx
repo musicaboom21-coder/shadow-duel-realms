@@ -1,7 +1,7 @@
 import GaleriaPersonajes from './GaleriaPersonajes'
 import { EFFECTS, StoryEffects } from './StoryEffects'
-import { useState } from 'react'
-import { DEFAULT_STORY, readStory, type Story, type Line } from './story'
+import { useState, useEffect } from 'react'
+import { DEFAULT_STORY, readStory, loadStory, saveStory, type Story, type Line } from './story'
 
 function imageFile(file: File, done: (s: string) => void, fail: () => void) {
   if (!file.type.startsWith('image/') || file.size > 15*1024*1024) return fail()
@@ -19,6 +19,7 @@ function imageFile(file: File, done: (s: string) => void, fail: () => void) {
 }
 export default function StoryEditor({ close }: { close: () => void }) {
   const [story,setStory] = useState<Story>(() => structuredClone(readStory()))
+  useEffect(()=>{let active=true;loadStory().then(s=>{if(active)setStory(structuredClone(s))});return ()=>{active=false}},[])
   const [tab,setTab] = useState<'lines'|'characters'|'backgrounds'|'effects'>('lines')
   const [scene,setScene] = useState(1)
   const [notice,setNotice] = useState('')
@@ -26,9 +27,9 @@ export default function StoryEditor({ close }: { close: () => void }) {
   const updateLine = (i:number, patch:Partial<Line>) => setStory(s=>({...s,lines:s.lines.map((l,j)=>j===i?{...l,...patch}:l)}))
   const move = (i:number, delta:number) => setStory(s=>{const lines=[...s.lines], j=i+delta;if(j<0||j>=lines.length)return s;[lines[i],lines[j]]=[lines[j],lines[i]];return {...s,lines}})
   const upload = (file:File|undefined, done:(v:string)=>void) => { if(file) imageFile(file,done,()=>setNotice('No se pudo abrir la imagen. Usa una imagen de hasta 15 MB.')) }
-  const save = () => {
+  const save = async () => {
     if(!story.lines.length || story.lines.some(l=>!l.text.trim()) || story.characters.some(c=>!c.name.trim())) return setNotice('Completa los diálogos y nombres antes de guardar.')
-    try { localStorage.setItem('shadow-intro-story-v1',JSON.stringify(story));setNotice('Historia guardada en este navegador.') } catch { setNotice('No hay espacio suficiente para guardar las imágenes.') }
+    try { await saveStory(story);setNotice('Historia guardada en este navegador.') } catch { setNotice('No hay espacio suficiente para guardar las imágenes.') }
   }
   const addLine = () => setStory(s=>({...s,lines:[...s.lines,{scene,who:'narrator',text:'Nuevo diálogo'}].sort((a,b)=>a.scene-b.scene)}))
   const addCharacter = () => setStory(s=>({...s,characters:[...s.characters,{id:'personaje-'+Date.now(),name:'Nuevo personaje'}]}))
