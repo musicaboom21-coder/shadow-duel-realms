@@ -46,3 +46,34 @@ export function readStory(): Story {
   } catch { /* usar historia original */ }
   return DEFAULT_STORY
 }
+
+function storyDB(): Promise<IDBDatabase> {
+  return new Promise((resolve,reject)=>{
+    const request=indexedDB.open('shadow-story-storage',1)
+    request.onupgradeneeded=()=>request.result.createObjectStore('stories')
+    request.onsuccess=()=>resolve(request.result)
+    request.onerror=()=>reject(request.error)
+  })
+}
+export async function saveStory(story: Story): Promise<void> {
+  const db=await storyDB()
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction('stories','readwrite')
+    tx.objectStore('stories').put(story,'intro')
+    tx.oncomplete=()=>{db.close();resolve()}
+    tx.onerror=()=>{db.close();reject(tx.error)}
+    tx.onabort=()=>{db.close();reject(tx.error)}
+  })
+}
+export async function loadStory(): Promise<Story> {
+  try {
+    const db=await storyDB()
+    return await new Promise<Story>((resolve,reject)=>{
+      const tx=db.transaction('stories','readonly')
+      const req=tx.objectStore('stories').get('intro')
+      req.onsuccess=()=>resolve(req.result || readStory())
+      req.onerror=()=>reject(req.error)
+      tx.oncomplete=()=>db.close()
+    })
+  } catch { return readStory() }
+}
