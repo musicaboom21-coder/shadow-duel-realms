@@ -1,5 +1,6 @@
 import GaleriaPersonajes from './GaleriaPersonajes'
 import StoryEditor from './StoryEditor'
+import { loadStory } from './story'
 import { readHeroes, DEFAULT_HEROES, type Hero } from './Intro'
 import { CountingLp, DuelReactions, SlotFx } from './DuelFx'
 import cardCatalogData from '../public/card-catalog.json'
@@ -1576,7 +1577,7 @@ function Game() {
             {adminSection === "home" && <>
             <p className="eyebrow">PANEL DE ADMINISTRACIÓN LOCAL</p>
             <button className="secondary-button profile-admin-menu-action" type="button" onClick={() => { setHeroDrafts(readHeroes()); setHeroIndex(0); setIdentityNotice(''); setEditingHeroes(true) }}>EDITAR MI PERFIL</button>
-            {editingStory && <StoryEditor close={() => setEditingStory(false)} />}
+            {editingStory && <StoryEditor close={() => setEditingStory(false)} opponents={missions.map(m => ({ id: String(m.id), label: `${m.enemy} · ${m.name}` }))} />}
             <button className="secondary-button profile-admin-menu-action" type="button" onClick={() => setEditingStory(true)}>EDITAR HISTORIA INTRODUCTORIA</button>
             {editingHeroes && <div role="dialog" aria-modal="true" aria-label="Editar mi perfil" style={{position:'fixed',inset:0,zIndex:10000,background:'#101522',color:'#fff',overflowY:'auto',padding:'clamp(16px,4vw,48px)'}}>
               <div style={{maxWidth:900,margin:'auto',display:'grid',gap:16}}>
@@ -2465,7 +2466,15 @@ function Game() {
               <span>{winner === 'player' ? 'VICTORIA' : 'DERROTA'}</span>
               <h2>{winner === 'player' ? 'Sello conquistado' : 'La oscuridad prevalece'}</h2>
               {winner === 'player' && <p>Recompensa: ◈ {rivals[stage].reward}</p>}
-              <button className="primary-button" onClick={() => winner === 'player' ? goBack() : startDuel(stage)} type="button">
+              <button className="primary-button" onClick={async () => {
+                if (winner !== 'player') { startDuel(stage); return }
+                const story = await loadStory()
+                const isFirstVictory = !defeatedRivals.includes(stage)
+                if (isFirstVictory && story.gateOpponentId === String(missions[stage].id)) {
+                  window.dispatchEvent(new Event('shadow-story-continue'))
+                  goBack()
+                } else goBack()
+              }} type="button">
                 {winner === 'player' ? 'CONTINUAR' : 'REINTENTAR'}
               </button>
             </div></div>
