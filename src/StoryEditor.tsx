@@ -17,18 +17,32 @@ function imageFile(file: File, done: (s: string) => void, fail: () => void) {
   }
   reader.readAsDataURL(file)
 }
+const introMedia = import.meta.glob<string>('./assets/intro/*.{jpg,png,webp}', { eager: true, query: '?url', import: 'default' })
+function originalBackground(n:number) {
+  return Object.entries(introMedia).find(([path])=>path.includes('/escena'+n+'.'))?.[1] || ''
+}
 function enhanceBackground(src: string): Promise<string> {
   return new Promise((resolve,reject)=>{
     const img=new Image()
     img.onload=()=>{
       try {
-        const scale=Math.max(1,Math.min(2,1920/img.naturalWidth,1080/img.naturalHeight))
+        const scale=Math.max(1,1920/img.naturalWidth,1080/img.naturalHeight)
         const canvas=document.createElement('canvas')
         canvas.width=Math.round(img.naturalWidth*scale); canvas.height=Math.round(img.naturalHeight*scale)
-        const ctx=canvas.getContext('2d')
+        const ctx=canvas.getContext('2d',{willReadFrequently:true})
         if(!ctx) throw new Error('Sin acceso al lienzo')
         ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high'
         ctx.drawImage(img,0,0,canvas.width,canvas.height)
+        const frame=ctx.getImageData(0,0,canvas.width,canvas.height)
+        const data=frame.data, original=new Uint8ClampedArray(data), w=canvas.width, h=canvas.height
+        for(let y=1;y<h-1;y++) for(let x=1;x<w-1;x++) {
+          const p=(y*w+x)*4
+          for(let c=0;c<3;c++) {
+            const i=p+c, blur=(original[i-4]+original[i+4]+original[i-w*4]+original[i+w*4])/4
+            data[i]=Math.max(0,Math.min(255,original[i]+0.7*(original[i]-blur)))
+          }
+        }
+        ctx.putImageData(frame,0,0)
         resolve(canvas.toDataURL('image/png'))
       } catch(e){reject(e)}
     }
@@ -106,9 +120,9 @@ export default function StoryEditor({ close }: { close: () => void }) {
         <b>Fondo de escena {n}</b>
         {story.backgrounds[String(n)] && <img src={story.backgrounds[String(n)]} alt={'Escena '+n} style={{display:'block',maxWidth:'100%',height:160,objectFit:'contain'}}/>}
         <input type="file" accept="image/*" onChange={e=>upload(e.target.files?.[0],image=>setStory(s=>({...s,backgrounds:{...s.backgrounds,[n]:image}})))}/>
-        <button disabled={!story.backgrounds[String(n)]} onClick={async()=>{
+        <button disabled={!story.backgrounds[String(n)] && !originalBackground(n)} onClick={async()=>{
           try {
-            const hd=await enhanceBackground(story.backgrounds[String(n)])
+            const hd=await enhanceBackground(story.backgrounds[String(n)] || originalBackground(n))
             setStory(s=>({...s,backgrounds:{...s.backgrounds,[n]:hd}}))
             setNotice('Fondo ampliado. Guarda la historia para conservarlo.')
           } catch {setNotice('No se pudo ampliar el fondo.')}
