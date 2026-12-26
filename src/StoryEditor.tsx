@@ -17,6 +17,24 @@ function imageFile(file: File, done: (s: string) => void, fail: () => void) {
   }
   reader.readAsDataURL(file)
 }
+function enhanceBackground(src: string): Promise<string> {
+  return new Promise((resolve,reject)=>{
+    const img=new Image()
+    img.onload=()=>{
+      try {
+        const scale=Math.max(1,Math.min(2,1920/img.naturalWidth,1080/img.naturalHeight))
+        const canvas=document.createElement('canvas')
+        canvas.width=Math.round(img.naturalWidth*scale); canvas.height=Math.round(img.naturalHeight*scale)
+        const ctx=canvas.getContext('2d')
+        if(!ctx) throw new Error('Sin acceso al lienzo')
+        ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high'
+        ctx.drawImage(img,0,0,canvas.width,canvas.height)
+        resolve(canvas.toDataURL('image/png'))
+      } catch(e){reject(e)}
+    }
+    img.onerror=reject; img.src=src
+  })
+}
 export default function StoryEditor({ close }: { close: () => void }) {
   const [story,setStory] = useState<Story>(() => structuredClone(readStory()))
   useEffect(()=>{let active=true;loadStory().then(s=>{if(active)setStory(structuredClone(s))});return ()=>{active=false}},[])
@@ -53,7 +71,12 @@ export default function StoryEditor({ close }: { close: () => void }) {
               setStory(s=>({...s,cast:{...s.cast,[String(scene)]:next}}))
             }}/>{c.name}</label>
           })}
-          <small>El personaje que habla aparece automáticamente.</small>
+          <small>Selecciona los personajes que aparecerán en esta escena.</small>
+          <label style={{display:'block'}}><input type="checkbox" checked={!(story.cast?.[String(scene)] ?? []).includes('!hero')} onChange={e=>{
+            const current=story.cast?.[String(scene)] ?? (scene===2?[]:['ishizu'])
+            const next=e.target.checked?current.filter(id=>id!=='!hero'):[...current,'!hero']
+            setStory(s=>({...s,cast:{...s.cast,[String(scene)]:next}}))
+          }}/> Tu duelista</label>
         </fieldset>
         <button onClick={()=>{const n=Math.max(...scenes)+1;setStory(s=>({...s,backgrounds:{...s.backgrounds,[n]:''}}));setScene(n)}}>Añadir escena</button>
         {story.lines.map((l,i)=>l.scene!==scene?null:<div key={i} style={{border:'1px solid #555',padding:14,display:'grid',gap:8}}>
@@ -83,6 +106,13 @@ export default function StoryEditor({ close }: { close: () => void }) {
         <b>Fondo de escena {n}</b>
         {story.backgrounds[String(n)] && <img src={story.backgrounds[String(n)]} alt={'Escena '+n} style={{display:'block',maxWidth:'100%',height:160,objectFit:'contain'}}/>}
         <input type="file" accept="image/*" onChange={e=>upload(e.target.files?.[0],image=>setStory(s=>({...s,backgrounds:{...s.backgrounds,[n]:image}})))}/>
+        <button disabled={!story.backgrounds[String(n)]} onClick={async()=>{
+          try {
+            const hd=await enhanceBackground(story.backgrounds[String(n)])
+            setStory(s=>({...s,backgrounds:{...s.backgrounds,[n]:hd}}))
+            setNotice('Fondo ampliado. Guarda la historia para conservarlo.')
+          } catch {setNotice('No se pudo ampliar el fondo.')}
+        }}>Mejorar fondo a HD</button>
         <button onClick={()=>setStory(s=>({...s,backgrounds:{...s.backgrounds,[n]:''}}))}>Restaurar fondo</button>
       </div>)}
       {tab==='effects' && <>
