@@ -1947,3 +1947,47 @@ button.card.original-card:hover { filter: none; }
   }
   .mission-art img { transform:scale(1.06); }
 }
+
+
+/* Campaña: el duelista queda limpio, a todo color y en primer plano. */
+.mission-card {
+  grid-template-columns:24px minmax(0,1fr) minmax(0,42%) !important;
+}
+.mission-art {
+  position:absolute !important;
+  inset:0 auto 0 24px !important;
+  width:56% !important;
+  height:100% !important;
+  z-index:4 !important;
+  opacity:1 !important;
+  background:none !important;
+  pointer-events:none !important;
+}
+.mission-art::after { display:none !important; }
+.mission-art img {
+  position:relative !important;
+  z-index:5 !important;
+  display:block !important;
+  width:100% !important;
+  height:100% !important;
+  object-fit:contain !important;
+  object-position:center bottom !important;
+  opacity:1 !important;
+  filter:none !important;
+  transform:scale(1.08);
+}
+.mission-body {
+  grid-column:3 !important;
+  position:relative !important;
+  z-index:2 !important;
+  padding-left:8px !important;
+}
+.mission-card.locked { filter:none !important; }
+.mission-card.locked .mission-art,
+.mission-card.locked .mission-art img { opacity:1 !important; filter:none !important; }
+@media (max-width:560px) {
+  .mission-card { grid-template-columns:18px minmax(0,1fr) minmax(0,44%) !important; }
+  .mission-art { left:18px !important; width:54% !important; }
+  .mission-art img { transform:scale(1.04); }
+  .mission-body { grid-column:3 !important; padding-left:4px !important; }
+}
