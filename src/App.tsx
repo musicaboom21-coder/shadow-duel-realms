@@ -2284,6 +2284,7 @@ function Game() {
             <div className="duel-deck-stack" aria-label="Fusión del oponente, privada"><span>FUSIÓN · {enemyFusion.length}</span><div className="card card-back" /></div>
           </aside>
           <div className="duel-board" style={{ transform: 'translateY(' + (overrides[missions[stage]?.id]?.duelFieldSettings?.verticalOffset ?? 0) + 'px)' }}>
+            {overrides[missions[stage]?.id]?.duelFieldName && <div className="duel-field-name">{overrides[missions[stage].id].duelFieldName}</div>}
             <div className="life-row enemy-life">
 
               <span>LP</span><b><CountingLp value={enemyLp} /></b>
