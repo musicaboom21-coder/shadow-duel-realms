@@ -37,7 +37,8 @@ function Figure({ color }: { color: string }) {
 }
 
 export default function Intro() {
-  const [open] = useState(() => new URLSearchParams(location.search).has('intro') || !read())
+  const [open, setOpen] = useState(() => new URLSearchParams(location.search).has('intro') || !read())
+  const [continuation, setContinuation] = useState(false)
   const [heroes] = useState(readHeroes)
   const [hero, setHero] = useState(heroes[0])
   const [name, setName] = useState(heroes[0]?.name || 'Duelista')
@@ -45,6 +46,7 @@ export default function Intro() {
   const [typed, setTyped] = useState(0)
   const [story, setStory] = useState(readStory)
   useEffect(()=>{let active=true;loadStory().then(s=>{if(active)setStory(s)});return ()=>{active=false}},[])
+  useEffect(()=>{const resume=()=>{setStory(readStory());setContinuation(true);setOpen(true);setTyped(0);setStep(current=>{const first=story.lines.findIndex(line=>line.scene>5);return first>=0?first:story.lines.length})};window.addEventListener('shadow-story-continue',resume);return()=>window.removeEventListener('shadow-story-continue',resume)},[story.lines])
   const line = story.lines[step]
   const sceneCast = story.cast?.[String(line?.scene)]
   const showHero = !sceneCast?.includes('!hero')
@@ -63,8 +65,8 @@ export default function Intro() {
 
   if (!open) return null
   const finish = () => {
+    if (continuation) { setContinuation(false); setOpen(false); return }
     try { localStorage.setItem('shadow-hero', JSON.stringify({ name: player, color: hero.color })) } catch { /* sin almacenamiento */ }
-    // Recarga sin ?intro para que el juego lea el nombre elegido
     location.replace(location.pathname)
   }
   const next = () => {
@@ -73,7 +75,7 @@ export default function Intro() {
     setStep(step + 1)
   }
 
-  if (step < 0) return <div className="intro intro-select">
+  if (step < 0 && !continuation) return <div className="intro intro-select">
     <h1>Elige tu duelista</h1>
     <div className="intro-heroes">{heroes.map((option, index) => <button type="button" key={index} aria-pressed={option === hero} style={{ '--c': option.color } as CSSProperties} onClick={() => { setHero(option); if (!name.trim() || heroes.some(item => item.name === name)) setName(option.name) }}>
       {option.image ? <img src={option.image} alt={option.name} className="intro-hero-image" /> : <Figure color={option.color} />}<strong>{option.name}</strong><small>{option.trait}</small></button>)}</div>
@@ -83,8 +85,8 @@ export default function Intro() {
   </div>
 
   if (!line) return <div className="intro intro-title">
-    <h1>Shadow Duel Realms</h1><p>El primer sello te espera, {player}.</p>
-    <button type="button" className="intro-go" onClick={finish}>Comenzar el juego</button>
+    <h1>{continuation ? 'La historia continúa' : 'Shadow Duel Realms'}</h1><p>{continuation ? 'Has descubierto un nuevo capítulo de los Reinos del Duelo de Sombras.' : `El primer sello te espera, ${player}.`}</p>
+    <button type="button" className="intro-go" onClick={finish}>{continuation ? 'CONTINUAR' : 'Comenzar el juego'}</button>
   </div>
 
   const src = story.backgrounds[String(line.scene)] || media(line.scene)
