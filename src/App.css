@@ -1917,3 +1917,33 @@ button.card.original-card:hover { filter: none; }
 .mage-effect-dialog > p { color:#e8d8b6; }
 .mage-effect-dialog > .deck-card-grid { display:flex; flex-flow:row wrap; justify-content:center; gap:14px; }
 .mage-effect-dialog > .deck-card-grid > .deck-card-item { flex:0 1 145px; }
+
+
+/* Campaña: ampliar notablemente el panel y la ilustración de cada duelista. */
+.mission-card {
+  height:280px !important;
+  grid-template-columns:24px minmax(0,55%) minmax(0,1fr) !important;
+  gap:10px !important;
+}
+.mission-art {
+  width:100% !important;
+  height:100% !important;
+  min-height:0 !important;
+}
+.mission-art img {
+  width:100% !important;
+  height:100% !important;
+  object-fit:contain !important;
+  object-position:center !important;
+  transform:scale(1.08);
+  transform-origin:center;
+}
+.mission-body { padding-left:4px !important; }
+@media (max-width:560px) {
+  .mission-card {
+    height:240px !important;
+    grid-template-columns:18px minmax(0,50%) minmax(0,1fr) !important;
+    gap:6px !important;
+  }
+  .mission-art img { transform:scale(1.06); }
+}
