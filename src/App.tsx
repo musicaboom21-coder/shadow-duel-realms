@@ -350,7 +350,7 @@ function CardFrameDraft() {
   </main>
 }
 
-type RivalOverride = { enemy: string; story: string; image: string; deck: string[] | null; bestCardKey?: string; duelFieldName?: string; duelFieldImage?: string }
+type RivalOverride = { enemy: string; story: string; image: string; deck: string[] | null; bestCardKey?: string; duelFieldName?: string; duelFieldImage?: string; duelFieldSettings?: { monsterScale: number; backrowScale: number; zoneGap: number; verticalOffset: number; effects: string[] } }
 const RIVAL_STORAGE = 'shadow-admin-rivals-v1'
 // Store portraits outside localStorage's small quota, for every duelist.
 function rivalImageDB(): Promise<IDBDatabase> {
@@ -1733,6 +1733,22 @@ function Game() {
                 <label>Imagen de fondo<input type="file" accept="image/*" onChange={e => uploadDuelField(e.target.files?.[0])} /></label>
                 {adminDraft.duelFieldImage ? <div className="duel-field-preview" style={{ backgroundImage: 'url(' + adminDraft.duelFieldImage + ')' }}><span>VISTA PREVIA DEL CAMPO</span></div> : <div className="duel-field-preview duel-field-empty"><span>Sube una imagen para previsualizar el campo</span></div>}
                 <button type="button" onClick={() => setAdminDraft({ ...adminDraft, duelFieldName: '', duelFieldImage: '' })}>Quitar campo personalizado</button>
+                <h4>Distribución de las zonas</h4>
+                <label>Tamaño de las zonas de monstruos · {adminDraft.duelFieldSettings?.monsterScale ?? 100}%
+                  <input type="range" min="70" max="125" step="5" value={adminDraft.duelFieldSettings?.monsterScale ?? 100} onChange={e => setAdminDraft({ ...adminDraft, duelFieldSettings: { monsterScale: Number(e.target.value), backrowScale: adminDraft.duelFieldSettings?.backrowScale ?? 100, zoneGap: adminDraft.duelFieldSettings?.zoneGap ?? 12, verticalOffset: adminDraft.duelFieldSettings?.verticalOffset ?? 0, effects: adminDraft.duelFieldSettings?.effects ?? [] } })} />
+                </label>
+                <label>Tamaño de las zonas mágicas y trampas · {adminDraft.duelFieldSettings?.backrowScale ?? 100}%
+                  <input type="range" min="70" max="125" step="5" value={adminDraft.duelFieldSettings?.backrowScale ?? 100} onChange={e => setAdminDraft({ ...adminDraft, duelFieldSettings: { monsterScale: adminDraft.duelFieldSettings?.monsterScale ?? 100, backrowScale: Number(e.target.value), zoneGap: adminDraft.duelFieldSettings?.zoneGap ?? 12, verticalOffset: adminDraft.duelFieldSettings?.verticalOffset ?? 0, effects: adminDraft.duelFieldSettings?.effects ?? [] } })} />
+                </label>
+                <label>Separación entre zonas · {adminDraft.duelFieldSettings?.zoneGap ?? 12}px
+                  <input type="range" min="0" max="28" step="1" value={adminDraft.duelFieldSettings?.zoneGap ?? 12} onChange={e => setAdminDraft({ ...adminDraft, duelFieldSettings: { monsterScale: adminDraft.duelFieldSettings?.monsterScale ?? 100, backrowScale: adminDraft.duelFieldSettings?.backrowScale ?? 100, zoneGap: Number(e.target.value), verticalOffset: adminDraft.duelFieldSettings?.verticalOffset ?? 0, effects: adminDraft.duelFieldSettings?.effects ?? [] } })} />
+                </label>
+                <label>Posición vertical de las zonas · {adminDraft.duelFieldSettings?.verticalOffset ?? 0}px
+                  <input type="range" min="-35" max="35" step="1" value={adminDraft.duelFieldSettings?.verticalOffset ?? 0} onChange={e => setAdminDraft({ ...adminDraft, duelFieldSettings: { monsterScale: adminDraft.duelFieldSettings?.monsterScale ?? 100, backrowScale: adminDraft.duelFieldSettings?.backrowScale ?? 100, zoneGap: adminDraft.duelFieldSettings?.zoneGap ?? 12, verticalOffset: Number(e.target.value), effects: adminDraft.duelFieldSettings?.effects ?? [] } })} />
+                </label>
+                <h4>Efectos visuales y ambientales</h4>
+                {([{id:'lights',label:'Luces y resplandores'},{id:'particles',label:'Partículas flotantes'},{id:'fog',label:'Niebla en movimiento'},{id:'fire',label:'Llamas ambientales'},{id:'energy',label:'Energía y descargas'}] as const).map(effect => <label className="duel-effect-option" key={effect.id}><input type="checkbox" checked={(adminDraft.duelFieldSettings?.effects ?? []).includes(effect.id)} onChange={e => { const current = adminDraft.duelFieldSettings?.effects ?? []; const effects = e.target.checked ? [...current, effect.id] : current.filter(item => item !== effect.id); setAdminDraft({ ...adminDraft, duelFieldSettings: { monsterScale: adminDraft.duelFieldSettings?.monsterScale ?? 100, backrowScale: adminDraft.duelFieldSettings?.backrowScale ?? 100, zoneGap: adminDraft.duelFieldSettings?.zoneGap ?? 12, verticalOffset: adminDraft.duelFieldSettings?.verticalOffset ?? 0, effects } }) }} />{effect.label}</label>)}
+                <p>Los ajustes se aplicarán al duelo de este oponente cuando guardes los cambios.</p>
               </section>
               <h3 className="opponent-deck-heading">DECK DEL OPONENTE</h3>
               <p>Selecciona las cartas que tendrá este oponente.</p>
@@ -2254,6 +2270,7 @@ function Game() {
 
       {screen === 'duel' && (
         <section className="duel-screen" style={overrides[missions[stage]?.id]?.duelFieldImage ? { backgroundImage: 'url(' + overrides[missions[stage].id].duelFieldImage + '), radial-gradient(circle at 50% 45%,#24273a 0,#10131c 48%,#080a10 100%)', backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}>
+          <div className={'duel-field-atmosphere ' + (overrides[missions[stage]?.id]?.duelFieldSettings?.effects ?? []).map(effect => 'effect-' + effect).join(' ')} aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /><i /></div>
           <DuelReactions key={stage} playerLp={playerLp} enemyLp={enemyLp} winner={winner} />
           <aside className="duel-sidebar">
             <div className="duel-sidebar-heading"><button onClick={goBack} type="button">← ATRÁS</button>
@@ -2266,12 +2283,12 @@ function Game() {
             <div className="duel-deck-stack enemy-deck-stack" aria-label="Mazo del oponente"><span>MAZO</span><div className="card card-back" /></div>
             <div className="duel-deck-stack" aria-label="Fusión del oponente, privada"><span>FUSIÓN · {enemyFusion.length}</span><div className="card card-back" /></div>
           </aside>
-          <div className="duel-board">
+          <div className="duel-board" style={{ gap: (overrides[missions[stage]?.id]?.duelFieldSettings?.zoneGap ?? 12) + 'px', transform: 'translateY(' + (overrides[missions[stage]?.id]?.duelFieldSettings?.verticalOffset ?? 0) + 'px)' }}>
             <div className="life-row enemy-life">
 
               <span>LP</span><b><CountingLp value={enemyLp} /></b>
               <div className="life-bar"><i style={{ width: `${enemyLp / 80}%` }}></i></div></div>
-            <div className="field backrow-field enemy-backrow" aria-label="Cinco zonas de mágicas y trampas del rival">
+            <div className="field backrow-field enemy-backrow" aria-label="Cinco zonas de mágicas y trampas del rival" style={{ transform: 'scale(' + ((overrides[missions[stage]?.id]?.duelFieldSettings?.backrowScale ?? 100) / 100) + ')' }}>
               {Array.from({ length: 5 }, (_, index) => {
                 const card = enemyBackrow[index]
                 return <div className={`board-slot ${card ? 'filled' : ''}`} key={index}>
@@ -2280,7 +2297,7 @@ function Game() {
                 </div>
               })}
             </div>
-            <div className="field monster-field enemy-field" aria-label="Cinco zonas de monstruos del rival">
+            <div className="field monster-field enemy-field" aria-label="Cinco zonas de monstruos del rival" style={{ transform: 'scale(' + ((overrides[missions[stage]?.id]?.duelFieldSettings?.monsterScale ?? 100) / 100) + ')' }}>
               {playerBackrow.some(c => isRevealingSwords(c) && !c.faceDown) && <div className="revealing-swords-effect" aria-hidden="true">{Array.from({ length: 5 }, (_, i) => <span className="light-sword" key={i}><i className="light-sword-hilt" /><i className="light-sword-blade" /></span>)}</div>}
               {Array.from({ length: 5 }, (_, index) => {
                 const card = enemyField[index]
@@ -2296,7 +2313,7 @@ function Game() {
             </div>
             {attackTargeting && <div className="phase-bar"><b>Selecciona un monstruo rival para atacar</b><button type="button" onClick={() => setAttackTargeting(null)}>Cancelar</button></div>}
             <div className={`phase-bar ${turn}`}><span>TURNO TOTAL {totalTurnCount}</span><b>{phase}</b></div>
-            <div className="field monster-field player-field" aria-label="Cinco zonas de monstruos del jugador">
+            <div className="field monster-field player-field" aria-label="Cinco zonas de monstruos del jugador" style={{ transform: 'scale(' + ((overrides[missions[stage]?.id]?.duelFieldSettings?.monsterScale ?? 100) / 100) + ')' }}>
               {enemyBackrow.some(c => isRevealingSwords(c) && !c.faceDown) && <div className="revealing-swords-effect" aria-hidden="true">{Array.from({ length: 5 }, (_, i) => <span className="light-sword" key={i}><i className="light-sword-hilt" /><i className="light-sword-blade" /></span>)}</div>}
               {Array.from({ length: 5 }, (_, index) => {
                 const card = playerField[index]
@@ -2309,7 +2326,7 @@ function Game() {
                 </div>
               })}
             </div>
-            <div className="field backrow-field player-backrow" aria-label="Cinco zonas de mágicas y trampas del jugador">
+            <div className="field backrow-field player-backrow" aria-label="Cinco zonas de mágicas y trampas del jugador" style={{ transform: 'scale(' + ((overrides[missions[stage]?.id]?.duelFieldSettings?.backrowScale ?? 100) / 100) + ')' }}>
               {Array.from({ length: 5 }, (_, index) => {
                 const card = playerBackrow[index]
                 return <div className={`board-slot ${card ? 'filled' : ''}`} key={index} onClick={() => {
