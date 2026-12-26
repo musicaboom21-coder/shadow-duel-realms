@@ -52,7 +52,7 @@ export default function Intro() {
     ? sceneCast.includes(c.id)
     : (line?.scene !== 2 && c.id === 'ishizu') || c.id === line?.who)
   const speaker = story.characters.find(c => c.id === line?.who)
-  const player = name.trim() || hero.name
+  const player = name.trim()
   const text = line?.text.replace('{nombre}', player) ?? ''
 
   useEffect(() => {
@@ -77,8 +77,8 @@ export default function Intro() {
     <h1>Elige tu duelista</h1>
     <div className="intro-heroes">{heroes.map((option, index) => <button type="button" key={index} aria-pressed={option === hero} style={{ '--c': option.color } as CSSProperties} onClick={() => setHero(option)}>
       {option.image ? <img src={option.image} alt={option.name} className="intro-hero-image" /> : <Figure color={option.color} />}<small>{option.trait}</small></button>)}</div>
-    <label>Tu nombre <input value={name} maxLength={16} placeholder={hero.name} onChange={event => setName(event.target.value)} /></label>
-    <button type="button" className="intro-go" onClick={() => { setStep(0) }}>Comenzar historia</button>
+    <label>Tu nombre <input value={name} maxLength={16} placeholder="Escribe tu nombre" onChange={event => setName(event.target.value)} /></label>
+    <button type="button" className="intro-go" disabled={!name.trim()} onClick={() => { setStep(0) }}>Comenzar historia</button>
     <small>Introducción sin audio</small>
   </div>
 
