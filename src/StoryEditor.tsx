@@ -103,6 +103,19 @@ export default function StoryEditor({ close }: { close: () => void }) {
           <div><button onClick={()=>move(i,-1)}>↑</button> <button onClick={()=>move(i,1)}>↓</button> <button onClick={()=>setStory(s=>({...s,lines:s.lines.filter((_,j)=>j!==i)}))}>Eliminar letrero</button></div>
         </div>)}
         <button onClick={addLine}>Añadir diálogo o narración</button>
+        <button onClick={()=>{
+          if(scene<=5) return setNotice('Las escenas originales no se pueden eliminar.')
+          if(!window.confirm('¿Eliminar la Escena '+scene+'? También se eliminarán sus diálogos, personajes asignados, fondo y efecto.')) return
+          const deleted=scene
+          setStory(s=>{
+            const backgrounds={...s.backgrounds}; delete backgrounds[String(deleted)]
+            const cast={...s.cast}; delete cast[String(deleted)]
+            const backgroundEffects={...s.backgroundEffects}; delete backgroundEffects[String(deleted)]
+            return {...s,lines:s.lines.filter(l=>l.scene!==deleted),backgrounds,cast,backgroundEffects}
+          })
+          setScene(5)
+          setNotice('Escena '+deleted+' eliminada. Guarda la historia para conservar el cambio.')
+        }}>Eliminar escena</button>
       </>}
       {tab==='characters' && <>
         <p>El jugador se selecciona al comenzar. Aquí puedes añadir los demás personajes del relato.</p>
