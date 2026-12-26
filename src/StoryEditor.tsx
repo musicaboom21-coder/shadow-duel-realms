@@ -49,7 +49,7 @@ function enhanceBackground(src: string): Promise<string> {
     img.onerror=reject; img.src=src
   })
 }
-export default function StoryEditor({ close }: { close: () => void }) {
+export default function StoryEditor({ close, opponents }: { close: () => void; opponents: { id: string; label: string }[] }) {
   const [story,setStory] = useState<Story>(() => structuredClone(readStory()))
   useEffect(()=>{let active=true;loadStory().then(s=>{if(active)setStory(structuredClone(s))});return ()=>{active=false}},[])
   const [tab,setTab] = useState<'lines'|'characters'|'backgrounds'|'effects'>('lines')
@@ -71,6 +71,7 @@ export default function StoryEditor({ close }: { close: () => void }) {
       <button onClick={close}>← VOLVER A ADMINISTRACIÓN</button>
       <h1>Editar historia introductoria</h1>
       <p>Personaliza el relato, los letreros, los personajes y los fondos. Los cambios se guardan en este navegador.</p>
+      <label>Continuar la historia después de derrotar a <select value={story.gateOpponentId ?? ''} onChange={e=>setStory(s=>({...s,gateOpponentId:e.target.value || undefined}))}><option value=''>Sin oponente asignado</option>{opponents.map(o=><option key={o.id} value={o.id}>{o.label}</option>)}</select></label>
       <div style={{display:'flex',flexWrap:'wrap',gap:8}}>
         <button onClick={()=>setTab('lines')}>Diálogos y escenas</button><button onClick={()=>setTab('characters')}>Personajes</button><button onClick={()=>setTab('backgrounds')}>Fondos</button><button onClick={()=>setTab('effects')}>Efectos de fondo</button>
       </div>
