@@ -1789,7 +1789,7 @@ function Game() {
             {rivals.map((mission, index) => {
               const locked = index > progress
               return (
-                <button className={`mission-card ${locked ? 'locked' : ''}`} key={mission.name}
+                <button className={`mission-card ${locked ? 'locked' : ''}`} data-rival={mission.enemy.toLocaleLowerCase()} key={mission.name}
                   onClick={() => !locked && setCampaignSelection(index)} type="button">
                   <div className="mission-number">{locked ? '🔒' : `0${index + 1}`}</div>
                   <div className="mission-art" aria-hidden="true"><img src={rivalImage(index)} alt="" /></div>
