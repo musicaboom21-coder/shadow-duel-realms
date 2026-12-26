@@ -350,7 +350,7 @@ function CardFrameDraft() {
   </main>
 }
 
-type RivalOverride = { enemy: string; story: string; image: string; deck: string[] | null; bestCardKey?: string }
+type RivalOverride = { enemy: string; story: string; image: string; deck: string[] | null; bestCardKey?: string; duelFieldName?: string; duelFieldImage?: string }
 const RIVAL_STORAGE = 'shadow-admin-rivals-v1'
 // Store portraits outside localStorage's small quota, for every duelist.
 function rivalImageDB(): Promise<IDBDatabase> {
@@ -376,13 +376,14 @@ async function persistRivalOverrides(data: Record<number, RivalOverride>) {
   await new Promise<void>((resolve, reject) => {
     const tx = db.transaction('portraits', 'readwrite')
     const store = tx.objectStore('portraits')
-    store.clear()
-    Object.entries(data).forEach(([id, rival]) => { if (rival.image) store.put(rival.image, id) })
+    const keys = await new Promise<IDBValidKey[]>((resolve, reject) => { const request = store.getAllKeys(); request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error) })
+    keys.forEach(key => { if (/^\d+$/.test(String(key)) || String(key).startsWith('field:')) store.delete(key) })
+    Object.entries(data).forEach(([id, rival]) => { if (rival.image) store.put(rival.image, id); if (rival.duelFieldImage) store.put(rival.duelFieldImage, 'field:' + id) })
     tx.oncomplete = () => { db.close(); resolve() }
     tx.onerror = () => { db.close(); reject(tx.error) }
     tx.onabort = () => { db.close(); reject(tx.error) }
   })
-  const metadata = Object.fromEntries(Object.entries(data).map(([id, rival]) => [id, { ...rival, image: '' }]))
+  const metadata = Object.fromEntries(Object.entries(data).map(([id, rival]) => [id, { ...rival, image: '', duelFieldImage: '' }]))
   gameStorage.setItem(RIVAL_STORAGE, JSON.stringify(metadata))
 }
 function loadRivalOverrides(): Record<number, RivalOverride> {
@@ -403,7 +404,7 @@ function Game() {
     let active = true
     void readRivalPortraits().then(images => { if (active) setOverrides(current => {
       const next = { ...current }
-      Object.entries(images).forEach(([id, image]) => { if (next[Number(id)] && !next[Number(id)].image) next[Number(id)] = { ...next[Number(id)], image } })
+      Object.entries(images).forEach(([id, image]) => { if (id.startsWith('field:')) { const rivalId = Number(id.slice(6)); if (next[rivalId]) next[rivalId] = { ...next[rivalId], duelFieldImage: image } } else if (next[Number(id)] && !next[Number(id)].image) next[Number(id)] = { ...next[Number(id)], image } })
       return next
     }) }).catch(() => {})
     return () => { active = false }
@@ -470,7 +471,7 @@ function Game() {
     setOpponentCardSort('name')
     setAdminIndex(i)
     const id = missions[i].id
-    setAdminDraft(overrides[id] ? { ...overrides[id], deck: overrides[id].deck ? [...overrides[id].deck!] : null } : { enemy: missions[i].enemy, story: missions[i].story, image: '', deck: null })
+    setAdminDraft(overrides[id] ? { ...overrides[id], deck: overrides[id].deck ? [...overrides[id].deck!] : null } : { enemy: missions[i].enemy, story: missions[i].story, image: '', deck: null, duelFieldName: '', duelFieldImage: '' })
     setAdminNotice('')
   }
   async function saveAdminRival(reset = false) {
@@ -489,7 +490,7 @@ function Game() {
     try {
       await persistRivalOverrides(next)
       setOverrides(next)
-      if (reset) setAdminDraft({ enemy: missions[adminIndex].enemy, story: missions[adminIndex].story, image: '', deck: null })
+      if (reset) setAdminDraft({ enemy: missions[adminIndex].enemy, story: missions[adminIndex].story, image: '', deck: null, duelFieldName: '', duelFieldImage: '' })
       setAdminNotice(reset ? 'Duelista restaurado.' : 'Cambios guardados en este navegador.')
     } catch { setAdminNotice('No se pudieron guardar los cambios. Prueba con una imagen más pequeña.') }
   }
@@ -498,6 +499,13 @@ function Game() {
     if (!file.type.startsWith('image/') || file.size > 2 * 1024 * 1024) { setAdminNotice('Selecciona una imagen de hasta 2 MB.'); return }
     const reader = new FileReader()
     reader.onload = () => { if (typeof reader.result === 'string') { const image = reader.result; setAdminDraft(d => d ? { ...d, image } : d) } }
+    reader.readAsDataURL(file)
+  }
+  function uploadDuelField(file?: File) {
+    if (!file) return
+    if (!file.type.startsWith('image/') || file.size > 8 * 1024 * 1024) { setAdminNotice('Selecciona una imagen de campo de hasta 8 MB.'); return }
+    const reader = new FileReader()
+    reader.onload = () => { if (typeof reader.result === 'string') setAdminDraft(d => d ? { ...d, duelFieldImage: reader.result as string } : d) }
     reader.readAsDataURL(file)
   }
   const [screen, setScreen] = useState<'menu' | 'campaign' | 'duelNow' | 'deck' | 'store' | 'duel' | 'editor'>('menu')
@@ -1712,6 +1720,14 @@ function Game() {
                 {cardCatalog.map(({ key, card }) => <option key={key} value={key}>{card.name}</option>)}
               </select></label>
               {adminDraft.bestCardKey && cardCatalog.find(e => e.key === adminDraft.bestCardKey) && <div className="admin-best-card-preview"><CardView card={cardCatalog.find(e => e.key === adminDraft.bestCardKey)!.card} fullSize onClick={() => setSelectedCard(cardCatalog.find(e => e.key === adminDraft.bestCardKey)!.card)} /></div>}
+              <section className="opponent-field-editor">
+                <h3>CAMPO DE DUELO</h3>
+                <p>Diseña el escenario que acompañará a este oponente. La imagen no modifica las zonas ni las reglas del duelo.</p>
+                <label>Nombre del campo<input value={adminDraft.duelFieldName || ''} onChange={e => setAdminDraft({ ...adminDraft, duelFieldName: e.target.value })} placeholder="Ej. Templo de Ceniza" /></label>
+                <label>Imagen de fondo<input type="file" accept="image/*" onChange={e => uploadDuelField(e.target.files?.[0])} /></label>
+                {adminDraft.duelFieldImage ? <div className="duel-field-preview" style={{ backgroundImage: 'url(' + adminDraft.duelFieldImage + ')' }}><span>VISTA PREVIA DEL CAMPO</span></div> : <div className="duel-field-preview duel-field-empty"><span>Sube una imagen para previsualizar el campo</span></div>}
+                <button type="button" onClick={() => setAdminDraft({ ...adminDraft, duelFieldName: '', duelFieldImage: '' })}>Quitar campo personalizado</button>
+              </section>
               <h3 className="opponent-deck-heading">DECK DEL OPONENTE</h3>
               <p>Selecciona las cartas que tendrá este oponente.</p>
               <label className="opponent-base-toggle"><input type="checkbox" checked={adminDraft.deck === null} onChange={e => setAdminDraft({ ...adminDraft, deck: e.target.checked ? null : baseCards.map(c => c.savedKey ?? `base:${c.id}`) })} /> Usar deck base</label>
@@ -2231,7 +2247,7 @@ function Game() {
       )}
 
       {screen === 'duel' && (
-        <section className="duel-screen">
+        <section className="duel-screen" style={overrides[missions[stage]?.id]?.duelFieldImage ? { backgroundImage: 'url(' + overrides[missions[stage].id].duelFieldImage + '), radial-gradient(circle at 50% 45%,#24273a 0,#10131c 48%,#080a10 100%)', backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}>
           <DuelReactions key={stage} playerLp={playerLp} enemyLp={enemyLp} winner={winner} />
           <aside className="duel-sidebar">
             <div className="duel-sidebar-heading"><button onClick={goBack} type="button">← ATRÁS</button>
