@@ -40,7 +40,7 @@ export default function Intro() {
   const [open] = useState(() => new URLSearchParams(location.search).has('intro') || !read())
   const [heroes] = useState(readHeroes)
   const [hero, setHero] = useState(heroes[0])
-  const [name, setName] = useState('')
+  const [name, setName] = useState(heroes[0]?.name || 'Duelista')
   const [step, setStep] = useState(-1)
   const [typed, setTyped] = useState(0)
   const [story, setStory] = useState(readStory)
@@ -75,10 +75,10 @@ export default function Intro() {
 
   if (step < 0) return <div className="intro intro-select">
     <h1>Elige tu duelista</h1>
-    <div className="intro-heroes">{heroes.map((option, index) => <button type="button" key={index} aria-pressed={option === hero} style={{ '--c': option.color } as CSSProperties} onClick={() => setHero(option)}>
-      {option.image ? <img src={option.image} alt={option.name} className="intro-hero-image" /> : <Figure color={option.color} />}<small>{option.trait}</small></button>)}</div>
+    <div className="intro-heroes">{heroes.map((option, index) => <button type="button" key={index} aria-pressed={option === hero} style={{ '--c': option.color } as CSSProperties} onClick={() => { setHero(option); if (!name.trim() || heroes.some(item => item.name === name)) setName(option.name) }}>
+      {option.image ? <img src={option.image} alt={option.name} className="intro-hero-image" /> : <Figure color={option.color} />}<strong>{option.name}</strong><small>{option.trait}</small></button>)}</div>
     <label>Tu nombre <input value={name} maxLength={16} placeholder="Escribe tu nombre" onChange={event => setName(event.target.value)} /></label>
-    <button type="button" className="intro-go" disabled={!name.trim()} onClick={() => { setStep(0) }}>Comenzar historia</button>
+    <button type="button" className="intro-go" onClick={() => { if (!name.trim()) setName(hero.name); setStep(0) }}>Comenzar historia</button>
     <small>Introducción sin audio</small>
   </div>
 
