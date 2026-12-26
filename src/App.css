@@ -71,12 +71,20 @@
 .section-heading h2 { font-family:Cinzel,serif; font-size:38px; margin:8px 0 0; }
 .section-heading > span { color:#a99a7a; border-bottom:1px solid #8d7955; padding-bottom:8px; font-size:12px; }
 .campaign-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:18px; }
-.mission-card { height:210px;display:grid;grid-template-columns:45px 150px 1fr;align-items:center;text-align:left;border:1px solid rgba(176,148,98,.18);background:linear-gradient(135deg,#171923,#0d1017);color:#eee;padding:18px;transition:.25s;position:relative;overflow:hidden; }
-.mission-card:not(.locked):hover { transform:translateY(-4px); border-color:#a88a56; box-shadow:0 18px 40px #050607; }
-.mission-card.locked { filter:brightness(.48); cursor:not-allowed; }
-.mission-number { align-self:start;color:#d4b87b;font-family:Cinzel,serif;font-size:12px;position:relative;z-index:2; }
-.mission-art { position:absolute;inset:0;width:100%;height:100%;display:block;border:0;background:linear-gradient(90deg,rgba(8,10,15,.05),rgba(8,10,15,.8));opacity:.58; }
-.mission-art img { width:100%;height:100%;object-fit:cover;object-position:center 34%; }
+.mission-card { --mission-color:#8b72bd;height:210px;display:grid;grid-template-columns:45px 150px 1fr;align-items:center;text-align:left;border:1px solid color-mix(in srgb,var(--mission-color) 72%,#55445f);background:radial-gradient(ellipse at 78% 48%,color-mix(in srgb,var(--mission-color) 38%,transparent),transparent 66%),linear-gradient(145deg,color-mix(in srgb,var(--mission-color) 44%,#171321),color-mix(in srgb,var(--mission-color) 22%,#090812) 68%,#090812);color:#eee;padding:18px;transition:.25s;position:relative;overflow:hidden;box-shadow:inset 0 0 28px color-mix(in srgb,var(--mission-color) 16%,transparent),0 8px 22px #0008; }
+.mission-card[data-rival*="kael"] { --mission-color:#62a77b; }
+.mission-card[data-rival*="kisara"] { --mission-color:#56bfe0; }
+.mission-card[data-rival*="nyx"] { --mission-color:#9870d2; }
+.mission-card[data-rival*="varek"] { --mission-color:#d9793d; }
+.mission-card[data-rival*="mordran"] { --mission-color:#8659c7; }
+.mission-card[data-rival*="nuevo duelista"] { --mission-color:#c5a34f; }
+.mission-card[data-rival*="exxodia"] { --mission-color:#d8bd62; }
+.mission-card:not(.locked):hover { transform:translateY(-4px);border-color:color-mix(in srgb,var(--mission-color) 88%,white);box-shadow:0 18px 40px #050607,0 0 22px color-mix(in srgb,var(--mission-color) 25%,transparent); }
+.mission-card.locked { filter:brightness(.62);cursor:not-allowed; }
+.mission-number { align-self:start;color:color-mix(in srgb,var(--mission-color) 72%,white);font-family:Cinzel,serif;font-size:12px;position:relative;z-index:3; }
+.mission-art { position:absolute;inset:0 0 0 auto;width:48%;height:100%;display:block;border:0;background:radial-gradient(ellipse at 70% 50%,color-mix(in srgb,var(--mission-color) 28%,transparent),transparent 72%);opacity:.96; }
+.mission-art::after { content:"";position:absolute;inset:0;background:linear-gradient(90deg,color-mix(in srgb,var(--mission-color) 5%,#090812),transparent 48%);pointer-events:none; }
+.mission-art img { width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 8px 12px #000b); }
 .mission-body { padding-left:22px;position:relative;z-index:2;grid-column:2/-1;text-shadow:0 2px 6px #000; }
 .mission-body > span { color:#9e9278; font-size:9px; letter-spacing:2px; text-transform:uppercase; }
 .mission-body h3 { font-family:Cinzel,serif; font-size:22px; margin:12px 0 28px; }
