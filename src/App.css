@@ -1084,7 +1084,7 @@
 
 /* Cosmic duel arena: persistent board, separate from temporary attack effects. */
 .duel-screen {
-  background:#090d25 url('../public/duel-arena.svg') center top / cover no-repeat;
+  background:#090d25 url('../public/Graveyard_of_Myriad_Souls-Duel_Field-Master_Duel.png') center top / cover no-repeat;
   isolation:isolate;
 }
 .duel-sidebar { background:linear-gradient(180deg,rgba(7,12,37,.94),rgba(10,13,35,.72)); border-color:#3753a0; }
