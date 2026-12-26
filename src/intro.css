@@ -54,7 +54,18 @@
 /* Selección inicial: seis duelistas e ilustraciones amplias */
 .intro-select { box-sizing:border-box; padding:24px 16px; gap:16px; }
 .intro-heroes { width:min(1320px,100%); display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:12px; }
-.intro .intro-heroes button { width:100%; min-width:0; padding:8px; align-content:start; justify-items:center; box-sizing:border-box; }
+.intro .intro-heroes button {
+  width:100%; min-width:0; padding:8px; align-content:start; justify-items:center; box-sizing:border-box;
+  background:
+    radial-gradient(ellipse at 50% 34%, color-mix(in srgb, var(--c) 42%, transparent), transparent 72%),
+    linear-gradient(155deg, color-mix(in srgb, var(--c) 46%, #171321), color-mix(in srgb, var(--c) 22%, #090812) 68%, #090812);
+  border:1px solid color-mix(in srgb, var(--c) 72%, #55445f);
+  box-shadow:inset 0 0 28px color-mix(in srgb, var(--c) 18%, transparent), 0 8px 22px #0008;
+}
+.intro .intro-heroes button .intro-hero-image,
+.intro .intro-heroes button .intro-figure { position:relative; z-index:1; filter:drop-shadow(0 8px 12px #0009); }
+.intro .intro-heroes button strong,
+.intro .intro-heroes button small { position:relative; z-index:1; }
 .intro-hero-image, .intro-heroes .intro-figure { display:block; width:100%; height:clamp(180px,30vh,340px); object-fit:contain; }
 @media(max-width:900px) { .intro-heroes { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 @media(max-width:480px) { .intro-heroes { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; } .intro-hero-image, .intro-heroes .intro-figure { height:170px; } }
