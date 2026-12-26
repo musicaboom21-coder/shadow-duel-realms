@@ -46,7 +46,7 @@ export default function Intro() {
   const [typed, setTyped] = useState(0)
   const [story, setStory] = useState(readStory)
   useEffect(()=>{let active=true;loadStory().then(s=>{if(active)setStory(s)});return ()=>{active=false}},[])
-  useEffect(()=>{const resume=()=>{setStory(readStory());setContinuation(true);setOpen(true);setTyped(0);setStep(current=>{const first=story.lines.findIndex(line=>line.scene>5);return first>=0?first:story.lines.length})};window.addEventListener('shadow-story-continue',resume);return()=>window.removeEventListener('shadow-story-continue',resume)},[story.lines])
+  useEffect(()=>{const resume=()=>{void loadStory().then(nextStory=>{setStory(nextStory);setContinuation(true);setOpen(true);setTyped(0);const first=nextStory.lines.findIndex(line=>line.scene>5);setStep(first>=0?first:nextStory.lines.length)})};window.addEventListener('shadow-story-continue',resume);return()=>window.removeEventListener('shadow-story-continue',resume)},[])
   const line = story.lines[step]
   const sceneCast = story.cast?.[String(line?.scene)]
   const showHero = !sceneCast?.includes('!hero')
