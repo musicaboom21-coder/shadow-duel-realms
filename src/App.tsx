@@ -376,9 +376,15 @@ async function persistRivalOverrides(data: Record<number, RivalOverride>) {
   await new Promise<void>((resolve, reject) => {
     const tx = db.transaction('portraits', 'readwrite')
     const store = tx.objectStore('portraits')
-    const keys = await new Promise<IDBValidKey[]>((resolve, reject) => { const request = store.getAllKeys(); request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error) })
-    keys.forEach(key => { if (/^\d+$/.test(String(key)) || String(key).startsWith('field:')) store.delete(key) })
-    Object.entries(data).forEach(([id, rival]) => { if (rival.image) store.put(rival.image, id); if (rival.duelFieldImage) store.put(rival.duelFieldImage, 'field:' + id) })
+    const keysRequest = store.getAllKeys()
+    keysRequest.onsuccess = () => {
+      keysRequest.result.forEach(key => { if (/^\\d+$/.test(String(key)) || String(key).startsWith('field:')) store.delete(key) })
+      Object.entries(data).forEach(([id, rival]) => {
+        if (rival.image) store.put(rival.image, id)
+        if (rival.duelFieldImage) store.put(rival.duelFieldImage, 'field:' + id)
+      })
+    }
+    keysRequest.onerror = () => { tx.abort(); reject(keysRequest.error) }
     tx.oncomplete = () => { db.close(); resolve() }
     tx.onerror = () => { db.close(); reject(tx.error) }
     tx.onabort = () => { db.close(); reject(tx.error) }
