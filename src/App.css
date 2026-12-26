@@ -1952,3 +1952,40 @@ button.card.original-card:hover { filter: none; }
 /* Único ajuste: la ilustración queda por delante de las capas de la tarjeta. */
 .mission-art { z-index:4; }
 .mission-art img { position:relative; z-index:5; }
+
+
+/* Editor inicial de campos de duelo por oponente. */
+.opponent-field-editor {
+  margin:28px 0;
+  padding:18px;
+  border:1px solid rgba(117,164,221,.35);
+  border-radius:10px;
+  background:rgba(9,17,38,.72);
+}
+.opponent-field-editor h3 { margin:0 0 8px; color:#d8c6a1; letter-spacing:1.5px; }
+.opponent-field-editor p { color:#b8bfd0; font-size:13px; line-height:1.5; }
+.opponent-field-editor label { display:flex; flex-direction:column; gap:7px; margin:14px 0; }
+.duel-field-preview {
+  width:100%;
+  min-height:190px;
+  margin:14px 0;
+  display:grid;
+  place-items:end center;
+  overflow:hidden;
+  border:1px solid #6487b8;
+  border-radius:8px;
+  background-color:#10182d;
+  background-position:center;
+  background-size:cover;
+  background-repeat:no-repeat;
+}
+.duel-field-preview span {
+  width:100%;
+  padding:10px;
+  color:#fff;
+  text-align:center;
+  font-size:11px;
+  letter-spacing:1.5px;
+  background:linear-gradient(transparent,rgba(0,0,0,.85));
+}
+.duel-field-empty { border-style:dashed; background:linear-gradient(135deg,#111a31,#202b47); }
