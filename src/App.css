@@ -1989,3 +1989,52 @@ button.card.original-card:hover { filter: none; }
   background:linear-gradient(transparent,rgba(0,0,0,.85));
 }
 .duel-field-empty { border-style:dashed; background:linear-gradient(135deg,#111a31,#202b47); }
+
+
+/* Ajustes visuales y efectos ambientales de los campos personalizados. */
+.opponent-field-editor h4 { margin:22px 0 10px; color:#9fc8f3; letter-spacing:1px; }
+.opponent-field-editor input[type="range"] { width:100%; accent-color:#8dbaf1; }
+.opponent-field-editor .duel-effect-option { display:flex; flex-direction:row; align-items:center; gap:10px; margin:9px 0; color:#e2e7f2; }
+.opponent-field-editor .duel-effect-option input { accent-color:#8dbaf1; }
+.duel-field-preview { position:relative; isolation:isolate; }
+.duel-field-atmosphere { position:absolute; inset:0; z-index:0; overflow:hidden; pointer-events:none; opacity:.85; }
+.duel-field-preview > span { position:relative; z-index:2; }
+.duel-screen > .duel-field-atmosphere { z-index:0; }
+.duel-screen > .duel-sidebar,.duel-screen > .duel-board,.duel-screen > .player-sidebar,.duel-screen > .hand-panel { position:relative; z-index:1; }
+.duel-field-atmosphere.effect-lights {
+  background:radial-gradient(ellipse at 18% 20%,rgba(95,183,255,.24),transparent 38%),radial-gradient(ellipse at 82% 78%,rgba(192,117,255,.2),transparent 42%);
+  animation:fieldLightPulse 7s ease-in-out infinite alternate;
+}
+.duel-field-atmosphere.effect-fog {
+  background:linear-gradient(110deg,transparent 5%,rgba(210,224,242,.14) 30%,transparent 55%,rgba(190,205,230,.12) 80%,transparent);
+  background-size:220% 100%;
+  animation:fieldFogDrift 18s linear infinite;
+}
+.duel-field-atmosphere.effect-fire {
+  background:linear-gradient(0deg,rgba(255,75,12,.28),rgba(255,137,27,.12) 12%,transparent 42%);
+  animation:fieldFireFlicker 1.8s ease-in-out infinite alternate;
+}
+.duel-field-atmosphere.effect-energy {
+  background:repeating-linear-gradient(118deg,transparent 0 13%,rgba(90,190,255,.08) 13.2% 13.5%,transparent 14% 27%);
+  animation:fieldEnergyFlow 5s linear infinite;
+}
+.duel-field-atmosphere.effect-particles i {
+  position:absolute;
+  left:calc((var(--particle-index, 1) * 11%) + 2%);
+  bottom:-12px;
+  width:4px;height:4px;border-radius:50%;
+  background:#d8eaff;
+  box-shadow:0 0 10px 2px rgba(147,207,255,.8);
+  animation:fieldParticleRise 8s linear infinite;
+}
+.duel-field-atmosphere.effect-particles i:nth-child(2n) { animation-delay:-3s; transform:scale(.7); }
+.duel-field-atmosphere.effect-particles i:nth-child(3n) { animation-delay:-5s; transform:scale(1.3); }
+@keyframes fieldLightPulse { from { opacity:.35;filter:brightness(.8); } to { opacity:.95;filter:brightness(1.35); } }
+@keyframes fieldFogDrift { from { background-position:100% 0; } to { background-position:-120% 0; } }
+@keyframes fieldFireFlicker { from { opacity:.45;filter:brightness(.85); } to { opacity:.9;filter:brightness(1.3); } }
+@keyframes fieldEnergyFlow { from { background-position:0 0; } to { background-position:180px 0; } }
+@keyframes fieldParticleRise { from { transform:translate3d(0,0,0);opacity:0; } 15% { opacity:.85; } to { transform:translate3d(18px,-260px,0);opacity:0; } }
+@media (prefers-reduced-motion: reduce) {
+  .duel-field-atmosphere { animation:none !important; }
+  .duel-field-atmosphere.effect-particles i { animation:none !important; }
+}
