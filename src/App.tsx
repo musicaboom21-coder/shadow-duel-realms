@@ -1731,7 +1731,7 @@ function Game() {
                 <p>Diseña el escenario que acompañará a este oponente. La imagen no modifica las zonas ni las reglas del duelo.</p>
                 <label>Nombre del campo<input value={adminDraft.duelFieldName || ''} onChange={e => setAdminDraft({ ...adminDraft, duelFieldName: e.target.value })} placeholder="Ej. Templo de Ceniza" /></label>
                 <label>Imagen de fondo<input type="file" accept="image/*" onChange={e => uploadDuelField(e.target.files?.[0])} /></label>
-                {adminDraft.duelFieldImage ? <div className="duel-field-preview" style={{ backgroundImage: 'url(' + adminDraft.duelFieldImage + ')' }}><span>VISTA PREVIA DEL CAMPO</span></div> : <div className="duel-field-preview duel-field-empty"><span>Sube una imagen para previsualizar el campo</span></div>}
+                {adminDraft.duelFieldImage ? <div className="duel-field-preview" style={{ backgroundImage: 'url(' + adminDraft.duelFieldImage + ')' }}><div className={'duel-field-atmosphere ' + (adminDraft.duelFieldSettings?.effects ?? []).map(effect => 'effect-' + effect).join(' ')} aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /><i /></div><span>VISTA PREVIA DEL CAMPO</span></div> : <div className="duel-field-preview duel-field-empty"><span>Sube una imagen para previsualizar el campo</span></div>}
                 <button type="button" onClick={() => setAdminDraft({ ...adminDraft, duelFieldName: '', duelFieldImage: '' })}>Quitar campo personalizado</button>
                 <h4>Distribución de las zonas</h4>
                 <label>Tamaño de las zonas de monstruos · {adminDraft.duelFieldSettings?.monsterScale ?? 100}%
