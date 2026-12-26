@@ -2038,3 +2038,18 @@ button.card.original-card:hover { filter: none; }
   .duel-field-atmosphere { animation:none !important; }
   .duel-field-atmosphere.effect-particles i { animation:none !important; }
 }
+
+.duel-field-name {
+  position:absolute;top:3px;left:50%;z-index:3;transform:translateX(-50%);
+  max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  padding:3px 12px;border:1px solid rgba(150,190,236,.35);border-radius:20px;
+  color:#dcecff;background:rgba(5,12,30,.68);font-size:9px;letter-spacing:1.5px;
+}
+.duel-field-atmosphere.effect-particles i:nth-child(1) { left:8%; }
+.duel-field-atmosphere.effect-particles i:nth-child(2) { left:19%; }
+.duel-field-atmosphere.effect-particles i:nth-child(3) { left:31%; }
+.duel-field-atmosphere.effect-particles i:nth-child(4) { left:43%; }
+.duel-field-atmosphere.effect-particles i:nth-child(5) { left:56%; }
+.duel-field-atmosphere.effect-particles i:nth-child(6) { left:68%; }
+.duel-field-atmosphere.effect-particles i:nth-child(7) { left:81%; }
+.duel-field-atmosphere.effect-particles i:nth-child(8) { left:93%; }
