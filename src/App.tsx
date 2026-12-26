@@ -1308,6 +1308,10 @@ function Game() {
       setPlayerGraveyard(current => [...current, attacker])
       setPlayerLp(value => Math.max(0, value - (defense - attack)))
       setLog(`${attacker.name} fue destruido por ${defender.name}.`)
+    } else if (attack < defense && defenderPosition === 'defense') {
+      const damage = defense - attack
+      setPlayerLp(value => Math.max(0, value - damage))
+      setLog(`${attacker.name} no pudo superar la defensa de ${defender.name}. Pierdes ${damage} puntos de vida.`)
     } else if (attack === defense && defenderPosition === 'attack') {
       setPlayerField(current => current.filter(card => card.boardId !== attacker.boardId))
       setEnemyField(current => current.filter(card => card.boardId !== defender.boardId))
@@ -1462,7 +1466,10 @@ function Game() {
             setDirectAttack({ card: attacker, damage: defense - attacker.atk, id: Date.now(), direct: false })
           }
         } else if (defender.def > attacker.atk) {
-          remainingEnemyDamage += defender.def - attacker.atk
+          const damage = defender.def - attacker.atk
+          remainingPlayerLp = Math.max(0, remainingPlayerLp - damage)
+          setDirectAttack({ card: attacker, damage, id: Date.now(), direct: false })
+          setLog(`${attacker.name} chocó contra la defensa de ${defender.name}. ${rivals[stage].enemy} pierde ${damage} puntos de vida.`)
         }
       }
       const expiredSwords = playerBackrow.filter(c => isRevealingSwords(c) && !c.faceDown && (c.turnsRemaining ?? 3) <= 1)
