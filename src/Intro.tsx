@@ -76,7 +76,7 @@ export default function Intro() {
   if (step < 0) return <div className="intro intro-select">
     <h1>Elige tu duelista</h1>
     <div className="intro-heroes">{heroes.map((option, index) => <button type="button" key={index} aria-pressed={option === hero} style={{ '--c': option.color } as CSSProperties} onClick={() => setHero(option)}>
-      {option.image ? <img src={option.image} alt={option.name} className="intro-hero-image" /> : <Figure color={option.color} />}<b>{option.name}</b><small>{option.trait}</small></button>)}</div>
+      {option.image ? <img src={option.image} alt={option.name} className="intro-hero-image" /> : <Figure color={option.color} />}<small>{option.trait}</small></button>)}</div>
     <label>Tu nombre <input value={name} maxLength={16} placeholder={hero.name} onChange={event => setName(event.target.value)} /></label>
     <button type="button" className="intro-go" onClick={() => { setStep(0) }}>Comenzar historia</button>
     <small>Introducción sin audio</small>
