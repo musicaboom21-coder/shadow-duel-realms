@@ -2315,7 +2315,7 @@ function Game() {
 
               <span>LP</span><b><CountingLp value={enemyLp} /></b>
               <div className="life-bar"><i style={{ width: `${enemyLp / 80}%` }}></i></div></div>
-            <div className="field backrow-field enemy-backrow" aria-label="Cinco zonas de mágicas y trampas del rival" style={{ gap: (overrides[missions[stage]?.id]?.duelFieldSettings?.zoneGap ?? 12) + 'px', transform: 'scale(' + ((overrides[missions[stage]?.id]?.duelFieldSettings?.backrowScale ?? 100) / 100) + ')' }}>
+            <div className="field backrow-field enemy-backrow" aria-label="Cinco zonas de mágicas y trampas del rival" style={{ gap: (overrides[missions[stage]?.id]?.duelFieldSettings?.zoneGap ?? 12) + 'px', transform: 'translate(' + (overrides[missions[stage]?.id]?.duelFieldSettings?.backrowX ?? 0) + 'px,' + (overrides[missions[stage]?.id]?.duelFieldSettings?.backrowY ?? 0) + 'px) scale(' + ((overrides[missions[stage]?.id]?.duelFieldSettings?.backrowScale ?? 100) / 100) + ')' }}>
               {Array.from({ length: 5 }, (_, index) => {
                 const card = enemyBackrow[index]
                 return <div className={`board-slot ${card ? 'filled' : ''}`} key={index}>
@@ -2324,7 +2324,7 @@ function Game() {
                 </div>
               })}
             </div>
-            <div className="field monster-field enemy-field" aria-label="Cinco zonas de monstruos del rival" style={{ gap: (overrides[missions[stage]?.id]?.duelFieldSettings?.zoneGap ?? 12) + 'px', transform: 'scale(' + ((overrides[missions[stage]?.id]?.duelFieldSettings?.monsterScale ?? 100) / 100) + ')' }}>
+            <div className="field monster-field enemy-field" aria-label="Cinco zonas de monstruos del rival" style={{ gap: (overrides[missions[stage]?.id]?.duelFieldSettings?.zoneGap ?? 12) + 'px', transform: 'translate(' + (overrides[missions[stage]?.id]?.duelFieldSettings?.monsterX ?? 0) + 'px,' + (overrides[missions[stage]?.id]?.duelFieldSettings?.monsterY ?? 0) + 'px) scale(' + ((overrides[missions[stage]?.id]?.duelFieldSettings?.monsterScale ?? 100) / 100) + ')' }}>
               {playerBackrow.some(c => isRevealingSwords(c) && !c.faceDown) && <div className="revealing-swords-effect" aria-hidden="true">{Array.from({ length: 5 }, (_, i) => <span className="light-sword" key={i}><i className="light-sword-hilt" /><i className="light-sword-blade" /></span>)}</div>}
               {Array.from({ length: 5 }, (_, index) => {
                 const card = enemyField[index]
@@ -2340,7 +2340,7 @@ function Game() {
             </div>
             {attackTargeting && <div className="phase-bar"><b>Selecciona un monstruo rival para atacar</b><button type="button" onClick={() => setAttackTargeting(null)}>Cancelar</button></div>}
             <div className={`phase-bar ${turn}`}><span>TURNO TOTAL {totalTurnCount}</span><b>{phase}</b></div>
-            <div className="field monster-field player-field" aria-label="Cinco zonas de monstruos del jugador" style={{ gap: (overrides[missions[stage]?.id]?.duelFieldSettings?.zoneGap ?? 12) + 'px', transform: 'scale(' + ((overrides[missions[stage]?.id]?.duelFieldSettings?.monsterScale ?? 100) / 100) + ')' }}>
+            <div className="field monster-field player-field" aria-label="Cinco zonas de monstruos del jugador" style={{ gap: (overrides[missions[stage]?.id]?.duelFieldSettings?.zoneGap ?? 12) + 'px', transform: 'translate(' + (overrides[missions[stage]?.id]?.duelFieldSettings?.monsterX ?? 0) + 'px,' + (overrides[missions[stage]?.id]?.duelFieldSettings?.monsterY ?? 0) + 'px) scale(' + ((overrides[missions[stage]?.id]?.duelFieldSettings?.monsterScale ?? 100) / 100) + ')' }}>
               {enemyBackrow.some(c => isRevealingSwords(c) && !c.faceDown) && <div className="revealing-swords-effect" aria-hidden="true">{Array.from({ length: 5 }, (_, i) => <span className="light-sword" key={i}><i className="light-sword-hilt" /><i className="light-sword-blade" /></span>)}</div>}
               {Array.from({ length: 5 }, (_, index) => {
                 const card = playerField[index]
@@ -2353,7 +2353,7 @@ function Game() {
                 </div>
               })}
             </div>
-            <div className="field backrow-field player-backrow" aria-label="Cinco zonas de mágicas y trampas del jugador" style={{ gap: (overrides[missions[stage]?.id]?.duelFieldSettings?.zoneGap ?? 12) + 'px', transform: 'scale(' + ((overrides[missions[stage]?.id]?.duelFieldSettings?.backrowScale ?? 100) / 100) + ')' }}>
+            <div className="field backrow-field player-backrow" aria-label="Cinco zonas de mágicas y trampas del jugador" style={{ gap: (overrides[missions[stage]?.id]?.duelFieldSettings?.zoneGap ?? 12) + 'px', transform: 'translate(' + (overrides[missions[stage]?.id]?.duelFieldSettings?.backrowX ?? 0) + 'px,' + (overrides[missions[stage]?.id]?.duelFieldSettings?.backrowY ?? 0) + 'px) scale(' + ((overrides[missions[stage]?.id]?.duelFieldSettings?.backrowScale ?? 100) / 100) + ')' }}>
               {Array.from({ length: 5 }, (_, index) => {
                 const card = playerBackrow[index]
                 return <div className={`board-slot ${card ? 'filled' : ''}`} key={index} onClick={() => {
