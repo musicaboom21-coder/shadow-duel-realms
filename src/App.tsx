@@ -350,7 +350,7 @@ function CardFrameDraft() {
   </main>
 }
 
-type RivalOverride = { enemy: string; story: string; image: string; deck: string[] | null; bestCardKey?: string; duelFieldName?: string; duelFieldImage?: string; duelFieldSettings?: { monsterScale: number; backrowScale: number; zoneGap: number; verticalOffset: number; effects: string[] } }
+type RivalOverride = { enemy: string; story: string; image: string; deck: string[] | null; bestCardKey?: string; duelFieldName?: string; duelFieldImage?: string; duelFieldSettings?: { monsterScale: number; backrowScale: number; zoneGap: number; verticalOffset: number; monsterX: number; monsterY: number; backrowX: number; backrowY: number; effects: string[] } }
 const RIVAL_STORAGE = 'shadow-admin-rivals-v1'
 // Store portraits outside localStorage's small quota, for every duelist.
 function rivalImageDB(): Promise<IDBDatabase> {
@@ -506,6 +506,20 @@ function Game() {
     const reader = new FileReader()
     reader.onload = () => { if (typeof reader.result === 'string') { const image = reader.result; setAdminDraft(d => d ? { ...d, image } : d) } }
     reader.readAsDataURL(file)
+  }
+  function updateDuelFieldSettings(patch: Partial<NonNullable<RivalOverride['duelFieldSettings']>>) {
+    setAdminDraft(d => d ? { ...d, duelFieldSettings: {
+      monsterScale: d.duelFieldSettings?.monsterScale ?? 100,
+      backrowScale: d.duelFieldSettings?.backrowScale ?? 100,
+      zoneGap: d.duelFieldSettings?.zoneGap ?? 12,
+      verticalOffset: d.duelFieldSettings?.verticalOffset ?? 0,
+      monsterX: d.duelFieldSettings?.monsterX ?? 0,
+      monsterY: d.duelFieldSettings?.monsterY ?? 0,
+      backrowX: d.duelFieldSettings?.backrowX ?? 0,
+      backrowY: d.duelFieldSettings?.backrowY ?? 0,
+      effects: d.duelFieldSettings?.effects ?? [],
+      ...patch
+    } } : d)
   }
   function uploadDuelField(file?: File) {
     if (!file) return
@@ -1735,19 +1749,31 @@ function Game() {
                 <button type="button" onClick={() => setAdminDraft({ ...adminDraft, duelFieldName: '', duelFieldImage: '' })}>Quitar campo personalizado</button>
                 <h4>Distribución de las zonas</h4>
                 <label>Tamaño de las zonas de monstruos · {adminDraft.duelFieldSettings?.monsterScale ?? 100}%
-                  <input type="range" min="70" max="125" step="5" value={adminDraft.duelFieldSettings?.monsterScale ?? 100} onChange={e => setAdminDraft({ ...adminDraft, duelFieldSettings: { monsterScale: Number(e.target.value), backrowScale: adminDraft.duelFieldSettings?.backrowScale ?? 100, zoneGap: adminDraft.duelFieldSettings?.zoneGap ?? 12, verticalOffset: adminDraft.duelFieldSettings?.verticalOffset ?? 0, effects: adminDraft.duelFieldSettings?.effects ?? [] } })} />
+                  <input type="range" min="70" max="125" step="5" value={adminDraft.duelFieldSettings?.monsterScale ?? 100} onChange={e => updateDuelFieldSettings({ monsterScale: Number(e.target.value) })} />
+                </label>
+                <label>Posición horizontal de monstruos · {adminDraft.duelFieldSettings?.monsterX ?? 0}px
+                  <input type="range" min="-80" max="80" step="2" value={adminDraft.duelFieldSettings?.monsterX ?? 0} onChange={e => updateDuelFieldSettings({ monsterX: Number(e.target.value) })} />
+                </label>
+                <label>Posición vertical de monstruos · {adminDraft.duelFieldSettings?.monsterY ?? 0}px
+                  <input type="range" min="-50" max="50" step="2" value={adminDraft.duelFieldSettings?.monsterY ?? 0} onChange={e => updateDuelFieldSettings({ monsterY: Number(e.target.value) })} />
                 </label>
                 <label>Tamaño de las zonas mágicas y trampas · {adminDraft.duelFieldSettings?.backrowScale ?? 100}%
-                  <input type="range" min="70" max="125" step="5" value={adminDraft.duelFieldSettings?.backrowScale ?? 100} onChange={e => setAdminDraft({ ...adminDraft, duelFieldSettings: { monsterScale: adminDraft.duelFieldSettings?.monsterScale ?? 100, backrowScale: Number(e.target.value), zoneGap: adminDraft.duelFieldSettings?.zoneGap ?? 12, verticalOffset: adminDraft.duelFieldSettings?.verticalOffset ?? 0, effects: adminDraft.duelFieldSettings?.effects ?? [] } })} />
+                  <input type="range" min="70" max="125" step="5" value={adminDraft.duelFieldSettings?.backrowScale ?? 100} onChange={e => updateDuelFieldSettings({ backrowScale: Number(e.target.value) })} />
+                </label>
+                <label>Posición horizontal de mágicas y trampas · {adminDraft.duelFieldSettings?.backrowX ?? 0}px
+                  <input type="range" min="-80" max="80" step="2" value={adminDraft.duelFieldSettings?.backrowX ?? 0} onChange={e => updateDuelFieldSettings({ backrowX: Number(e.target.value) })} />
+                </label>
+                <label>Posición vertical de mágicas y trampas · {adminDraft.duelFieldSettings?.backrowY ?? 0}px
+                  <input type="range" min="-50" max="50" step="2" value={adminDraft.duelFieldSettings?.backrowY ?? 0} onChange={e => updateDuelFieldSettings({ backrowY: Number(e.target.value) })} />
                 </label>
                 <label>Separación entre zonas · {adminDraft.duelFieldSettings?.zoneGap ?? 12}px
-                  <input type="range" min="0" max="28" step="1" value={adminDraft.duelFieldSettings?.zoneGap ?? 12} onChange={e => setAdminDraft({ ...adminDraft, duelFieldSettings: { monsterScale: adminDraft.duelFieldSettings?.monsterScale ?? 100, backrowScale: adminDraft.duelFieldSettings?.backrowScale ?? 100, zoneGap: Number(e.target.value), verticalOffset: adminDraft.duelFieldSettings?.verticalOffset ?? 0, effects: adminDraft.duelFieldSettings?.effects ?? [] } })} />
+                  <input type="range" min="0" max="28" step="1" value={adminDraft.duelFieldSettings?.zoneGap ?? 12} onChange={e => updateDuelFieldSettings({ zoneGap: Number(e.target.value) })} />
                 </label>
-                <label>Posición vertical de las zonas · {adminDraft.duelFieldSettings?.verticalOffset ?? 0}px
-                  <input type="range" min="-35" max="35" step="1" value={adminDraft.duelFieldSettings?.verticalOffset ?? 0} onChange={e => setAdminDraft({ ...adminDraft, duelFieldSettings: { monsterScale: adminDraft.duelFieldSettings?.monsterScale ?? 100, backrowScale: adminDraft.duelFieldSettings?.backrowScale ?? 100, zoneGap: adminDraft.duelFieldSettings?.zoneGap ?? 12, verticalOffset: Number(e.target.value), effects: adminDraft.duelFieldSettings?.effects ?? [] } })} />
+                <label>Desplazamiento vertical de todo el tablero · {adminDraft.duelFieldSettings?.verticalOffset ?? 0}px
+                  <input type="range" min="-35" max="35" step="1" value={adminDraft.duelFieldSettings?.verticalOffset ?? 0} onChange={e => updateDuelFieldSettings({ verticalOffset: Number(e.target.value) })} />
                 </label>
                 <h4>Efectos visuales y ambientales</h4>
-                {([{id:'lights',label:'Luces y resplandores'},{id:'particles',label:'Partículas flotantes'},{id:'fog',label:'Niebla en movimiento'},{id:'fire',label:'Llamas ambientales'},{id:'energy',label:'Energía y descargas'}] as const).map(effect => <label className="duel-effect-option" key={effect.id}><input type="checkbox" checked={(adminDraft.duelFieldSettings?.effects ?? []).includes(effect.id)} onChange={e => { const current = adminDraft.duelFieldSettings?.effects ?? []; const effects = e.target.checked ? [...current, effect.id] : current.filter(item => item !== effect.id); setAdminDraft({ ...adminDraft, duelFieldSettings: { monsterScale: adminDraft.duelFieldSettings?.monsterScale ?? 100, backrowScale: adminDraft.duelFieldSettings?.backrowScale ?? 100, zoneGap: adminDraft.duelFieldSettings?.zoneGap ?? 12, verticalOffset: adminDraft.duelFieldSettings?.verticalOffset ?? 0, effects } }) }} />{effect.label}</label>)}
+                {([{id:'lights',label:'Luces y resplandores'},{id:'particles',label:'Partículas flotantes'},{id:'fog',label:'Niebla en movimiento'},{id:'fire',label:'Llamas ambientales'},{id:'energy',label:'Energía y descargas'}] as const).map(effect => <label className="duel-effect-option" key={effect.id}><input type="checkbox" checked={(adminDraft.duelFieldSettings?.effects ?? []).includes(effect.id)} onChange={e => { const current = adminDraft.duelFieldSettings?.effects ?? []; const effects = e.target.checked ? [...current, effect.id] : current.filter(item => item !== effect.id); updateDuelFieldSettings({ effects }) }} />{effect.label}</label>)}
                 <p>Los ajustes se aplicarán al duelo de este oponente cuando guardes los cambios.</p>
               </section>
               <h3 className="opponent-deck-heading">DECK DEL OPONENTE</h3>
