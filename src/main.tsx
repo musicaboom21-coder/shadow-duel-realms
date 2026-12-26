@@ -9,8 +9,8 @@ class StartupBoundary extends Component<{ children: ReactNode }, { error: Error 
   static getDerivedStateFromError(error: Error) { return { error } }
   render() {
     if (this.state.error) return <main style={{padding: 24, color: '#fff', background: '#181820', minHeight: '100vh'}}>
-      <h1>No se pudo abrir el juego</h1>
-      <p>Recarga la página. Si el problema continúa, comparte este mensaje:</p>
+      <h1>No se pudo abrir la historia</h1>
+      <p>Comparte este mensaje para corregir el problema:</p>
       <pre style={{whiteSpace: 'pre-wrap', overflowWrap: 'anywhere'}}>{this.state.error.message}</pre>
       <button onClick={() => window.location.reload()}>Volver a intentar</button>
     </main>
@@ -18,8 +18,12 @@ class StartupBoundary extends Component<{ children: ReactNode }, { error: Error 
   }
 }
 
+const showIntroOnly = new URLSearchParams(window.location.search).get('intro') === '1'
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <StartupBoundary><><App /><Intro /></></StartupBoundary>
+    {showIntroOnly
+      ? <StartupBoundary><Intro /></StartupBoundary>
+      : <StartupBoundary><><App /><Intro /></></StartupBoundary>}
   </StrictMode>,
 )
