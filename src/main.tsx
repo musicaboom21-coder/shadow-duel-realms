@@ -19,14 +19,10 @@ class StartupBoundary extends Component<{ children: ReactNode }, { error: Error 
   }
 }
 
-const showIntroOnly = new URLSearchParams(window.location.search).get('intro') === '1'
-
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <StartupBoundary>
-      {showIntroOnly
-        ? <Intro />
-        : <><Suspense fallback={<main style={{minHeight:'100vh',background:'#090b12'}} />}><App /></Suspense><Intro /></>}
+      <><Suspense fallback={<main style={{minHeight:'100vh',background:'#090b12'}} />}><App /></Suspense><Intro /></>
     </StartupBoundary>
   </StrictMode>,
 )
