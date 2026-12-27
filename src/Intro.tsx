@@ -37,7 +37,7 @@ function Figure({ color }: { color: string }) {
 }
 
 export default function Intro() {
-  const [open, setOpen] = useState(() => new URLSearchParams(location.search).has('intro') || !read())
+  const [open, setOpen] = useState(true)
   const [continuation, setContinuation] = useState(false)
   const [heroes] = useState(readHeroes)
   const [hero, setHero] = useState(heroes[0])
@@ -67,7 +67,8 @@ export default function Intro() {
   const finish = () => {
     if (continuation) { setContinuation(false); setOpen(false); return }
     try { localStorage.setItem('shadow-hero', JSON.stringify({ name: player, color: hero.color })) } catch { /* sin almacenamiento */ }
-    location.replace(location.pathname)
+    window.history.replaceState({}, '', location.pathname)
+    setOpen(false)
   }
   const next = () => {
     if (typed < text.length) return setTyped(text.length)
