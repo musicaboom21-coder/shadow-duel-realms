@@ -130,7 +130,7 @@ export async function getGameAdministratorEmail(): Promise<string> {
 export async function loadSharedGameSettings(): Promise<Record<string, unknown> | null> {
   if (!cloudConfigured) return null
   const response = await fetch(`${CLOUD_URL}/rest/v1/game_settings?setting_key=eq.presentation&select=setting_value`, {
-    headers: { apikey: CLOUD_KEY, Authorization: `Bearer ${CLOUD_KEY}` },
+    headers: { apikey: CLOUD_KEY },
   })
   if (!response.ok) throw new Error(`No se pudo leer la presentación compartida (HTTP ${response.status}).`)
   const rows = await response.json() as Array<{ setting_value?: Record<string, unknown> }>
