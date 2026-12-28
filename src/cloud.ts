@@ -17,12 +17,14 @@ type CloudSession = {
   access_token: string
   refresh_token?: string
   expires_at?: number
-  user: { id: string }
+  user: { id: string; email?: string }
 }
 
 const CLOUD_URL = import.meta.env.VITE_SUPABASE_URL?.replace(/\/+$/, '') ?? ''
 const CLOUD_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY ?? ''
 const SESSION_KEY = 'shadow-cloud-session-v1'
+const ADMIN_SESSION_KEY = 'shadow-game-admin-session-v1'
+const ADMIN_EMAIL = 'jharbyr@gmail.com'
 
 export const cloudConfigured = Boolean(CLOUD_URL && CLOUD_KEY)
 
@@ -82,6 +84,84 @@ async function cloudFetch<T>(path: string, init: RequestInit = {}, session?: Clo
 const body = await response.text()
 if (!body) return undefined as T
 return JSON.parse(body) as T
+}
+
+
+export async function signInGameAdministrator(email: string, password: string): Promise<void> {
+  if (!cloudConfigured) throw new Error('La conexión con la base de datos no está configurada.')
+  if (email.toLowerCase() !== ADMIN_EMAIL) throw new Error('Esta cuenta no tiene autorización de administrador.')
+  const response = await fetch(`${CLOUD_URL}/auth/v1/token?grant_type=password`, {
+    method: 'POST',
+    headers: { apikey: CLOUD_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password }),
+  })
+  if (!response.ok) {
+    const body = await response.text()
+    throw new Error(response.status === 400 || response.status === 401
+      ? 'Correo o contraseña incorrectos. Tu contraseña actual no se ha modificado.'
+      : `No se pudo verificar el acceso (HTTP ${response.status}).`)
+  }
+  const session = await response.json() as CloudSession & { expires_in?: number }
+  if (!session.access_token || session.user?.email?.toLowerCase() !== ADMIN_EMAIL) throw new Error('La cuenta autenticada no coincide con el administrador autorizado.')
+  session.expires_at = Date.now() / 1000 + (session.expires_in ?? 3600)
+  localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(session))
+}
+
+export async function getGameAdministratorEmail(): Promise<string> {
+  try {
+    const session = JSON.parse(localStorage.getItem(ADMIN_SESSION_KEY) || 'null') as CloudSession | null
+    if (!session?.access_token || !session.user?.email || session.user.email.toLowerCase() !== ADMIN_EMAIL) return ''
+    if (session.expires_at && session.expires_at <= Date.now() / 1000 + 60) {
+      if (!session.refresh_token) return ''
+      const response = await fetch(`${CLOUD_URL}/auth/v1/token?grant_type=refresh_token`, {
+        method: 'POST', headers: { apikey: CLOUD_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refresh_token: session.refresh_token }),
+      })
+      if (!response.ok) { localStorage.removeItem(ADMIN_SESSION_KEY); return '' }
+      const refreshed = await response.json() as CloudSession & { expires_in?: number }
+      if (refreshed.user?.email?.toLowerCase() !== ADMIN_EMAIL) { localStorage.removeItem(ADMIN_SESSION_KEY); return '' }
+      refreshed.expires_at = Date.now() / 1000 + (refreshed.expires_in ?? 3600)
+      localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(refreshed))
+    }
+    return ADMIN_EMAIL
+  } catch { return '' }
+}
+
+export async function loadSharedGameSettings(): Promise<Record<string, unknown> | null> {
+  if (!cloudConfigured) return null
+  const response = await fetch(`${CLOUD_URL}/rest/v1/game_settings?setting_key=eq.presentation&select=setting_value`, {
+    headers: { apikey: CLOUD_KEY, Authorization: `Bearer ${CLOUD_KEY}` },
+  })
+  if (!response.ok) throw new Error(`No se pudo leer la presentación compartida (HTTP ${response.status}).`)
+  const rows = await response.json() as Array<{ setting_value?: Record<string, unknown> }>
+  return rows[0]?.setting_value ?? null
+}
+
+export async function saveSharedGameSettings(patch: Record<string, unknown>): Promise<void> {
+  const stored = localStorage.getItem(ADMIN_SESSION_KEY)
+  if (!stored) return
+  let session = JSON.parse(stored) as CloudSession
+  if (session.expires_at && session.expires_at <= Date.now() / 1000 + 60) {
+    await getGameAdministratorEmail()
+    session = JSON.parse(localStorage.getItem(ADMIN_SESSION_KEY) || 'null') as CloudSession
+  }
+  if (!session?.access_token || session.user?.email?.toLowerCase() !== ADMIN_EMAIL) throw new Error('Inicia sesión como administrador para guardar los cambios compartidos.')
+  const current = await loadSharedGameSettings()
+  const settingValue = { ...(current || {}), ...patch }
+  const response = await fetch(`${CLOUD_URL}/rest/v1/game_settings?on_conflict=setting_key`, {
+    method: 'POST',
+    headers: {
+      apikey: CLOUD_KEY,
+      Authorization: `Bearer ${session.access_token}`,
+      'Content-Type': 'application/json',
+      Prefer: 'resolution=merge-duplicates,return=minimal',
+    },
+    body: JSON.stringify({ setting_key: 'presentation', setting_value: settingValue, updated_by: session.user.id }),
+  })
+  if (!response.ok) {
+    const body = await response.text()
+    throw new Error(`No se pudo guardar la presentación compartida (HTTP ${response.status}): ${body.slice(0, 200)}`)
+  }
 }
 
 export async function initializeCloudPlayer(): Promise<{ profile: CloudProfile; userId: string }> {
