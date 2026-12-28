@@ -1867,13 +1867,15 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
             <div className="moon"></div>
             {heroImage ? <img className="hero-uploaded-image" src={heroImage} alt="Imagen del guardián legendario" /> : <div className="hero-dragon">◆</div>}
             <div className="hero-name"><span>{heroLabel}</span><b>{heroTitle}</b></div>
-            <button className="hero-edit-toggle" type="button" onClick={() => setHeroEditing(value => !value)}>{heroEditing ? 'CERRAR EDICIÓN' : 'EDITAR RECUADRO'}</button>
-            {heroEditing && <div className="hero-editor" onClick={event => event.stopPropagation()}>
-              <label>SUBIR IMAGEN<input type="file" accept="image/*" onChange={event => handleHeroImage(event.target.files?.[0])} /></label>
-              {heroImage && <button type="button" onClick={() => { setHeroImage(''); localStorage.removeItem('shadow-hero-image') }}>QUITAR IMAGEN</button>}
-              <label>TEXTO SUPERIOR<input value={heroLabel} onChange={event => saveHeroText('shadow-hero-label', event.target.value, setHeroLabel)} /></label>
-              <label>TÍTULO PRINCIPAL<input value={heroTitle} onChange={event => saveHeroText('shadow-hero-title', event.target.value, setHeroTitle)} /></label>
-            </div>}
+            {!playerTestMode && <>
+              <button className="hero-edit-toggle" type="button" onClick={() => setHeroEditing(value => !value)}>{heroEditing ? 'CERRAR EDICIÓN' : 'EDITAR RECUADRO'}</button>
+              {heroEditing && <div className="hero-editor" onClick={event => event.stopPropagation()}>
+                <label>SUBIR IMAGEN<input type="file" accept="image/*" onChange={event => handleHeroImage(event.target.files?.[0])} /></label>
+                {heroImage && <button type="button" onClick={() => { setHeroImage(''); localStorage.removeItem('shadow-hero-image') }}>QUITAR IMAGEN</button>}
+                <label>TEXTO SUPERIOR<input value={heroLabel} onChange={event => saveHeroText('shadow-hero-label', event.target.value, setHeroLabel)} /></label>
+                <label>TÍTULO PRINCIPAL<input value={heroTitle} onChange={event => saveHeroText('shadow-hero-title', event.target.value, setHeroTitle)} /></label>
+              </div>}
+            </>}
           </div>
         </section>
       )}
