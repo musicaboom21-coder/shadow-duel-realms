@@ -1921,20 +1921,20 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
             <div className="rival-detail-overlay">
               <section className="rival-detail" role="dialog" aria-modal="true" aria-labelledby="rival-detail-title">
                 <button className="card-lightbox-close" onClick={() => setCampaignSelection(null)} type="button" aria-label="Cerrar historia">×</button>
-                <div className={`rival-detail-portrait rival-portrait-${campaignSelection}`} aria-hidden="true"><img src={rivalImage(campaignSelection)} alt="" /></div>
                 <div className="rival-detail-copy">
                   <p className="eyebrow">DUELISTA · {rivals[campaignSelection].name}</p>
                   <h2 id="rival-detail-title">{rivals[campaignSelection].enemy}</h2>
-                  <p>{rivals[campaignSelection].story}</p>
+                  <div className={`rival-detail-portrait rival-portrait-${campaignSelection}`} aria-hidden="true"><img src={rivalImage(campaignSelection)} alt="" /></div>
+                  <div className="rival-best-card">
+                    <p className="eyebrow">MEJOR CARTA</p>
+                    {bestRivalCard(campaignSelection) ? <CardView card={bestRivalCard(campaignSelection)} fullSize onClick={() => setSelectedCard(bestRivalCard(campaignSelection))} /> : <p>Sin carta asignada.</p>}
+                  </div>
+                  <p className="rival-story-text">{rivals[campaignSelection].story}</p>
                   <button className="primary-button" onClick={() => {
                     const selected = campaignSelection
                     setCampaignSelection(null)
                     startDuel(selected)
                   }} type="button">DUELO</button>
-                </div>
-                <div className="rival-best-card">
-                  <p className="eyebrow">MEJOR CARTA</p>
-                  {bestRivalCard(campaignSelection) ? <CardView card={bestRivalCard(campaignSelection)} fullSize onClick={() => setSelectedCard(bestRivalCard(campaignSelection))} /> : <p>Sin carta asignada.</p>}
                 </div>
               </section>
             </div>
@@ -1964,20 +1964,20 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
             <div className="rival-detail-overlay">
               <section className="rival-detail rematch-detail" role="dialog" aria-modal="true" aria-labelledby="rematch-title">
                 <button className="card-lightbox-close" onClick={() => setDuelNowSelection(null)} type="button" aria-label="Cerrar duelo">×</button>
-                <div className={`rival-detail-portrait rival-portrait-${duelNowSelection}`} aria-hidden="true"><img src={rivalImage(duelNowSelection)} alt="" /></div>
                 <div className="rival-detail-copy">
                   <p className="eyebrow">REVANCHA · DUELISTA DERROTADO</p>
                   <h2 id="rematch-title">{rivals[duelNowSelection].enemy}</h2>
-                  <p>{rivals[duelNowSelection].story}</p>
+                  <div className={`rival-detail-portrait rival-portrait-${duelNowSelection}`} aria-hidden="true"><img src={rivalImage(duelNowSelection)} alt="" /></div>
+                  <div className="rival-best-card">
+                    <p className="eyebrow">MEJOR CARTA</p>
+                    {bestRivalCard(duelNowSelection) ? <CardView card={bestRivalCard(duelNowSelection)} fullSize onClick={() => setSelectedCard(bestRivalCard(duelNowSelection))} /> : <p>Sin carta asignada.</p>}
+                  </div>
+                  <p className="rival-story-text">{rivals[duelNowSelection].story}</p>
                   <button className="primary-button" onClick={() => {
                     const selected = duelNowSelection
                     setDuelNowSelection(null)
                     startDuel(selected)
                   }} type="button">DUELO</button>
-                </div>
-                <div className="rival-best-card">
-                  <p className="eyebrow">MEJOR CARTA</p>
-                  {bestRivalCard(duelNowSelection) ? <CardView card={bestRivalCard(duelNowSelection)} fullSize onClick={() => setSelectedCard(bestRivalCard(duelNowSelection))} /> : <p>Sin carta asignada.</p>}
                 </div>
               </section>
             </div>
