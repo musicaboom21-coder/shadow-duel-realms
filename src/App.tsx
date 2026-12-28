@@ -2264,6 +2264,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
               {libraryTab === 'collection' && (
                 <section className="deck-column">
                   <h3>Mis cartas <span>{availableCatalog.reduce((total, entry) => total + ownedCardCount(entry.card, entry.key), 0)}</span></h3>
+                  <h3>Mi Deck <span>{activeDeckKeys.length}</span></h3>
                   {adminAuthenticated && <p>Cartas recibidas del administrador o compradas por el jugador.</p>}
                   {availableCatalog.length === 0 ? <p className="empty-collection">No tienes cartas disponibles en tu biblioteca.</p> : (
                     <div className="deck-card-grid">
