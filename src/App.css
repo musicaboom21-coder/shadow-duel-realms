@@ -2274,3 +2274,10 @@ button.card.original-card:hover { filter: none; }
   align-self:center;
 }
 
+
+
+/* El retrato permanece arriba, independientemente de la longitud de la historia. */
+.rival-detail .rival-detail-portrait {
+  align-self: start;
+  grid-row: 1;
+}
