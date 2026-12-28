@@ -2297,3 +2297,24 @@ button.card.original-card:hover { filter: none; }
   margin-top: 0;
   transform: none;
 }
+
+
+/* Alinear el centro vertical del retrato con el centro de la mejor carta,
+   usando una fila propia que no crece con la historia. */
+@media (min-width:1051px) {
+  .rival-detail {
+    grid-template-rows: 470px auto;
+    align-items: center;
+  }
+  .rival-detail .rival-detail-portrait,
+  .rival-detail .rival-best-card {
+    grid-row: 1;
+    align-self: center;
+    margin-top: 0;
+    transform: none;
+  }
+  .rival-detail .rival-detail-copy {
+    grid-row: 1 / span 2;
+    align-self: start;
+  }
+}
