@@ -2193,3 +2193,28 @@ button.card.original-card:hover { filter: none; }
   .menu-copy .intro-season-row { align-items:flex-start; flex-wrap:wrap; }
   .menu-copy .intro-season-row .intro-edit-toggle { margin-left:0; }
 }
+
+
+/* Descripción de portada: mantener todo el texto dentro de la columna izquierda, sin invadir la tarjeta lateral. */
+.menu-screen > .menu-copy {
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  box-sizing:border-box;
+}
+.menu-screen > .menu-copy > .subtitle {
+  display:block;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  box-sizing:border-box;
+  overflow-wrap:anywhere;
+  word-break:normal;
+  white-space:normal;
+  padding-right:12px;
+}
+@media (max-width:900px) {
+  .menu-screen > .menu-copy > .subtitle {
+    padding-right:0;
+  }
+}
