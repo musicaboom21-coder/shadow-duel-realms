@@ -5,7 +5,7 @@ import { readHeroes, DEFAULT_HEROES, type Hero } from './Intro'
 import { CountingLp, DuelReactions, SlotFx } from './DuelFx'
 import cardCatalogData from '../public/card-catalog.json'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { removeOwnCloudCard, updateOwnCloudCard, awardCloudCoins, buyCloudCard, cloudCardImageUrl, cloudConfigured as cloudAvailable, fetchMarketplace, fetchPlayerDeck, fetchPlayerInventory, initializeCloudPlayer, publishCloudCard, saveCloudDeck, type CloudCard } from './cloud'
+import { removeOwnCloudCard, updateOwnCloudCard, awardCloudCoins, buyCloudCard, cloudCardImageUrl, cloudConfigured as cloudAvailable, fetchMarketplace, fetchPlayerDeck, fetchPlayerInventory, initializeCloudPlayer, publishCloudCard, saveCloudDeck, loadSharedGameSettings, saveSharedGameSettings, signInGameAdministrator, getGameAdministratorEmail, type CloudCard } from './cloud'
 import './App.css'
 
 // The local test profile has its own save slots; shared game content stays unchanged.
@@ -332,6 +332,8 @@ export default function App() {
   const [heroLabel, setHeroLabel] = useState(() => localStorage.getItem('shadow-hero-label') || 'GUARDIAN LEGENDARIO')
   const [heroTitle, setHeroTitle] = useState(() => localStorage.getItem('shadow-hero-title') || 'Dragon de la Noche')
   const [heroEditing, setHeroEditing] = useState(false)
+  useEffect(() => { let active = true; void loadSharedGameSettings().then(settings => { if (!active || !settings) return; Object.entries(settings).forEach(([key, value]) => { if (typeof value === 'string') localStorage.setItem(key, value) }); setHeroImage(typeof settings['shadow-hero-image'] === 'string' ? settings['shadow-hero-image'] : ''); setHeroLabel(typeof settings['shadow-hero-label'] === 'string' ? settings['shadow-hero-label'] : 'GUARDIAN LEGENDARIO'); setHeroTitle(typeof settings['shadow-hero-title'] === 'string' ? settings['shadow-hero-title'] : 'Dragon de la Noche') }).catch(error => console.warn('No se pudo cargar la presentación compartida.', error)); return () => { active = false } }, [])
+  const persistSharedSetting = (key: string, value: string) => { try { localStorage.setItem(key, value) } catch { /* almacenamiento local opcional */ } void saveSharedGameSettings({ [key]: value }).catch(error => console.warn('No se pudo sincronizar el ajuste compartido.', error)) }
   const handleHeroImage = (file?: File) => {
     if (!file) return
     if (!file.type.startsWith('image/')) return
@@ -339,17 +341,17 @@ export default function App() {
     reader.onload = () => {
       const value = String(reader.result || '')
       setHeroImage(value)
-      try { localStorage.setItem('shadow-hero-image', value) } catch { window.alert('La imagen es demasiado grande. Elige una imagen más ligera.') }
+      persistSharedSetting('shadow-hero-image', value)
     }
     reader.readAsDataURL(file)
   }
   const saveHeroText = (key: string, value: string, setter: (value: string) => void) => {
     setter(value)
-    localStorage.setItem(key, value)
+    persistSharedSetting(key, value)
   }
 
   const preview = new URLSearchParams(window.location.search).get('card-draft') === '1'
-  return preview ? <CardFrameDraft /> : <Game heroImage={heroImage} heroLabel={heroLabel} heroTitle={heroTitle} heroEditing={heroEditing} handleHeroImage={handleHeroImage} saveHeroText={saveHeroText} setHeroImage={setHeroImage} setHeroLabel={setHeroLabel} setHeroTitle={setHeroTitle} setHeroEditing={setHeroEditing} />
+  return preview ? <CardFrameDraft /> : <Game heroImage={heroImage} heroLabel={heroLabel} heroTitle={heroTitle} heroEditing={heroEditing} handleHeroImage={handleHeroImage} saveHeroText={saveHeroText} persistSharedSetting={persistSharedSetting} setHeroImage={setHeroImage} setHeroLabel={setHeroLabel} setHeroTitle={setHeroTitle} setHeroEditing={setHeroEditing} />
 }
 
 function CardFrameDraft() {
@@ -425,13 +427,13 @@ function loadCampaign(): Mission[] {
   } catch { /* use original campaign */ }
   return CAMPAIGN.map((m, id) => ({ ...m, id }))
 }
-function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, saveHeroText, setHeroImage, setHeroLabel, setHeroTitle, setHeroEditing }: { heroImage: string; heroLabel: string; heroTitle: string; heroEditing: boolean; handleHeroImage: (file?: File) => void; saveHeroText: (key: string, value: string, setter: (value: string) => void) => void; setHeroImage: (value: string) => void; setHeroLabel: (value: string) => void; setHeroTitle: (value: string) => void; setHeroEditing: (value: boolean | ((current: boolean) => boolean)) => void }) {
+function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, saveHeroText, persistSharedSetting, setHeroImage, setHeroLabel, setHeroTitle, setHeroEditing }: { heroImage: string; heroLabel: string; heroTitle: string; heroEditing: boolean; handleHeroImage: (file?: File) => void; saveHeroText: (key: string, value: string, setter: (value: string) => void) => void; persistSharedSetting: (key: string, value: string) => void; setHeroImage: (value: string) => void; setHeroLabel: (value: string) => void; setHeroTitle: (value: string) => void; setHeroEditing: (value: boolean | ((current: boolean) => boolean)) => void }) {
   const [overrides, setOverrides] = useState(loadRivalOverrides)
   const [introSeason, setIntroSeason] = useState(() => localStorage.getItem('shadow-intro-season') || 'TEMPORADA I · LA ERA DEL DESPERTAR')
   const [introTitle, setIntroTitle] = useState(() => localStorage.getItem('shadow-intro-title') || 'El poder\nde las sombras')
   const [introSubtitle, setIntroSubtitle] = useState(() => localStorage.getItem('shadow-intro-subtitle') || 'Invoca guardianes ancestrales, domina los elementos y reclama los sellos perdidos.')
   const [introEditing, setIntroEditing] = useState(false)
-  const saveIntroText = (key: string, value: string, setter: (value: string) => void) => { setter(value); localStorage.setItem(key, value) }
+  const saveIntroText = (key: string, value: string, setter: (value: string) => void) => { setter(value); persistSharedSetting(key, value) }
   useEffect(() => {
     let active = true
     void readRivalPortraits().then(images => { if (active) setOverrides(current => {
@@ -455,6 +457,12 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   const changeHero = (patch: Partial<Hero>) => setHeroDrafts(list => list.map((h, i) => i === heroIndex ? {...h, ...patch} : h))
   const [profileOpen, setProfileOpen] = useState(false)
   const [adminOpen, setAdminOpen] = useState(false)
+  const [adminEmail, setAdminEmail] = useState('jharbyr@gmail.com')
+  const [adminPassword, setAdminPassword] = useState('')
+  const [adminAuthenticated, setAdminAuthenticated] = useState(false)
+  const [adminLoginNotice, setAdminLoginNotice] = useState('')
+  const [adminLoginBusy, setAdminLoginBusy] = useState(false)
+  useEffect(() => { let active = true; void getGameAdministratorEmail().then(email => { if (active && email === 'jharbyr@gmail.com') setAdminAuthenticated(true) }); return () => { active = false } }, [])
   const [adminSection, setAdminSection] = useState<'home' | 'rival' | 'starter' | 'library' | 'campaign'>('home')
   const [adminNotice, setAdminNotice] = useState('')
   const [adminIndex, setAdminIndex] = useState(0)
@@ -1632,10 +1640,11 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
           {playerIdentity.title && <p>{playerIdentity.title}</p>}
           <p>Monedas: ◈ {coins.toLocaleString()}</p><p>Duelistas derrotados: {defeatedRivals.length}/{rivals.length}</p>
           <p>Cartas en el deck: {activeDeckKeys.length}</p>
-          {!playerTestMode && <button className="secondary-button profile-admin-action" type="button" onClick={() => { setAdminOpen(!adminOpen); setAdminDraft(null) }}>ADMINISTRACIÓN</button>}
+          {!playerTestMode && <button className="secondary-button profile-admin-action" type="button" onClick={() => { setAdminOpen(!adminOpen); setAdminDraft(null); setAdminLoginNotice('') }}>ADMINISTRACIÓN</button>}
           {!playerTestMode && <button className="secondary-button profile-admin-action" type="button" onClick={() => switchPlayerTest(true)}>PROBAR COMO JUGADOR</button>}
           {playerTestMode && <button className="secondary-button" type="button" onClick={() => switchPlayerTest(false)}>SALIR DE MODO JUGADOR</button>}
-          {!playerTestMode && adminOpen && <div className="admin-panel">
+          {!playerTestMode && adminOpen && !adminAuthenticated && <form className="admin-panel" onSubmit={async event => { event.preventDefault(); setAdminLoginBusy(true); setAdminLoginNotice(''); try { await signInGameAdministrator(adminEmail.trim(), adminPassword); setAdminAuthenticated(true); setAdminPassword(''); setAdminLoginNotice('Acceso de administrador confirmado.') } catch (error) { setAdminLoginNotice(error instanceof Error ? error.message : 'No se pudo iniciar sesión.') } finally { setAdminLoginBusy(false) } }}><p className="eyebrow">ACCESO DE ADMINISTRADOR</p><label>Correo electrónico<input type="email" autoComplete="username" value={adminEmail} onChange={event => setAdminEmail(event.target.value)} required /></label><label>Contraseña<input type="password" autoComplete="current-password" value={adminPassword} onChange={event => setAdminPassword(event.target.value)} required /></label><button className="primary-button" type="submit" disabled={adminLoginBusy}>{adminLoginBusy ? 'VERIFICANDO…' : 'INICIAR SESIÓN'}</button>{adminLoginNotice && <p role="status">{adminLoginNotice}</p>}</form>}
+          {!playerTestMode && adminOpen && adminAuthenticated && <div className="admin-panel">
             {adminSection === "home" && <>
             <p className="eyebrow">PANEL DE ADMINISTRACIÓN LOCAL</p>
             <button className="secondary-button profile-admin-menu-action" type="button" onClick={() => { setHeroDrafts(readHeroes()); setHeroIndex(0); setIdentityNotice(''); setEditingHeroes(true) }}>EDITAR MI PERFIL</button>
@@ -1879,7 +1888,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
               <button className="hero-edit-toggle" type="button" onClick={() => setHeroEditing(value => !value)}>{heroEditing ? 'CERRAR EDICIÓN' : 'EDITAR RECUADRO'}</button>
               {heroEditing && <div className="hero-editor" onClick={event => event.stopPropagation()}>
                 <label>SUBIR IMAGEN<input type="file" accept="image/*" onChange={event => handleHeroImage(event.target.files?.[0])} /></label>
-                {heroImage && <button type="button" onClick={() => { setHeroImage(''); localStorage.removeItem('shadow-hero-image') }}>QUITAR IMAGEN</button>}
+                {heroImage && <button type="button" onClick={() => { setHeroImage(''); localStorage.removeItem('shadow-hero-image'); persistSharedSetting('shadow-hero-image', '') }}>QUITAR IMAGEN</button>}
                 <label>TEXTO SUPERIOR<input value={heroLabel} onChange={event => saveHeroText('shadow-hero-label', event.target.value, setHeroLabel)} /></label>
                 <label>TÍTULO PRINCIPAL<input value={heroTitle} onChange={event => saveHeroText('shadow-hero-title', event.target.value, setHeroTitle)} /></label>
               </div>}
