@@ -37,7 +37,7 @@ jobs:
       - name: Build site
         run: npm run build || (echo 'TypeScript build failed; attempting Vite bundle' && npx vite build)
         env:
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_URL: https://qggsqlvhktlszhqxnllo.supabase.co
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
       - name: Checkout experimental preview
         uses: actions/checkout@v4
@@ -48,7 +48,7 @@ jobs:
         working-directory: preview-source
         run: npm ci --include=optional && npx vite build --outDir ../docs/campo-experimental
         env:
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_URL: https://qggsqlvhktlszhqxnllo.supabase.co
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
