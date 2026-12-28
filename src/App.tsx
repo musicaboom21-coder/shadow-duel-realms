@@ -327,6 +327,26 @@ function isOfrendaFinalCard(card: { name?: string; savedKey?: string }) {
 }
 
 export default function App() {
+  const [heroImage, setHeroImage] = useState(() => localStorage.getItem('shadow-hero-image') || '')
+  const [heroLabel, setHeroLabel] = useState(() => localStorage.getItem('shadow-hero-label') || 'GUARDIAN LEGENDARIO')
+  const [heroTitle, setHeroTitle] = useState(() => localStorage.getItem('shadow-hero-title') || 'Dragon de la Noche')
+  const [heroEditing, setHeroEditing] = useState(false)
+  const handleHeroImage = (file?: File) => {
+    if (!file) return
+    if (!file.type.startsWith('image/')) return
+    const reader = new FileReader()
+    reader.onload = () => {
+      const value = String(reader.result || '')
+      setHeroImage(value)
+      try { localStorage.setItem('shadow-hero-image', value) } catch { window.alert('La imagen es demasiado grande. Elige una imagen más ligera.') }
+    }
+    reader.readAsDataURL(file)
+  }
+  const saveHeroText = (key: string, value: string, setter: (value: string) => void) => {
+    setter(value)
+    localStorage.setItem(key, value)
+  }
+
   const preview = new URLSearchParams(window.location.search).get('card-draft') === '1'
   return preview ? <CardFrameDraft /> : <Game />
 }
@@ -1844,8 +1864,16 @@ function Game() {
             </div>
           </div>
           <div className="hero-card">
-            <div className="moon"></div><div className="hero-dragon">◆</div>
-            <div className="hero-name"><span>GUARDIAN LEGENDARIO</span><b>Dragon de la Noche</b></div>
+            <div className="moon"></div>
+            {heroImage ? <img className="hero-uploaded-image" src={heroImage} alt="Imagen del guardián legendario" /> : <div className="hero-dragon">◆</div>}
+            <div className="hero-name"><span>{heroLabel}</span><b>{heroTitle}</b></div>
+            <button className="hero-edit-toggle" type="button" onClick={() => setHeroEditing(value => !value)}>{heroEditing ? 'CERRAR EDICIÓN' : 'EDITAR RECUADRO'}</button>
+            {heroEditing && <div className="hero-editor" onClick={event => event.stopPropagation()}>
+              <label>SUBIR IMAGEN<input type="file" accept="image/*" onChange={event => handleHeroImage(event.target.files?.[0])} /></label>
+              {heroImage && <button type="button" onClick={() => { setHeroImage(''); localStorage.removeItem('shadow-hero-image') }}>QUITAR IMAGEN</button>}
+              <label>TEXTO SUPERIOR<input value={heroLabel} onChange={event => saveHeroText('shadow-hero-label', event.target.value, setHeroLabel)} /></label>
+              <label>TÍTULO PRINCIPAL<input value={heroTitle} onChange={event => saveHeroText('shadow-hero-title', event.target.value, setHeroTitle)} /></label>
+            </div>}
           </div>
         </section>
       )}
