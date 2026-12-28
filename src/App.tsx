@@ -735,6 +735,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     </aside>
   }
   function navigateTo(next: typeof screen) {
+    if (playerTestMode && next === 'editor') return
     if (screen !== next) setScreenHistory(current => [...current, screen])
     setScreen(next)
   }
@@ -1633,7 +1634,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
           <p>Cartas en el deck: {activeDeckKeys.length}</p>
           {!playerTestMode && <button className="secondary-button profile-admin-action" type="button" onClick={() => { setAdminOpen(!adminOpen); setAdminDraft(null) }}>ADMINISTRACIÓN</button>}
           {!playerTestMode && <button className="secondary-button profile-admin-action" type="button" onClick={() => switchPlayerTest(true)}>PROBAR COMO JUGADOR</button>}
-          {playerTestMode && <button className="secondary-button" type="button" onClick={() => switchPlayerTest(false)}>REGRESAR A ADMINISTRACIÓN</button>}
+          {playerTestMode && <button className="secondary-button" type="button" onClick={() => switchPlayerTest(false)}>SALIR DE MODO JUGADOR</button>}
           {!playerTestMode && adminOpen && <div className="admin-panel">
             {adminSection === "home" && <>
             <p className="eyebrow">PANEL DE ADMINISTRACIÓN LOCAL</p>
@@ -1888,7 +1889,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
             <button className="menu-tile menu-world" onClick={() => navigateTo('campaign')} type="button">ENTRAR AL MUNDO</button>
             <button className="menu-tile menu-rematch" onClick={() => navigateTo('duelNow')} type="button">DUELO REVANCHA</button>
             <button className="menu-tile menu-library" onClick={() => { setLibraryTab('collection'); setCardSearchText(''); navigateTo('deck') }} type="button">BIBLIOTECA</button>
-            <button className="menu-tile menu-creator" onClick={() => navigateTo('editor')} type="button">CREADOR DE CARTAS</button>
+            {!playerTestMode && <button className="menu-tile menu-creator" onClick={() => navigateTo('editor')} type="button">CREADOR DE CARTAS</button>}
             <button className="menu-tile menu-store" onClick={() => navigateTo('store')} type="button">TIENDA</button>
           </nav>
         </section>
