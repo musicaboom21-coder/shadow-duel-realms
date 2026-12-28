@@ -2320,7 +2320,7 @@ button.card.original-card:hover { filter: none; }
 }
 
 
-/* Historia: mantener las dimensiones originales de las imágenes y distribuir el texto alrededor y debajo. */
+/* Historia: conservar exactamente las dimensiones anteriores de ambas imágenes. */
 .rival-detail {
   display:block;
   width:min(1100px,96vw);
@@ -2341,28 +2341,17 @@ button.card.original-card:hover { filter: none; }
 .rival-detail-copy > .rival-detail-portrait {
   float:left;
   width:32%;
-  height:auto;
+  height:390px;
   margin:12px 22px 18px 0;
-}
-.rival-detail-copy > .rival-detail-portrait img {
-  position:static;
-  display:block;
-  width:100%;
-  height:auto;
-  max-width:100%;
-  object-fit:contain;
 }
 .rival-detail-copy > .rival-best-card {
   float:right;
   width:30%;
-  min-height:0;
+  min-height:390px;
   margin:12px 0 18px 22px;
 }
 .rival-detail-copy > .rival-best-card .card.full-size {
-  width:100%;
-  max-width:360px;
-  height:auto;
-  aspect-ratio:1388 / 2026;
+  width:min(190px,100%);
 }
 .rival-detail-copy > .rival-story-text {
   display:block;
@@ -2380,17 +2369,23 @@ button.card.original-card:hover { filter: none; }
   .rival-detail { padding:28px 16px 20px; }
   .rival-detail-copy > .rival-detail-portrait {
     width:44%;
-    height:auto;
+    height:240px;
     margin:10px 12px 14px 0;
   }
   .rival-detail-copy > .rival-best-card {
     width:42%;
-    min-height:0;
+    min-height:240px;
     margin:10px 0 14px 12px;
   }
   .rival-detail-copy > .rival-story-text { text-align:center; }
 }
 @media(max-width:420px) {
-  .rival-detail-copy > .rival-detail-portrait { width:42%; height:auto; }
-  .rival-detail-copy > .rival-best-card { width:42%; min-height:0; }
+  .rival-detail-copy > .rival-detail-portrait {
+    width:42%;
+    height:190px;
+  }
+  .rival-detail-copy > .rival-best-card {
+    width:42%;
+    min-height:190px;
+  }
 }
