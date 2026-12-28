@@ -10,7 +10,7 @@ import './App.css'
 
 // The local test profile has its own save slots; shared game content stays unchanged.
 const playerTestMode = new URLSearchParams(window.location.search).get('player-test') === '1'
-const cloudConfigured = cloudAvailable && !playerTestMode
+const cloudConfigured = cloudAvailable
 const playerSaveKeys = new Set(['shadow-progress', 'shadow-coins', 'shadow-defeated-rivals', 'shadow-active-deck', 'shadow-shop-owned'])
 function playerStorageKey(key: string) {
   if (!playerSaveKeys.has(key)) return key
