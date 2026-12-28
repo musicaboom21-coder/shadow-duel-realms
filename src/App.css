@@ -2281,3 +2281,10 @@ button.card.original-card:hover { filter: none; }
   align-self: start;
   grid-row: 1;
 }
+
+
+/* Centrar verticalmente el retrato y la mejor carta dentro de la fila de la historia. */
+.rival-detail .rival-detail-portrait,
+.rival-detail .rival-best-card {
+  align-self: center;
+}
