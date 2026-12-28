@@ -427,6 +427,11 @@ function loadCampaign(): Mission[] {
 }
 function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, saveHeroText, setHeroImage, setHeroLabel, setHeroTitle, setHeroEditing }: { heroImage: string; heroLabel: string; heroTitle: string; heroEditing: boolean; handleHeroImage: (file?: File) => void; saveHeroText: (key: string, value: string, setter: (value: string) => void) => void; setHeroImage: (value: string) => void; setHeroLabel: (value: string) => void; setHeroTitle: (value: string) => void; setHeroEditing: (value: boolean | ((current: boolean) => boolean)) => void }) {
   const [overrides, setOverrides] = useState(loadRivalOverrides)
+  const [introSeason, setIntroSeason] = useState(() => localStorage.getItem('shadow-intro-season') || 'TEMPORADA I · LA ERA DEL DESPERTAR')
+  const [introTitle, setIntroTitle] = useState(() => localStorage.getItem('shadow-intro-title') || 'El poder\\nde las sombras')
+  const [introSubtitle, setIntroSubtitle] = useState(() => localStorage.getItem('shadow-intro-subtitle') || 'Invoca guardianes ancestrales, domina los elementos y reclama los sellos perdidos.')
+  const [introEditing, setIntroEditing] = useState(false)
+  const saveIntroText = (key: string, value: string, setter: (value: string) => void) => { setter(value); localStorage.setItem(key, value) }
   useEffect(() => {
     let active = true
     void readRivalPortraits().then(images => { if (active) setOverrides(current => {
@@ -1632,6 +1637,12 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
           {!playerTestMode && adminOpen && <div className="admin-panel">
             {adminSection === "home" && <>
             <p className="eyebrow">PANEL DE ADMINISTRACIÓN LOCAL</p>
+            <button className="secondary-button profile-admin-menu-action" type="button" onClick={() => setIntroEditing(value => !value)}>{introEditing ? 'CERRAR EDICIÓN' : 'EDITAR PRESENTACIÓN'}</button>
+            {introEditing && <div className="hero-editor intro-editor">
+              <label>TEMPORADA<input value={introSeason} onChange={event => saveIntroText('shadow-intro-season', event.target.value, setIntroSeason)} /></label>
+              <label>TÍTULO PRINCIPAL<textarea rows={2} value={introTitle} onChange={event => saveIntroText('shadow-intro-title', event.target.value, setIntroTitle)} /></label>
+              <label>DESCRIPCIÓN<textarea rows={3} value={introSubtitle} onChange={event => saveIntroText('shadow-intro-subtitle', event.target.value, setIntroSubtitle)} /></label>
+            </div>}
             <button className="secondary-button profile-admin-menu-action" type="button" onClick={() => { setHeroDrafts(readHeroes()); setHeroIndex(0); setIdentityNotice(''); setEditingHeroes(true) }}>EDITAR MI PERFIL</button>
             {editingStory && <StoryEditor close={() => setEditingStory(false)} opponents={missions.map(m => ({ id: String(m.id), label: `${m.enemy} · ${m.name}` }))} />}
             <button className="secondary-button profile-admin-menu-action" type="button" onClick={() => setEditingStory(true)}>EDITAR HISTORIA INTRODUCTORIA</button>
@@ -1853,9 +1864,9 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       {screen === 'menu' && (
         <section className="menu-screen">
           <div className="menu-copy">
-            <p className="eyebrow">TEMPORADA I · LA ERA DEL DESPERTAR</p>
-            <h1>El poder<br />de las sombras</h1>
-            <p className="subtitle">Invoca guardianes ancestrales, domina los elementos y reclama los sellos perdidos.</p>
+            <p className="eyebrow">{introSeason}</p>
+            <h1>{introTitle.split('\\n').map((line, index) => <span key={index}>{index > 0 && <br />}{line}</span>)}</h1>
+            <p className="subtitle">{introSubtitle}</p>
           </div>
           <div className="hero-card">
             <div className="moon"></div>
