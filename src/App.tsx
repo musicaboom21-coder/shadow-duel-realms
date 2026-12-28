@@ -1759,7 +1759,6 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
               <h3>EDITAR OPONENTE</h3>
               <img className="admin-portrait" src={adminDraft.image || defaultRivalImage(adminIndex)} alt="Retrato del duelista" />
               <label>Nombre<input value={adminDraft.enemy} onChange={e => setAdminDraft({ ...adminDraft, enemy: e.target.value })} /></label>
-              <label>Historia / descripción<textarea value={adminDraft.story} onChange={e => setAdminDraft({ ...adminDraft, story: e.target.value })} /></label>
               <label>Imagen del personaje<input type="file" accept="image/*" onChange={e => uploadRival(e.target.files?.[0])} /></label>
               <button type="button" onClick={() => setAdminDraft({ ...adminDraft, image: '' })}>Restaurar imagen original</button>
               <label>Mejor carta del duelista<select value={adminDraft.bestCardKey || ""} onChange={e => setAdminDraft({ ...adminDraft, bestCardKey: e.target.value })}>
@@ -1767,6 +1766,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
                 {cardCatalog.map(({ key, card }) => <option key={key} value={key}>{card.name}</option>)}
               </select></label>
               {adminDraft.bestCardKey && cardCatalog.find(e => e.key === adminDraft.bestCardKey) && <div className="admin-best-card-preview"><CardView card={cardCatalog.find(e => e.key === adminDraft.bestCardKey)!.card} fullSize onClick={() => setSelectedCard(cardCatalog.find(e => e.key === adminDraft.bestCardKey)!.card)} /></div>}
+              <label className="opponent-story-editor">Historia / descripción<textarea value={adminDraft.story} onChange={e => setAdminDraft({ ...adminDraft, story: e.target.value })} /></label>
               <section className="opponent-field-editor">
                 <h3>CAMPO DE DUELO</h3>
                 <p>Diseña el escenario que acompañará a este oponente. La imagen no modifica las zonas ni las reglas del duelo.</p>
