@@ -2218,3 +2218,52 @@ button.card.original-card:hover { filter: none; }
     padding-right:0;
   }
 }
+
+/* Historia completa del duelista: el panel se desplaza sin recortar el inicio ni el final. */
+.rival-detail-overlay {
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+  overflow-x:hidden;
+  overflow-y:auto;
+  padding:20px;
+}
+.rival-detail {
+  flex:none;
+  height:auto;
+  max-height:none;
+  min-height:470px;
+  overflow:visible;
+  align-items:start;
+  margin:auto 0;
+}
+.rival-detail-copy {
+  min-width:0;
+  align-self:start;
+}
+.rival-detail-copy>p:not(.eyebrow) {
+  max-height:none;
+  height:auto;
+  overflow:visible;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  word-break:normal;
+}
+@media(max-width:1050px) {
+  .rival-detail {
+    max-height:none;
+    overflow:visible;
+  }
+}
+@media(max-width:560px) {
+  .rival-detail-overlay {
+    padding:12px;
+  }
+  .rival-detail {
+    margin:0;
+  }
+  .rival-detail-copy>p:not(.eyebrow) {
+    text-align:left;
+  }
+}
+
