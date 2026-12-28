@@ -5,7 +5,7 @@ import { readHeroes, DEFAULT_HEROES, type Hero } from './Intro'
 import { CountingLp, DuelReactions, SlotFx } from './DuelFx'
 import cardCatalogData from '../public/card-catalog.json'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { removeOwnCloudCard, updateOwnCloudCard, awardCloudCoins, buyCloudCard, cloudCardImageUrl, cloudConfigured as cloudAvailable, fetchMarketplace, fetchPlayerDeck, fetchPlayerInventory, initializeCloudPlayer, publishCloudCard, saveCloudDeck, loadSharedGameSettings, saveSharedGameSettings, signInGameAdministrator, getGameAdministratorEmail, type CloudCard } from './cloud'
+import { removeOwnCloudCard, updateOwnCloudCard, awardCloudCoins, buyCloudCard, cloudCardImageUrl, cloudConfigured as cloudAvailable, fetchMarketplace, fetchPlayerDeck, fetchPlayerInventory, initializeCloudPlayer, publishCloudCard, saveCloudDeck, loadSharedGameSettings, saveSharedGameSettings, uploadSharedPresentationImage, signInGameAdministrator, getGameAdministratorEmail, type CloudCard } from './cloud'
 import './App.css'
 
 // The local test profile has its own save slots; shared game content stays unchanged.
@@ -333,17 +333,21 @@ export default function App() {
   const [heroEditing, setHeroEditing] = useState(false)
   useEffect(() => { let active = true; void loadSharedGameSettings().then(settings => { if (!active || !settings) return; Object.entries(settings).forEach(([key, value]) => { if (typeof value === 'string') localStorage.setItem(key, value) }); if (typeof settings['shadow-hero-image'] === 'string') setHeroImage(settings['shadow-hero-image']); if (typeof settings['shadow-hero-label'] === 'string') setHeroLabel(settings['shadow-hero-label']); if (typeof settings['shadow-hero-title'] === 'string') setHeroTitle(settings['shadow-hero-title']); window.dispatchEvent(new CustomEvent('shadow-shared-settings-loaded', { detail: settings })) }).catch(error => console.warn('No se pudo cargar la presentación compartida.', error)); return () => { active = false } }, [])
   const persistSharedSetting = (key: string, value: string) => { try { localStorage.setItem(key, value) } catch { /* almacenamiento local opcional */ } void saveSharedGameSettings({ [key]: value }).catch(error => console.warn('No se pudo sincronizar el ajuste compartido.', error)) }
-  const handleHeroImage = (file?: File) => {
+  const handleHeroImage = async (file?: File) => {
     if (!file) return
-    if (!file.type.startsWith('image/')) return
-    const reader = new FileReader()
-    reader.onload = () => {
-      const value = String(reader.result || '')
-      setHeroImage(value)
-      persistSharedSetting('shadow-hero-image', value)
+    if (!file.type.startsWith('image/')) { window.alert('Selecciona un archivo de imagen válido.'); return }
+    try {
+      const imageUrl = await uploadSharedPresentationImage(file)
+      await saveSharedGameSettings({ 'shadow-hero-image': imageUrl })
+      setHeroImage(imageUrl)
+      try { localStorage.setItem('shadow-hero-image', imageUrl) } catch { /* la nube conserva la imagen */ }
+      window.alert('Imagen guardada y sincronizada correctamente.')
+    } catch (error) {
+      console.error('No se pudo guardar la imagen de presentación.', error)
+      window.alert(error instanceof Error ? error.message : 'No se pudo guardar la imagen. Inténtalo nuevamente.')
     }
-    reader.readAsDataURL(file)
   }
+
   const saveHeroText = (key: string, value: string, setter: (value: string) => void) => {
     setter(value)
     persistSharedSetting(key, value)
