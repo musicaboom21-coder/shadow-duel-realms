@@ -1856,13 +1856,6 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
             <p className="eyebrow">TEMPORADA I · LA ERA DEL DESPERTAR</p>
             <h1>El poder<br />de las sombras</h1>
             <p className="subtitle">Invoca guardianes ancestrales, domina los elementos y reclama los sellos perdidos.</p>
-            <div className="menu-actions">
-              <button className="primary-button" onClick={() => navigateTo('campaign')} type="button">ENTRAR AL MUNDO</button>
-              <button className="secondary-button" onClick={() => navigateTo('duelNow')} type="button">DUELO REVANCHA</button>
-              <button className="secondary-button" onClick={() => { setLibraryTab('collection'); setCardSearchText(''); navigateTo('deck') }} type="button">BIBLIOTECA</button>
-              {!playerTestMode && <button className="secondary-button editor-entry" onClick={() => { navigateTo('editor') }} type="button">CREADOR DE CARTAS</button>}
-              <button className="secondary-button editor-entry" onClick={() => navigateTo('store')} type="button">TIENDA</button>
-            </div>
           </div>
           <div className="hero-card">
             <div className="moon"></div>
@@ -1878,6 +1871,13 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
               </div>}
             </>}
           </div>
+          <nav className="menu-actions menu-actions-bottom" aria-label="Menús principales">
+            <button className="menu-tile menu-world" onClick={() => navigateTo('campaign')} type="button">ENTRAR AL MUNDO</button>
+            <button className="menu-tile menu-rematch" onClick={() => navigateTo('duelNow')} type="button">DUELO REVANCHA</button>
+            <button className="menu-tile menu-library" onClick={() => { setLibraryTab('collection'); setCardSearchText(''); navigateTo('deck') }} type="button">BIBLIOTECA</button>
+            <button className="menu-tile menu-creator" onClick={() => navigateTo('editor')} type="button">CREADOR DE CARTAS</button>
+            <button className="menu-tile menu-store" onClick={() => navigateTo('store')} type="button">TIENDA</button>
+          </nav>
         </section>
       )}
 
