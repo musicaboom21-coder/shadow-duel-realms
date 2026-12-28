@@ -10,6 +10,7 @@ import './App.css'
 
 // The local test profile has its own save slots; shared game content stays unchanged.
 const playerTestMode = new URLSearchParams(window.location.search).get('player-test') === '1'
+const canEditHero = !playerTestMode
 const cloudConfigured = cloudAvailable && !playerTestMode
 const playerSaveKeys = new Set(['shadow-progress', 'shadow-coins', 'shadow-defeated-rivals', 'shadow-active-deck', 'shadow-shop-owned'])
 const gameStorage = {
@@ -1867,7 +1868,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
             <div className="moon"></div>
             {heroImage ? <img className="hero-uploaded-image" src={heroImage} alt="Imagen del guardián legendario" /> : <div className="hero-dragon">◆</div>}
             <div className="hero-name"><span>{heroLabel}</span><b>{heroTitle}</b></div>
-            {!playerTestMode && <>
+            {canEditHero && <>
               <button className="hero-edit-toggle" type="button" onClick={() => setHeroEditing(value => !value)}>{heroEditing ? 'CERRAR EDICIÓN' : 'EDITAR RECUADRO'}</button>
               {heroEditing && <div className="hero-editor" onClick={event => event.stopPropagation()}>
                 <label>SUBIR IMAGEN<input type="file" accept="image/*" onChange={event => handleHeroImage(event.target.files?.[0])} /></label>
