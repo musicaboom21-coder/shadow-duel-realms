@@ -348,7 +348,7 @@ export default function App() {
   }
 
   const preview = new URLSearchParams(window.location.search).get('card-draft') === '1'
-  return preview ? <CardFrameDraft /> : <Game heroImage={heroImage} heroLabel={heroLabel} heroTitle={heroTitle} handleHeroImage={handleHeroImage} saveHeroText={saveHeroText} setHeroLabel={setHeroLabel} setHeroTitle={setHeroTitle} />
+  return preview ? <CardFrameDraft /> : <Game heroImage={heroImage} heroLabel={heroLabel} heroTitle={heroTitle} heroEditing={heroEditing} handleHeroImage={handleHeroImage} saveHeroText={saveHeroText} setHeroImage={setHeroImage} setHeroLabel={setHeroLabel} setHeroTitle={setHeroTitle} setHeroEditing={setHeroEditing} />
 }
 
 function CardFrameDraft() {
@@ -424,7 +424,7 @@ function loadCampaign(): Mission[] {
   } catch { /* use original campaign */ }
   return CAMPAIGN.map((m, id) => ({ ...m, id }))
 }
-function Game({ heroImage, heroLabel, heroTitle, handleHeroImage, saveHeroText, setHeroLabel, setHeroTitle }: { heroImage: string; heroLabel: string; heroTitle: string; handleHeroImage: (file?: File) => void; saveHeroText: (key: string, value: string, setter: (value: string) => void) => void; setHeroLabel: (value: string) => void; setHeroTitle: (value: string) => void }) {
+function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, saveHeroText, setHeroImage, setHeroLabel, setHeroTitle, setHeroEditing }: { heroImage: string; heroLabel: string; heroTitle: string; heroEditing: boolean; handleHeroImage: (file?: File) => void; saveHeroText: (key: string, value: string, setter: (value: string) => void) => void; setHeroImage: (value: string) => void; setHeroLabel: (value: string) => void; setHeroTitle: (value: string) => void; setHeroEditing: (value: boolean | ((current: boolean) => boolean)) => void }) {
   const [overrides, setOverrides] = useState(loadRivalOverrides)
   useEffect(() => {
     let active = true
