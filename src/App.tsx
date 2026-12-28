@@ -1858,17 +1858,17 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       {screen === 'menu' && (
         <section className="menu-screen">
           <div className="menu-copy">
-            <p className="eyebrow">{introSeason}</p>
+            <div className="intro-season-row">
+              <p className="eyebrow">{introSeason}</p>
+              {!playerTestMode && <button className="hero-edit-toggle intro-edit-toggle" type="button" onClick={() => setIntroEditing(value => !value)}>{introEditing ? 'CERRAR EDICIÓN' : 'EDITAR PRESENTACIÓN'}</button>}
+            </div>
             <h1>{introTitle.split('\n').map((line, index) => <span key={index}>{index > 0 && <br />}{line}</span>)}</h1>
             <p className="subtitle">{introSubtitle}</p>
-            {!playerTestMode && <>
-              <button className="hero-edit-toggle" type="button" onClick={() => setIntroEditing(value => !value)}>{introEditing ? 'CERRAR EDICIÓN' : 'EDITAR PRESENTACIÓN'}</button>
-              {introEditing && <div className="hero-editor intro-editor" onClick={event => event.stopPropagation()}>
-                <label>TEMPORADA<input value={introSeason} onChange={event => saveIntroText('shadow-intro-season', event.target.value, setIntroSeason)} /></label>
-                <label>TÍTULO PRINCIPAL<textarea rows={2} value={introTitle} onChange={event => saveIntroText('shadow-intro-title', event.target.value, setIntroTitle)} /></label>
-                <label>DESCRIPCIÓN<textarea rows={3} value={introSubtitle} onChange={event => saveIntroText('shadow-intro-subtitle', event.target.value, setIntroSubtitle)} /></label>
-              </div>}
-            </>}
+            {!playerTestMode && introEditing && <div className="hero-editor intro-editor" onClick={event => event.stopPropagation()}>
+              <label>TEMPORADA<input value={introSeason} onChange={event => saveIntroText('shadow-intro-season', event.target.value, setIntroSeason)} /></label>
+              <label>TÍTULO PRINCIPAL<textarea rows={2} value={introTitle} onChange={event => saveIntroText('shadow-intro-title', event.target.value, setIntroTitle)} /></label>
+              <label>DESCRIPCIÓN<textarea rows={3} value={introSubtitle} onChange={event => saveIntroText('shadow-intro-subtitle', event.target.value, setIntroSubtitle)} /></label>
+            </div>}
           </div>
           <div className="hero-card">
             <div className="moon"></div>
