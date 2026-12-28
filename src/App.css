@@ -60,6 +60,18 @@
   box-shadow: -25px 30px 80px #000;
 }
 .hero-card::after { content:''; position:absolute; inset: 12px; border:1px solid rgba(218,185,121,.12); clip-path:inherit; }
+.hero-card { overflow: hidden; }
+.hero-card .hero-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  display: block;
+  z-index: 1;
+}
+.hero-card::after { pointer-events: none; z-index: 2; }
 .moon { position:absolute; width:300px; height:300px; border-radius:50%; right:42px; top:70px; background:radial-gradient(circle at 45% 45%,#d3c49e 0 4%,#9d8e70 5%,#202431 30%,transparent 31%); box-shadow:0 0 80px rgba(205,183,137,.16); }
 .hero-dragon { position:absolute; z-index:2; inset:18% 0 auto 0; text-align:center; font-size:260px; line-height:1; color:#b69a61; text-shadow:0 22px 35px #000,0 0 30px rgba(194,162,104,.35); transform:rotate(-8deg); }
 .hero-name { position:absolute; z-index:3; left:55px; bottom:42px; display:flex; flex-direction:column; }
