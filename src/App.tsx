@@ -819,11 +819,10 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     }
     try {
       const validKeys = activeDeckKeys.filter(key => activeDeckEntries.some(entry => entry.key === key))
-      if (cloudStatus === 'ready') await saveCloudDeck(validKeys)
+      if (!cloudConfigured) throw new Error('La conexión con la nube no está configurada en esta publicación.')
+      await saveCloudDeck(validKeys)
       gameStorage.setItem(DECK_STORAGE_KEY, JSON.stringify(validKeys))
-      setDeckNotice(cloudStatus === 'ready'
-        ? `Deck guardado en la nube con ${activeDeckKeys.length} cartas.`
-        : `Deck guardado solo en este navegador; conecta la base de datos para compartirlo.`)
+      setDeckNotice(`Deck guardado en tu cuenta en la nube con ${validKeys.length} cartas.`)
     } catch (error) {
       console.error('No se pudo guardar el Deck.', error)
       setDeckNotice(error instanceof Error ? error.message : 'No se pudo guardar el Deck.')
