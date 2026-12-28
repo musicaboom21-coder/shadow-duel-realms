@@ -208,7 +208,7 @@ export async function registerGamePlayer(username: string, email: string, passwo
   const cleanName = username.trim()
   const cleanEmail = email.trim().toLowerCase()
   if (cleanName.length < 3) throw new Error('El nombre de jugador debe tener al menos 3 caracteres.')
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(cleanEmail)) throw new Error('Introduce un correo electrónico válido.')
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) throw new Error('Introduce un correo electrónico válido.')
   if (password.length < 8) throw new Error('La contraseña debe tener al menos 8 caracteres.')
   const response = await fetch(`${CLOUD_URL}/auth/v1/signup`, {
     method: 'POST',
