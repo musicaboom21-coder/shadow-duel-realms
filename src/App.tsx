@@ -428,7 +428,7 @@ function loadCampaign(): Mission[] {
 function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, saveHeroText, setHeroImage, setHeroLabel, setHeroTitle, setHeroEditing }: { heroImage: string; heroLabel: string; heroTitle: string; heroEditing: boolean; handleHeroImage: (file?: File) => void; saveHeroText: (key: string, value: string, setter: (value: string) => void) => void; setHeroImage: (value: string) => void; setHeroLabel: (value: string) => void; setHeroTitle: (value: string) => void; setHeroEditing: (value: boolean | ((current: boolean) => boolean)) => void }) {
   const [overrides, setOverrides] = useState(loadRivalOverrides)
   const [introSeason, setIntroSeason] = useState(() => localStorage.getItem('shadow-intro-season') || 'TEMPORADA I · LA ERA DEL DESPERTAR')
-  const [introTitle, setIntroTitle] = useState(() => localStorage.getItem('shadow-intro-title') || 'El poder\\nde las sombras')
+  const [introTitle, setIntroTitle] = useState(() => localStorage.getItem('shadow-intro-title') || 'El poder\nde las sombras')
   const [introSubtitle, setIntroSubtitle] = useState(() => localStorage.getItem('shadow-intro-subtitle') || 'Invoca guardianes ancestrales, domina los elementos y reclama los sellos perdidos.')
   const [introEditing, setIntroEditing] = useState(false)
   const saveIntroText = (key: string, value: string, setter: (value: string) => void) => { setter(value); localStorage.setItem(key, value) }
@@ -1865,7 +1865,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
         <section className="menu-screen">
           <div className="menu-copy">
             <p className="eyebrow">{introSeason}</p>
-            <h1>{introTitle.split('\\n').map((line, index) => <span key={index}>{index > 0 && <br />}{line}</span>)}</h1>
+            <h1>{introTitle.split('\n').map((line, index) => <span key={index}>{index > 0 && <br />}{line}</span>)}</h1>
             <p className="subtitle">{introSubtitle}</p>
           </div>
           <div className="hero-card">
