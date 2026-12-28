@@ -1846,7 +1846,7 @@ function Game() {
           <div className="hero-card">
             <img
               className="hero-art"
-              src={`${import.meta.env.BASE_URL}guardian-legendario.webp`}
+              src={`${import.meta.env.BASE_URL}guardian-legendario.png`}
               alt="Duelo místico entre magos guerreros"
             />
           </div>
