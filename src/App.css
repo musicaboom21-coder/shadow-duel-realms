@@ -2341,8 +2341,22 @@ button.card.original-card:hover { filter: none; }
 .rival-detail-copy > .rival-detail-portrait {
   float:left;
   width:36.1%;
-  height:390px;
+  height:auto;
+  min-height:0;
+  overflow:visible;
   margin:12px 22px 18px 0;
+  display:block;
+}
+.rival-detail-copy > .rival-detail-portrait img {
+  position:static;
+  inset:auto;
+  display:block;
+  width:100%;
+  height:auto;
+  max-width:100%;
+  max-height:none;
+  object-fit:contain;
+  object-position:center;
 }
 .rival-detail-copy > .rival-best-card {
   float:right;
@@ -2371,7 +2385,7 @@ button.card.original-card:hover { filter: none; }
   .rival-detail { padding:28px 16px 20px; }
   .rival-detail-copy > .rival-detail-portrait {
     width:44%;
-    height:240px;
+    height:auto;
     margin:10px 12px 14px 0;
   }
   .rival-detail-copy > .rival-best-card {
@@ -2386,7 +2400,7 @@ button.card.original-card:hover { filter: none; }
 @media(max-width:420px) {
   .rival-detail-copy > .rival-detail-portrait {
     width:42%;
-    height:190px;
+    height:auto;
   }
   .rival-detail-copy > .rival-best-card {
     width:42%;
