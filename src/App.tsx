@@ -331,7 +331,33 @@ export default function App() {
   const [heroLabel, setHeroLabel] = useState(() => localStorage.getItem('shadow-hero-label') || 'GUARDIAN LEGENDARIO')
   const [heroTitle, setHeroTitle] = useState(() => localStorage.getItem('shadow-hero-title') || 'Dragon de la Noche')
   const [heroEditing, setHeroEditing] = useState(false)
-  useEffect(() => { let active = true; void loadSharedGameSettings().then(settings => { if (!active || !settings) return; Object.entries(settings).forEach(([key, value]) => { if (typeof value === 'string') localStorage.setItem(key, value) }); if (typeof settings['shadow-hero-image'] === 'string') setHeroImage(settings['shadow-hero-image']); if (typeof settings['shadow-hero-label'] === 'string') setHeroLabel(settings['shadow-hero-label']); if (typeof settings['shadow-hero-title'] === 'string') setHeroTitle(settings['shadow-hero-title']); window.dispatchEvent(new CustomEvent('shadow-shared-settings-loaded', { detail: settings })) }).catch(error => console.warn('No se pudo cargar la presentación compartida.', error)); return () => { active = false } }, [])
+  useEffect(() => {
+    let active = true
+    let busy = false
+    let previous = ''
+    const sync = async () => {
+      if (busy) return
+      busy = true
+      try {
+        const settings = await loadSharedGameSettings()
+        if (!active || !settings) return
+        const signature = JSON.stringify(settings)
+        if (signature === previous) return
+        previous = signature
+        Object.entries(settings).forEach(([key, value]) => { if (typeof value === 'string') localStorage.setItem(key, value) })
+        if (typeof settings['shadow-hero-image'] === 'string') setHeroImage(settings['shadow-hero-image'])
+        if (typeof settings['shadow-hero-label'] === 'string') setHeroLabel(settings['shadow-hero-label'])
+        if (typeof settings['shadow-hero-title'] === 'string') setHeroTitle(settings['shadow-hero-title'])
+        window.dispatchEvent(new CustomEvent('shadow-shared-settings-loaded', { detail: settings }))
+      } catch (error) { console.warn('No se pudo sincronizar la presentación compartida.', error) }
+      finally { busy = false }
+    }
+    void sync()
+    const timer = window.setInterval(() => { void sync() }, 15000)
+    const onFocus = () => { void sync() }
+    window.addEventListener('focus', onFocus)
+    return () => { active = false; window.clearInterval(timer); window.removeEventListener('focus', onFocus) }
+  }, [])
   const persistSharedSetting = (key: string, value: string) => { try { localStorage.setItem(key, value) } catch { /* almacenamiento local opcional */ } void saveSharedGameSettings({ [key]: value }).catch(error => console.warn('No se pudo sincronizar el ajuste compartido.', error)) }
   const handleHeroImage = async (file?: File) => {
     if (!file) return
