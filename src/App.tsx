@@ -5,7 +5,7 @@ import { readHeroes, DEFAULT_HEROES, type Hero } from './Intro'
 import { CountingLp, DuelReactions, SlotFx } from './DuelFx'
 import cardCatalogData from '../public/card-catalog.json'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { removeOwnCloudCard, updateOwnCloudCard, awardCloudCoins, buyCloudCard, cloudCardImageUrl, cloudConfigured as cloudAvailable, fetchMarketplace, fetchPlayerDeck, fetchPlayerInventory, initializeCloudPlayer, publishCloudCard, saveCloudDeck, loadSharedGameSettings, saveSharedGameSettings, uploadSharedPresentationImage, signInGameAdministrator, getGameAdministratorEmail, type CloudCard } from './cloud'
+import { removeOwnCloudCard, updateOwnCloudCard, awardCloudCoins, buyCloudCard, cloudCardImageUrl, cloudConfigured as cloudAvailable, fetchMarketplace, fetchPlayerDeck, fetchPlayerInventory, initializeCloudPlayer, publishCloudCard, saveCloudDeck, loadSharedGameSettings, saveSharedGameSettings, uploadSharedPresentationImage, signInGameAdministrator, signInGamePlayer, registerGamePlayer, signOutGamePlayer, getGameAdministratorEmail, type CloudCard } from './cloud'
 import './App.css'
 
 // The local test profile has its own save slots; shared game content stays unchanged.
@@ -486,6 +486,12 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   const [editingStory, setEditingStory] = useState(false)
   const changeHero = (patch: Partial<Hero>) => setHeroDrafts(list => list.map((h, i) => i === heroIndex ? {...h, ...patch} : h))
   const [profileOpen, setProfileOpen] = useState(false)
+  const [playerAccessMode, setPlayerAccessMode] = useState<'login' | 'register'>('login')
+  const [playerAccessName, setPlayerAccessName] = useState('')
+  const [playerAccessEmail, setPlayerAccessEmail] = useState('')
+  const [playerAccessPassword, setPlayerAccessPassword] = useState('')
+  const [playerAccessNotice, setPlayerAccessNotice] = useState('')
+  const [playerAccessBusy, setPlayerAccessBusy] = useState(false)
   const [adminOpen, setAdminOpen] = useState(false)
   const [adminEmail, setAdminEmail] = useState('jharbyr@gmail.com')
   const [adminPassword, setAdminPassword] = useState('')
@@ -1670,6 +1676,30 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
           {playerIdentity.title && <p>{playerIdentity.title}</p>}
           <p>Monedas: ◈ {coins.toLocaleString()}</p><p>Duelistas derrotados: {defeatedRivals.length}/{rivals.length}</p>
           <p>Cartas en el deck: {activeDeckKeys.length}</p>
+          {!playerTestMode && <form className="admin-panel" onSubmit={async event => {
+            event.preventDefault()
+            setPlayerAccessBusy(true)
+            setPlayerAccessNotice('')
+            try {
+              if (playerAccessMode === 'register') await registerGamePlayer(playerAccessName, playerAccessEmail, playerAccessPassword)
+              else await signInGamePlayer(playerAccessEmail, playerAccessPassword)
+              window.location.reload()
+            } catch (error) {
+              setPlayerAccessNotice(error instanceof Error ? error.message : 'No se pudo completar el acceso.')
+            } finally { setPlayerAccessBusy(false) }
+          }}>
+            <p className="eyebrow">CUENTA DE JUGADOR</p>
+            <div className="admin-actions">
+              <button type="button" onClick={() => { setPlayerAccessMode('login'); setPlayerAccessNotice('') }}>INICIAR SESIÓN</button>
+              <button type="button" onClick={() => { setPlayerAccessMode('register'); setPlayerAccessNotice('') }}>CREAR CUENTA</button>
+            </div>
+            {playerAccessMode === 'register' && <label>Nombre de jugador<input value={playerAccessName} onChange={event => setPlayerAccessName(event.target.value)} minLength={3} maxLength={24} autoComplete="nickname" required /></label>}
+            <label>Correo electrónico<input type="email" value={playerAccessEmail} onChange={event => setPlayerAccessEmail(event.target.value)} autoComplete="email" required /></label>
+            <label>Contraseña<input type="password" value={playerAccessPassword} onChange={event => setPlayerAccessPassword(event.target.value)} minLength={8} autoComplete={playerAccessMode === 'register' ? 'new-password' : 'current-password'} required /></label>
+            <button className="primary-button" type="submit" disabled={playerAccessBusy}>{playerAccessBusy ? 'PROCESANDO…' : playerAccessMode === 'register' ? 'REGISTRARME' : 'ENTRAR A MI CUENTA'}</button>
+            {playerAccessNotice && <p role="status">{playerAccessNotice}</p>}
+            {cloudStatus === 'ready' && cloudUserId && <button type="button" onClick={() => { signOutGamePlayer(); window.location.reload() }}>CERRAR SESIÓN</button>}
+          </form>}
           {!playerTestMode && <button className="secondary-button profile-admin-action" type="button" onClick={() => { setAdminOpen(!adminOpen); setAdminDraft(null); setAdminLoginNotice('') }}>ADMINISTRACIÓN</button>}
           {!playerTestMode && <button className="secondary-button profile-admin-action" type="button" onClick={() => switchPlayerTest(true)}>PROBAR COMO JUGADOR</button>}
           {playerTestMode && <button className="secondary-button" type="button" onClick={() => switchPlayerTest(false)}>SALIR DE MODO JUGADOR</button>}
