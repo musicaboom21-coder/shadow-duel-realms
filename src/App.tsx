@@ -1066,6 +1066,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     const rivalDeck = makeDeck(2, rivalCards.filter(card => card.cardType !== 'fusion'))
     setEnemyHand(rivalDeck.slice(0, 5))
     setEnemyDeck(rivalDeck.slice(5))
+    setEnemyDeck(rivalDeck.slice(5))
     setPlayerField([])
     setEnemyField([])
     setPlayerBackrow([])
