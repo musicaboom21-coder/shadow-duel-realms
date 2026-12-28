@@ -735,7 +735,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
         setCloudMarketplace(marketplace)
         setCloudInventory(inventory)
         if (cloudDeck) setActiveDeckKeys(cloudDeck.filter(key => key !== 'base:10'))
-        else setActiveDeckKeys([])
+        else setActiveDeckKeys(loadStoredList<string>(DECK_STORAGE_KEY, [], 'string').filter(key => key !== 'base:10'))
         setCloudStatus('ready')
         setCloudError('')
       } catch (error) {
@@ -748,6 +748,19 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     void loadCloudData()
     return () => { active = false }
   }, [])
+
+  useEffect(() => {
+    if (cloudStatus !== 'ready') return
+    const validKeys = activeDeckKeys.filter(key => availableCatalog.some(entry => entry.key === key))
+    gameStorage.setItem(DECK_STORAGE_KEY, JSON.stringify(validKeys))
+    const timer = window.setTimeout(() => {
+      void saveCloudDeck(validKeys).catch(error => {
+        console.error('No se pudo sincronizar automáticamente el Deck.', error)
+        setDeckNotice(error instanceof Error ? error.message : 'No se pudo sincronizar el Deck.')
+      })
+    }, 450)
+    return () => window.clearTimeout(timer)
+  }, [activeDeckKeys, cloudStatus, availableCatalog])
 
   function ownedCardCount(card: Card, key: string) {
     if (card.savedKey?.startsWith('base-created:')) return 1
@@ -2189,7 +2202,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       {screen === 'deck' && (
         <section className="editor-screen deck-screen">
           <div className="section-heading editor-heading">
-            <div><p className="eyebrow">COLECCIÓN DEL JUGADOR</p><h2>Biblioteca</h2></div>
+            <div><p className="eyebrow">COLECCIÓN DE {(playerIdentity.name.trim() || "JUGADOR").toLocaleUpperCase("es")}</p><h2>Biblioteca</h2></div>
             <div className="deck-heading-actions">
               <button className="primary-button" onClick={saveDeck} type="button">GUARDAR DECK</button>
               <button className="secondary-button" onClick={goBack} type="button">← ATRÁS</button>
@@ -2251,13 +2264,13 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
               {libraryTab === 'collection' && (
                 <section className="deck-column">
                   <h3>Mis cartas <span>{availableCatalog.reduce((total, entry) => total + ownedCardCount(entry.card, entry.key), 0)}</span></h3>
-                  <p>Cartas recibidas del administrador o compradas por el jugador.</p>
+                  {adminAuthenticated && <p>Cartas recibidas del administrador o compradas por el jugador.</p>}
                   {availableCatalog.length === 0 ? <p className="empty-collection">No tienes cartas disponibles en tu biblioteca.</p> : (
                     <div className="deck-card-grid">
                       {availableCatalog.map(({ key, card }) => (
                         <article className="deck-card-item" key={key}>
                           <CardView card={card} compact onClick={() => inspectCard(card, key)} />
-                          <small>Posees: {ownedCardCount(card, key)}</small>
+                          <small>Posees: {ownedCardCount(card, key)} · En tu Deck: {activeDeckKeys.filter(deckKey => deckKey === key).length}</small>
                           <button type="button" onClick={() => setDeckCardPrompt({ card, key, add: true })}>GESTIONAR CARTA</button>
                           {normalizeCardSearch(card.name) === 'ofrenda final' && (
                             <button type="button" onClick={() => {
