@@ -2142,3 +2142,54 @@ button.card.original-card:hover { filter: none; }
   .menu-actions-bottom { gap:8px; }
   .menu-tile { flex-basis:100%; height:52px; font-size:13px; }
 }
+
+
+/* Presentación: el acceso de edición queda alineado con la temporada. */
+.menu-copy .intro-season-row {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  width:100%;
+  margin:0 0 0;
+}
+.menu-copy .intro-season-row .eyebrow { margin:0; min-width:0; }
+.menu-copy .intro-season-row .intro-edit-toggle {
+  position:static;
+  flex:0 0 auto;
+  margin:0;
+  padding:8px 11px;
+  white-space:nowrap;
+}
+.menu-copy .intro-editor {
+  position:static;
+  inset:auto;
+  width:100%;
+  max-width:560px;
+  max-height:none;
+  box-sizing:border-box;
+  margin-top:18px;
+  overflow:visible;
+}
+.menu-copy .intro-editor label { min-width:0; }
+.menu-copy .intro-editor input,
+.menu-copy .intro-editor textarea {
+  display:block;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  box-sizing:border-box;
+  padding:9px 10px;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  word-break:break-word;
+}
+.menu-copy .intro-editor textarea {
+  min-height:84px;
+  resize:vertical;
+  line-height:1.55;
+}
+@media(max-width:560px) {
+  .menu-copy .intro-season-row { align-items:flex-start; flex-wrap:wrap; }
+  .menu-copy .intro-season-row .intro-edit-toggle { margin-left:0; }
+}
