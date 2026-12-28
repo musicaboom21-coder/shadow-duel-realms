@@ -2288,3 +2288,12 @@ button.card.original-card:hover { filter: none; }
 .rival-detail .rival-best-card {
   align-self: center;
 }
+
+
+/* Mantener ambas imágenes en la parte superior, sin depender de la altura de la historia. */
+.rival-detail .rival-detail-portrait,
+.rival-detail .rival-best-card {
+  align-self: start;
+  margin-top: 0;
+  transform: none;
+}
