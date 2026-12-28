@@ -203,6 +203,57 @@ export async function saveSharedGameSettings(patch: Record<string, unknown>): Pr
   return operation
 }
 
+export async function registerGamePlayer(username: string, email: string, password: string): Promise<void> {
+  if (!cloudConfigured) throw new Error('La conexión con la nube no está configurada.')
+  const cleanName = username.trim()
+  const cleanEmail = email.trim().toLowerCase()
+  if (cleanName.length < 3) throw new Error('El nombre de jugador debe tener al menos 3 caracteres.')
+  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(cleanEmail)) throw new Error('Introduce un correo electrónico válido.')
+  if (password.length < 8) throw new Error('La contraseña debe tener al menos 8 caracteres.')
+  const response = await fetch(`${CLOUD_URL}/auth/v1/signup`, {
+    method: 'POST',
+    headers: { apikey: CLOUD_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: cleanEmail, password, data: { username: cleanName, display_name: cleanName } }),
+  })
+  if (!response.ok) {
+    const body = await response.text()
+    throw new Error(response.status === 409 ? 'Ese correo ya está registrado. Inicia sesión.' : `No se pudo crear la cuenta (HTTP ${response.status}): ${body.slice(0, 180)}`)
+  }
+  const session = await response.json() as CloudSession & { expires_in?: number }
+  if (!session.access_token || !session.user?.id) throw new Error('La cuenta fue creada. Revisa tu correo para confirmar el registro y después inicia sesión.')
+  session.expires_at = Date.now() / 1000 + (session.expires_in ?? 3600)
+  localStorage.setItem(SESSION_KEY, JSON.stringify(session))
+  localStorage.removeItem('shadow-player-identity')
+  localStorage.setItem('shadow-player-identity', JSON.stringify({ name: cleanName, title: '', image: '' }))
+}
+
+export async function signInGamePlayer(email: string, password: string): Promise<void> {
+  if (!cloudConfigured) throw new Error('La conexión con la nube no está configurada.')
+  const response = await fetch(`${CLOUD_URL}/auth/v1/token?grant_type=password`, {
+    method: 'POST',
+    headers: { apikey: CLOUD_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
+  })
+  if (!response.ok) {
+    const body = await response.text()
+    throw new Error(response.status === 400 || response.status === 401
+      ? 'Correo o contraseña incorrectos.'
+      : `No se pudo iniciar sesión (HTTP ${response.status}): ${body.slice(0, 180)}`)
+  }
+  const session = await response.json() as CloudSession & { expires_in?: number }
+  if (!session.access_token || !session.user?.id) throw new Error('El servicio no devolvió una sesión válida.')
+  session.expires_at = Date.now() / 1000 + (session.expires_in ?? 3600)
+  localStorage.setItem(SESSION_KEY, JSON.stringify(session))
+  const username = typeof (session.user as CloudSession['user'] & { user_metadata?: { username?: string; display_name?: string } }).user_metadata?.username === 'string'
+    ? (session.user as CloudSession['user'] & { user_metadata?: { username?: string; display_name?: string } }).user_metadata!.username!
+    : ''
+  if (username) localStorage.setItem('shadow-player-identity', JSON.stringify({ name: username, title: '', image: '' }))
+}
+
+export function signOutGamePlayer(): void {
+  localStorage.removeItem(SESSION_KEY)
+}
+
 export async function initializeCloudPlayer(): Promise<{ profile: CloudProfile; userId: string }> {
   const session = await getSession()
   await cloudFetch('/rest/v1/player_profiles?on_conflict=user_id', {
