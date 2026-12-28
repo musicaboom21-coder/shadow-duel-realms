@@ -1637,12 +1637,6 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
           {!playerTestMode && adminOpen && <div className="admin-panel">
             {adminSection === "home" && <>
             <p className="eyebrow">PANEL DE ADMINISTRACIÓN LOCAL</p>
-            <button className="secondary-button profile-admin-menu-action" type="button" onClick={() => setIntroEditing(value => !value)}>{introEditing ? 'CERRAR EDICIÓN' : 'EDITAR PRESENTACIÓN'}</button>
-            {introEditing && <div className="hero-editor intro-editor">
-              <label>TEMPORADA<input value={introSeason} onChange={event => saveIntroText('shadow-intro-season', event.target.value, setIntroSeason)} /></label>
-              <label>TÍTULO PRINCIPAL<textarea rows={2} value={introTitle} onChange={event => saveIntroText('shadow-intro-title', event.target.value, setIntroTitle)} /></label>
-              <label>DESCRIPCIÓN<textarea rows={3} value={introSubtitle} onChange={event => saveIntroText('shadow-intro-subtitle', event.target.value, setIntroSubtitle)} /></label>
-            </div>}
             <button className="secondary-button profile-admin-menu-action" type="button" onClick={() => { setHeroDrafts(readHeroes()); setHeroIndex(0); setIdentityNotice(''); setEditingHeroes(true) }}>EDITAR MI PERFIL</button>
             {editingStory && <StoryEditor close={() => setEditingStory(false)} opponents={missions.map(m => ({ id: String(m.id), label: `${m.enemy} · ${m.name}` }))} />}
             <button className="secondary-button profile-admin-menu-action" type="button" onClick={() => setEditingStory(true)}>EDITAR HISTORIA INTRODUCTORIA</button>
@@ -1867,6 +1861,14 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
             <p className="eyebrow">{introSeason}</p>
             <h1>{introTitle.split('\n').map((line, index) => <span key={index}>{index > 0 && <br />}{line}</span>)}</h1>
             <p className="subtitle">{introSubtitle}</p>
+            {!playerTestMode && <>
+              <button className="hero-edit-toggle" type="button" onClick={() => setIntroEditing(value => !value)}>{introEditing ? 'CERRAR EDICIÓN' : 'EDITAR PRESENTACIÓN'}</button>
+              {introEditing && <div className="hero-editor intro-editor" onClick={event => event.stopPropagation()}>
+                <label>TEMPORADA<input value={introSeason} onChange={event => saveIntroText('shadow-intro-season', event.target.value, setIntroSeason)} /></label>
+                <label>TÍTULO PRINCIPAL<textarea rows={2} value={introTitle} onChange={event => saveIntroText('shadow-intro-title', event.target.value, setIntroTitle)} /></label>
+                <label>DESCRIPCIÓN<textarea rows={3} value={introSubtitle} onChange={event => saveIntroText('shadow-intro-subtitle', event.target.value, setIntroSubtitle)} /></label>
+              </div>}
+            </>}
           </div>
           <div className="hero-card">
             <div className="moon"></div>
