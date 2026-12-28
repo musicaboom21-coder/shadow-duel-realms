@@ -37,7 +37,7 @@ function Figure({ color }: { color: string }) {
 }
 
 export default function Intro() {
-  const [open, setOpen] = useState(true)
+  const [open, setOpen] = useState(() => new URLSearchParams(window.location.search).get('player-test') !== '1')
   const [continuation, setContinuation] = useState(false)
   const [heroes] = useState(readHeroes)
   const [hero, setHero] = useState(heroes[0])
