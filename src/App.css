@@ -2101,3 +2101,15 @@ button.card.original-card:hover { filter: none; }
   object-fit:contain;
   object-position:center;
 }
+
+
+/* Menú principal: separar la ilustración del texto y desplazarla hacia la derecha. */
+@media (min-width: 761px) {
+  .menu-screen {
+    grid-template-columns: 46% 54%;
+    padding-right: 3vw;
+  }
+  .hero-card {
+    transform: translateX(1.5vw);
+  }
+}
