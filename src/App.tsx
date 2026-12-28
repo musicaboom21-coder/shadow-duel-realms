@@ -1844,8 +1844,11 @@ function Game() {
             </div>
           </div>
           <div className="hero-card">
-            <div className="moon"></div><div className="hero-dragon">◆</div>
-            <div className="hero-name"><span>GUARDIAN LEGENDARIO</span><b>Dragon de la Noche</b></div>
+            <img
+              className="hero-art"
+              src={`${import.meta.env.BASE_URL}guardian-legendario.webp`}
+              alt="Duelo místico entre magos guerreros"
+            />
           </div>
         </section>
       )}
