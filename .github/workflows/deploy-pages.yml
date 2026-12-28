@@ -34,13 +34,6 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci --include=optional
-      - name: Comprobar conexión de la base de datos
-        env:
-          VITE_SUPABASE_URL: https://qggsqlvhktlszhqxnllo.supabase.co
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-        run: |
-          if [ -n "$VITE_SUPABASE_URL" ]; then echo "Dirección de Supabase: configurada"; else echo "::error::Falta la dirección de Supabase"; fi
-          if [ -n "$VITE_SUPABASE_ANON_KEY" ]; then echo "Clave pública de Supabase: configurada"; else echo "::error::Falta el secreto VITE_SUPABASE_ANON_KEY en GitHub"; fi
       - name: Build site
         run: npm run build || (echo 'TypeScript build failed; attempting Vite bundle' && npx vite build)
         env:
