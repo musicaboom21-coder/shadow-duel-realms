@@ -2071,3 +2071,16 @@ button.card.original-card:hover { filter: none; }
   box-shadow:0 0 7px rgba(77,170,255,.45),inset 0 0 5px rgba(77,170,255,.3);
 }
 .preview-backrow i { width:clamp(8px,2.8vw,22px);border-color:rgba(209,153,255,.85);background:rgba(104,56,150,.3); }
+
+
+/* Ilustración principal del menú: completa, centrada y sin deformación. */
+.hero-art {
+  position:absolute;
+  inset:0;
+  z-index:1;
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  object-position:center;
+}
