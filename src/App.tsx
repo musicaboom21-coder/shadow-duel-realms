@@ -12,9 +12,18 @@ import './App.css'
 const playerTestMode = new URLSearchParams(window.location.search).get('player-test') === '1'
 const cloudConfigured = cloudAvailable && !playerTestMode
 const playerSaveKeys = new Set(['shadow-progress', 'shadow-coins', 'shadow-defeated-rivals', 'shadow-active-deck', 'shadow-shop-owned'])
+function playerStorageKey(key: string) {
+  if (!playerSaveKeys.has(key)) return key
+  if (playerTestMode) return 'shadow-test:' + key
+  try {
+    const session = JSON.parse(localStorage.getItem('shadow-cloud-session-v1') || 'null')
+    const userId = typeof session?.user?.id === 'string' ? session.user.id : ''
+    return userId ? `shadow-player:${userId}:${key}` : key
+  } catch { return key }
+}
 const gameStorage = {
-  getItem(key: string) { return localStorage.getItem(playerTestMode && playerSaveKeys.has(key) ? 'shadow-test:' + key : key) },
-  setItem(key: string, value: string) { localStorage.setItem(playerTestMode && playerSaveKeys.has(key) ? 'shadow-test:' + key : key, value) },
+  getItem(key: string) { return localStorage.getItem(playerStorageKey(key)) },
+  setItem(key: string, value: string) { localStorage.setItem(playerStorageKey(key), value) },
 }
 function switchPlayerTest(enabled: boolean) {
   const url = new URL(window.location.href)
