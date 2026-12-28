@@ -127,6 +127,37 @@ export async function getGameAdministratorEmail(): Promise<string> {
   } catch { return '' }
 }
 
+export async function uploadSharedPresentationImage(file: File): Promise<string> {
+  if (!cloudConfigured) throw new Error('La conexión con la nube no está configurada.')
+  const stored = localStorage.getItem(ADMIN_SESSION_KEY)
+  if (!stored) throw new Error('Inicia sesión como administrador antes de subir la imagen.')
+  let session = JSON.parse(stored) as CloudSession
+  if (session.expires_at && session.expires_at <= Date.now() / 1000 + 60) {
+    await getGameAdministratorEmail()
+    const refreshed = localStorage.getItem(ADMIN_SESSION_KEY)
+    if (!refreshed) throw new Error('La sesión de administrador venció. Vuelve a entrar.')
+    session = JSON.parse(refreshed) as CloudSession
+  }
+  if (!session.access_token || session.user?.email?.toLowerCase() !== ADMIN_EMAIL) throw new Error('La sesión de administrador no es válida.')
+  const extension = file.name.match(/\.([a-z0-9]+)$/i)?.[1]?.toLowerCase() || 'png'
+  const path = `${session.user.id}/presentacion/${crypto.randomUUID()}.${extension}`
+  const response = await fetch(`${CLOUD_URL}/storage/v1/object/marketplace-cards/${path.split('/').map(encodeURIComponent).join('/')}`, {
+    method: 'POST',
+    headers: {
+      apikey: CLOUD_KEY,
+      Authorization: `Bearer ${session.access_token}`,
+      'Content-Type': file.type || 'application/octet-stream',
+      'x-upsert': 'true',
+    },
+    body: file,
+  })
+  if (!response.ok) {
+    const body = await response.text()
+    throw new Error(`No se pudo subir la imagen (HTTP ${response.status}): ${body.slice(0, 220)}`)
+  }
+  return `${CLOUD_URL}/storage/v1/object/public/marketplace-cards/${path.split('/').map(encodeURIComponent).join('/')}`
+}
+
 export async function loadSharedGameSettings(): Promise<Record<string, unknown> | null> {
   if (!cloudConfigured) return null
   const response = await fetch(`${CLOUD_URL}/rest/v1/game_settings?setting_key=eq.presentation&select=setting_value`, {
