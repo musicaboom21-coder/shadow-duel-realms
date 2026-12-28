@@ -140,13 +140,15 @@ export async function loadSharedGameSettings(): Promise<Record<string, unknown> 
 let sharedSettingsWriteQueue: Promise<void> = Promise.resolve()
 
 export async function saveSharedGameSettings(patch: Record<string, unknown>): Promise<void> {
-  const write = async () => {
+  const operation = sharedSettingsWriteQueue.then(async () => {
     const stored = localStorage.getItem(ADMIN_SESSION_KEY)
     if (!stored) throw new Error('Inicia sesión como administrador para guardar los cambios compartidos.')
     let session = JSON.parse(stored) as CloudSession
     if (session.expires_at && session.expires_at <= Date.now() / 1000 + 60) {
       await getGameAdministratorEmail()
-      session = JSON.parse(localStorage.getItem(ADMIN_SESSION_KEY) || 'null') as CloudSession
+      const refreshed = localStorage.getItem(ADMIN_SESSION_KEY)
+      if (!refreshed) throw new Error('La sesión de administrador venció. Vuelve a entrar.')
+      session = JSON.parse(refreshed) as CloudSession
     }
     if (!session?.access_token || session.user?.email?.toLowerCase() !== ADMIN_EMAIL) throw new Error('Inicia sesión como administrador para guardar los cambios compartidos.')
     const current = await loadSharedGameSettings()
@@ -163,39 +165,11 @@ export async function saveSharedGameSettings(patch: Record<string, unknown>): Pr
     })
     if (!response.ok) {
       const body = await response.text()
-      throw new Error(`No se pudo guardar la presentación compartida (HTTP ${response.status}): ${body.slice(0, 200)}`)
+      throw new Error(`No se pudo guardar la presentación compartida (HTTP ${response.status}): ${body.slice(0, 240)}`)
     }
-  }
-
-  // Serializa los cambios para que una escritura no sobrescriba otra que aún está en curso.
-  const operation = sharedSettingsWriteQueue.then(write)
+  })
   sharedSettingsWriteQueue = operation.catch(() => undefined)
   return operation
-}
-  const stored = localStorage.getItem(ADMIN_SESSION_KEY)
-  if (!stored) return
-  let session = JSON.parse(stored) as CloudSession
-  if (session.expires_at && session.expires_at <= Date.now() / 1000 + 60) {
-    await getGameAdministratorEmail()
-    session = JSON.parse(localStorage.getItem(ADMIN_SESSION_KEY) || 'null') as CloudSession
-  }
-  if (!session?.access_token || session.user?.email?.toLowerCase() !== ADMIN_EMAIL) throw new Error('Inicia sesión como administrador para guardar los cambios compartidos.')
-  const current = await loadSharedGameSettings()
-  const settingValue = { ...(current || {}), ...patch }
-  const response = await fetch(`${CLOUD_URL}/rest/v1/game_settings?on_conflict=setting_key`, {
-    method: 'POST',
-    headers: {
-      apikey: CLOUD_KEY,
-      Authorization: `Bearer ${session.access_token}`,
-      'Content-Type': 'application/json',
-      Prefer: 'resolution=merge-duplicates,return=minimal',
-    },
-    body: JSON.stringify({ setting_key: 'presentation', setting_value: settingValue, updated_by: session.user.id }),
-  })
-  if (!response.ok) {
-    const body = await response.text()
-    throw new Error(`No se pudo guardar la presentación compartida (HTTP ${response.status}): ${body.slice(0, 200)}`)
-  }
 }
 
 export async function initializeCloudPlayer(): Promise<{ profile: CloudProfile; userId: string }> {
