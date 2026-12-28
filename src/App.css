@@ -2113,3 +2113,34 @@ button.card.original-card:hover { filter: none; }
     transform: translateX(1.5vw);
   }
 }
+
+
+/* Menú principal: mantener todo el texto y los botones a la izquierda de la ilustración. */
+@media (min-width: 761px) {
+  .menu-screen {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: clamp(24px, 3vw, 56px);
+    padding-left: 4vw;
+    padding-right: 3vw;
+  }
+  .menu-copy {
+    width: 100%;
+    max-width: 560px;
+    justify-self: start;
+  }
+  .menu-copy h1 {
+    font-size: clamp(52px, 6vw, 82px);
+  }
+  .menu-actions {
+    max-width: 540px;
+    gap: 10px;
+  }
+  .primary-button, .secondary-button {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+  .hero-card {
+    width: min(50vw, 820px, calc(70vh * 1.7778));
+    transform: translateX(1.5vw);
+  }
+}
