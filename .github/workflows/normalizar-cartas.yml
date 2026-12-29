@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: normalizar-cartas
@@ -30,7 +31,9 @@ jobs:
           node-version: 22
       - name: Corregir nombres y rutas
         run: node .github/scripts/normalizar-cartas.mjs
-      - name: Guardar correcciones
+      - name: Guardar correcciones y publicar el catálogo actualizado
+        env:
+          GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
         run: |
           if git diff --quiet; then
             echo "No hay nombres ni rutas que corregir."
@@ -41,3 +44,4 @@ jobs:
           git add public/cards public/card-catalog.json
           git commit -m "Normalizar nombres de imágenes de cartas"
           git push
+          gh workflow run deploy-pages.yml --ref main
