@@ -268,7 +268,7 @@ export async function initializeCloudPlayer(): Promise<{ profile: CloudProfile; 
 }
 
 function isRetiredCardData(card: Record<string, unknown>) {
-  return card.id === 1014 || card.serial === '80604091' || card.cardCode === 'JHA1-00707'
+  return card.id === 1014 || card.serial === '80604091' || card.cardCode === 'JHA1-00707' || card.id === 1022 || card.serial === '02863439'
 }
 
 export async function fetchMarketplace(): Promise<CloudCard[]> {
