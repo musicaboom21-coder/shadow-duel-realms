@@ -663,5 +663,23 @@
     "edition": "1ª Edición",
     "glyph": "✦",
     "fullCardImage": "/cards/Reina%20Cosmo%20%E2%80%94%20JHA1-01044.jpeg"
+  },
+  {
+    "id": 1041,
+    "name": "Dragón Meteoro",
+    "cardType": "normal",
+    "element": "Tierra",
+    "race": "Dragón",
+    "level": 6,
+    "atk": 1800,
+    "def": 2000,
+    "effect": "Este dragón apareció en el cielo y se estrelló contra la Tierra.",
+    "rarity": "",
+    "cardCode": "JHA1-01047",
+    "codePrefix": "JHA1",
+    "serial": "64271667",
+    "edition": "1ª Edición",
+    "glyph": "✦",
+    "fullCardImage": "/cards/Drag%C3%B3n%20Meteoro%20%E2%80%94%20JHA1-01047.jpeg"
   }
 ]
