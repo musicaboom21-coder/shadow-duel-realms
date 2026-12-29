@@ -216,24 +216,6 @@
     "fullCardImage": "/cards/Maga Luminosa-Ascendida.jpeg"
   },
   {
-    "id": 1014,
-    "name": "Ofrenda Final",
-    "cardType": "trap",
-    "element": "",
-    "race": "",
-    "atk": 0,
-    "def": 0,
-    "effect": "Durante tu Fase Principal o la Fase de Batalla de tu adversario: puedes pagar 500 PV; inmediatamente después de que se resuelva este efecto, Invoca de Modo Normal/Coloca 1 monstruo. Al activar esta carta, si \"Bruja del Bosque Negro\" está en tu Campo o Cementerio, puedes Invocar desde tu Deck a \"Yasushi el Caballero del Cráneo\" al Campo.",
-    "rarity": "",
-    "cardCode": "JHA1-00707",
-    "codePrefix": "JHA1",
-    "serial": "80604091",
-    "edition": "1ª Edición",
-    "glyph": "罠",
-    "fullCardImage": "/cards/Ofrenda Final.jpeg",
-    "trapSubtype": "normal"
-  },
-  {
     "id": 1015,
     "name": "Sabiduría Manchada",
     "cardType": "effect",
@@ -385,7 +367,7 @@
     "level": 7,
     "atk": 2650,
     "def": 2250,
-    "effect": "«Ofrenda Final» + «Bruja del Bosque Negro». ¡El camino a la victoria es luchar con la cabeza fría!",
+    "effect": "«Bruja del Bosque Negro» + 1 monstruo de OSCURIDAD. ¡El camino a la victoria es luchar con la cabeza fría!",
     "rarity": "",
     "cardCode": "JHA1-01082",
     "codePrefix": "JHA1",
