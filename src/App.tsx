@@ -157,7 +157,7 @@ function loadCardLibrary(): CardLibrary {
     if (!Array.isArray(parsed) || !parsed.every(isSavedCard)) {
       throw new Error('El archivo local de cartas tiene un formato no válido.')
     }
-    const remainingCards = parsed.filter(card => !isOfrendaFinalCard(card))
+    const remainingCards = parsed.filter(card => !isRetiredCard(card))
     if (remainingCards.length !== parsed.length) gameStorage.setItem(CARD_STORAGE_KEY, JSON.stringify(remainingCards))
     return { cards: remainingCards.map(card => ({ ...card, element: normalizeElement(card.element) })), error: '' }
   } catch (error) {
@@ -237,7 +237,7 @@ function defaultRivalImage(index: number) {
 
 function cardFromCloud(entry: CloudCard): Card | null {
   const raw = entry.card_data
-  if (typeof raw.name === 'string' && isOfrendaFinalCard({ name: raw.name })) return null
+  if (isRetiredCard({ id: typeof raw.id === 'number' ? raw.id : undefined, serial: typeof raw.serial === 'string' ? raw.serial : undefined, cardCode: typeof raw.cardCode === 'string' ? raw.cardCode : undefined, savedKey: typeof raw.savedKey === 'string' ? raw.savedKey : undefined })) return null
   if (
     typeof raw.name !== 'string'
     || typeof raw.cardType !== 'string'
@@ -332,8 +332,8 @@ function normalizeCardSearch(value: string) {
   return value.toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 }
 
-function isOfrendaFinalCard(card: { name?: string; savedKey?: string }) {
-  return normalizeCardSearch(card.name ?? '') === 'ofrenda final' || card.savedKey === 'base-created:71878cc9-d1f9-4a93-af69-277800dd03e2'
+function isRetiredCard(card: { id?: number; serial?: string; cardCode?: string; savedKey?: string }) {
+  return card.id === 1014 || card.serial === '80604091' || card.cardCode === 'JHA1-00707' || card.savedKey === 'base-created:71878cc9-d1f9-4a93-af69-277800dd03e2'
 }
 
 export default function App() {
@@ -641,7 +641,6 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   const [fusionInspect, setFusionInspect] = useState<DuelCard | null>(null)
   const [fusionOffset, setFusionOffset] = useState(0)
   const [ascendedMagePicker, setAscendedMagePicker] = useState(false)
-  const [ofrendaSummonOpen, setOfrendaSummonOpen] = useState(false)
   const fusionDrag = useRef<{ y: number; offset: number } | null>(null)
   const [playerTurnNumber, setPlayerTurnNumber] = useState(1)
   const [totalTurnCount, setTotalTurnCount] = useState(1)
@@ -656,7 +655,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     Array.from({ length: Number(gameStorage.getItem('shadow-progress') || 0) }, (_, index) => index),
     'number',
   ))
-  const [starterDeckKeys, setStarterDeckKeys] = useState<string[]>(() => loadStoredList('shadow-starter-deck', CARD_POOL.map(card => `base:${card.id}`).filter(key => key !== 'base:10'), 'string'))
+  const [starterDeckKeys, setStarterDeckKeys] = useState<string[]>(() => loadStoredList('shadow-starter-deck', CARD_POOL.map(card => `base:${card.id}`).filter(key => key !== 'base:10' && key !== 'base:1014' && key !== 'base-created:71878cc9-d1f9-4a93-af69-277800dd03e2'), 'string'))
   const [starterDraft, setStarterDraft] = useState<string[]>([])
   const [starterUseBase, setStarterUseBase] = useState(false)
   const [starterCardSearch, setStarterCardSearch] = useState('')
@@ -700,15 +699,15 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
 
   const baseCards = useMemo(() => [
     ...CARD_POOL.map(card => savedCards.find(saved => saved.savedKey === `base:${card.id}`) ?? card).filter(card => card.destination !== 'library' && card.destination !== 'private'),
-    ...savedCards.filter(card => card.savedKey.startsWith('base-created:') && card.destination !== 'library' && !isOfrendaFinalCard(card)),
+    ...savedCards.filter(card => card.savedKey.startsWith('base-created:') && card.destination !== 'library'),
   ], [savedCards])
-  const customCards = savedCards.filter(card => !isOfrendaFinalCard(card) && card.destination !== 'private' && (card.savedKey !== 'base:10' && card.destination === 'library' || (!card.savedKey.startsWith('base:') && !card.savedKey.startsWith('base-created:'))))
+  const customCards = savedCards.filter(card => !isRetiredCard(card) && card.destination !== 'private' && (card.savedKey !== 'base:10' && card.destination === 'library' || (!card.savedKey.startsWith('base:') && !card.savedKey.startsWith('base-created:'))))
   const cardCatalog = useMemo(() => [
     ...baseCards.map(card => ({ key: card.savedKey ?? `base:${card.id}`, card })),
     ...customCards.map(card => ({ key: card.savedKey.startsWith('base:') || card.savedKey.startsWith('base-created:') ? card.savedKey : `custom:${card.savedKey}`, card })),
     ...cloudInventory.flatMap(entry => {
       const card = cardFromCloud(entry)
-      return card && !isOfrendaFinalCard(card) ? [{ key: `cloud:${entry.id}`, card }] : []
+      return card ? [{ key: `cloud:${entry.id}`, card }] : []
     }),
   ], [baseCards, customCards, cloudInventory])
   const isOwnedCard = (entry: { key: string; card: Card }) => ownedCardCount(entry.card, entry.key) > 0
@@ -1248,7 +1247,6 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   function canActivateCardEffect(card: DuelCard): boolean {
     const name = normalizeCardSearch(card.name).replace(/\s/g, '')
     if (card.cardType === 'spell' && name === 'polimerizacion') return canActivatePolymerization()
-    if (name === 'ofrendafinal') return playerLp > 500
     return true
   }
   function canActivateBackrowNow(card: DuelCard): boolean {
@@ -1339,8 +1337,6 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   function activateBackrow(card: DuelCard, owner: 'player' | 'enemy') {
     if (owner !== 'player' || winner) return
     if (card.cardType === 'spell' && normalizeCardSearch(card.name).replace(/\s/g, '') === 'polimerizacion' && !canActivatePolymerization()) { setLog('No puedes activar Polimerización: no tienes completos los materiales de ninguna carta de Fusión en tu mano o en tu campo.'); return }
-    const isOfrendaFinal = normalizeCardSearch(card.name) === 'ofrenda final'
-    if (isOfrendaFinal && playerLp <= 500) { setLog('Necesitas más de 500 PV para activar Ofrenda Final.'); return }
     if (turn !== 'player' && card.cardType !== 'trap') return
     if (turn === 'player' && phase !== 'Preparación' && phase !== 'Batalla') return
     if (card.cardType === 'spell' && card.faceDown && (card.positionTurn ?? playerTurnNumber) >= playerTurnNumber) {
@@ -1371,18 +1367,6 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
         } else if (card.name === 'Cupula Solar') {
           setPlayerLp(value => Math.min(8000, value + 500))
           setLog('Cúpula Solar restauró 500 LP y fue al cementerio.')
-        } else if (isOfrendaFinal) {
-          setPlayerLp(value => Math.max(0, value - 500))
-          const witchPresent = [...playerField, ...playerGraveyard].some(item => normalizeCardSearch(item.name) === 'bruja del bosque negro')
-          if (witchPresent) {
-            const yasushi = playerDeck.find(item => normalizeCardSearch(item.name) === 'yasushi el caballero del craneo')
-            if (yasushi && playerField.length < 5) {
-              setPlayerDeck(current => current.filter(item => item.boardId !== yasushi.boardId))
-              setPlayerField(current => [...current, { ...yasushi, position: 'attack', faceDown: false, positionTurn: playerTurnNumber }])
-              setLog('Ofrenda Final pagó 500 PV e invocó especialmente a Yasushi el Caballero del Cráneo desde el Deck.')
-            } else setLog('Ofrenda Final pagó 500 PV. No se encontró a Yasushi en el Deck o no hay espacio en el campo.')
-          } else setLog('Ofrenda Final pagó 500 PV. Elige un monstruo de tu mano para Invocarlo de Modo Normal o Colocarlo.')
-          setOfrendaSummonOpen(true)
         } else if (card.name === 'Tormenta del Norte') {
           setEnemyLp(value => Math.max(0, value - 400))
           setLog('Tormenta del Norte infligió 400 puntos y fue al cementerio.')
@@ -1392,14 +1376,6 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       }
     })
   }
-  function resolveOfrendaSummon(position: 'attack' | 'defense', card: DuelCard) {
-    if (!ofrendaSummonOpen || card.cardType === 'fusion' || !isMonsterType(card.cardType) || playerField.length >= 5) return
-    setPlayerHand(current => current.filter(item => item.boardId !== card.boardId))
-    setPlayerField(current => [...current, { ...card, position, faceDown: position === 'defense', positionTurn: playerTurnNumber }])
-    setOfrendaSummonOpen(false)
-    setLog(`Ofrenda Final permitió Invocar/Colocar a ${card.name} en posición de ${position === 'attack' ? 'ataque' : 'defensa boca abajo'}.`)
-  }
-
   function playerAttack(attacker: DuelCard, targetId?: number) {
     if (turn !== 'player' || phase !== 'Batalla' || attacker.position !== 'attack' || attackedCardIds.includes(attacker.boardId)) return
     if (!playerField.some(card => card.boardId === attacker.boardId)) return
@@ -1479,7 +1455,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   }
 
   useEffect(() => {
-    if (turn !== 'enemy' || winner || shuffleEffect || effectReveal || raigekiStrike || ofrendaSummonOpen) return
+    if (turn !== 'enemy' || winner || shuffleEffect || effectReveal || raigekiStrike) return
     const timer = window.setTimeout(() => {
       const nextEnemyHand = [...enemyHand, ...enemyDeck.slice(0, 1)]
       setEnemyDeck(current => current.slice(1))
@@ -2274,15 +2250,6 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
                           <CardView card={card} compact onClick={() => inspectCard(card, key)} />
                           <small>Posees: {ownedCardCount(card, key)} · En tu Deck: {activeDeckKeys.filter(deckKey => deckKey === key).length}</small>
                           <button type="button" onClick={() => setDeckCardPrompt({ card, key, add: true })}>GESTIONAR CARTA</button>
-                          {normalizeCardSearch(card.name) === 'ofrenda final' && (
-                            <button type="button" onClick={() => {
-                              if (!window.confirm('¿Retirar Ofrenda Final de Mis cartas en este navegador?')) return
-                              const blocked = Array.from(new Set([...blockedCardKeys, key]))
-                              gameStorage.setItem('shadow-blocked-cards', JSON.stringify(blocked))
-                              setBlockedCardKeys(blocked)
-                              setActiveDeckKeys(current => current.filter(k => k !== key))
-                            }}>RETIRAR OFRENDA FINAL</button>
-                          )}
                         </article>
                       ))}
                     </div>
@@ -2582,7 +2549,6 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
               onClick={() => chooseHandCard(card)} />)}</div>
             <div className="battle-log"><span>REGISTRO</span><p>{log}</p></div>
           </section>
-          {ofrendaSummonOpen && <div className="summon-overlay"><section className="deck-card-dialog fusion-dialog mage-effect-dialog" role="dialog" aria-modal="true" aria-label="Invocación de Ofrenda Final"><h2>OFRENDA FINAL</h2><p>Elige un monstruo de tu mano para Invocarlo de Modo Normal o Colocarlo sin consumir tu Invocación normal del turno.</p><div className="deck-card-grid">{playerHand.filter(card => isMonsterType(card.cardType) && card.cardType !== 'fusion').map(card => <article className="deck-card-item" key={card.boardId}><CardView card={card} compact /><p>{card.name}</p><button type="button" onClick={() => resolveOfrendaSummon('attack', card)}>INVOCAR</button><button type="button" onClick={() => resolveOfrendaSummon('defense', card)}>COLOCAR</button></article>)}</div><button type="button" onClick={() => setOfrendaSummonOpen(false)}>ATRÁS</button></section></div>}
           {ascendedMagePicker && selectedFieldCard && isAscendedMage(selectedFieldCard) && <div className="summon-overlay" onClick={event => { if (event.target === event.currentTarget) setAscendedMagePicker(false) }}><section className="deck-card-dialog fusion-dialog mage-effect-dialog" role="dialog" aria-modal="true" aria-label="Invocar monstruo con Maga Luminosa-Ascendida"><h2>ELIGE UN MONSTRUO PARA INVOCAR</h2><p>Desde tu Deck o Deck Extra. Solo Guerrero o Lanzador De Conjuros.</p><div className="deck-card-grid">{ascendedMageCandidates.map(card => <article className="deck-card-item" key={card.boardId}><CardView card={card} compact onClick={() => setFusionInspect(card)} /><p>{playerFusion.some(item => item.boardId === card.boardId) ? 'Deck Extra' : 'Deck'}</p><button type="button" onClick={() => summonByAscendedMage(card)}>INVOCAR</button></article>)}</div><button type="button" onClick={() => setAscendedMagePicker(false)}>ATRÁS</button></section></div>}
           {selectedFieldCard && (
             <div className="card-lightbox" onClick={event => {
