@@ -333,7 +333,7 @@ function normalizeCardSearch(value: string) {
 }
 
 function isRetiredCard(card: { id?: number; serial?: string; cardCode?: string; savedKey?: string }) {
-  return card.id === 1014 || card.serial === '80604091' || card.cardCode === 'JHA1-00707' || card.savedKey === 'base-created:71878cc9-d1f9-4a93-af69-277800dd03e2'
+  return card.id === 1014 || card.serial === '80604091' || card.cardCode === 'JHA1-00707' || card.savedKey === 'base-created:71878cc9-d1f9-4a93-af69-277800dd03e2' || card.id === 1022 || card.serial === '02863439'
 }
 
 export default function App() {
@@ -655,14 +655,14 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     Array.from({ length: Number(gameStorage.getItem('shadow-progress') || 0) }, (_, index) => index),
     'number',
   ))
-  const [starterDeckKeys, setStarterDeckKeys] = useState<string[]>(() => loadStoredList('shadow-starter-deck', CARD_POOL.map(card => `base:${card.id}`).filter(key => key !== 'base:10'), 'string').filter(key => key !== 'base:1014' && key !== 'base-created:71878cc9-d1f9-4a93-af69-277800dd03e2'))
+  const [starterDeckKeys, setStarterDeckKeys] = useState<string[]>(() => loadStoredList('shadow-starter-deck', CARD_POOL.map(card => `base:${card.id}`).filter(key => key !== 'base:10'), 'string').filter(key => key !== 'base:1014' && key !== 'base:1022' && key !== 'base-created:71878cc9-d1f9-4a93-af69-277800dd03e2'))
   const [starterDraft, setStarterDraft] = useState<string[]>([])
   const [starterUseBase, setStarterUseBase] = useState(false)
   const [starterCardSearch, setStarterCardSearch] = useState('')
   const [starterCardSort, setStarterCardSort] = useState('name')
   const [editingStarter, setEditingStarter] = useState(false)
   const [starterNotice, setStarterNotice] = useState('')
-  const [activeDeckKeys, setActiveDeckKeys] = useState(() => (playerTestMode ? [] : loadStoredList<string>(DECK_STORAGE_KEY, [], 'string')).filter(key => key !== 'base:10' && key !== 'base:1014' && key !== 'base-created:71878cc9-d1f9-4a93-af69-277800dd03e2'))
+  const [activeDeckKeys, setActiveDeckKeys] = useState(() => (playerTestMode ? [] : loadStoredList<string>(DECK_STORAGE_KEY, [], 'string')).filter(key => key !== 'base:10' && key !== 'base:1014' && key !== 'base:1022' && key !== 'base-created:71878cc9-d1f9-4a93-af69-277800dd03e2'))
   const [blockedCardKeys, setBlockedCardKeys] = useState<string[]>(() => loadStoredList('shadow-blocked-cards', [], 'string'))
   const [libraryTab, setLibraryTab] = useState<'collection' | 'deck' | 'search'>('collection')
   const [cardSearchOpen, setCardSearchOpen] = useState(false)
