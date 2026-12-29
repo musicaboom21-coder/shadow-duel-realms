@@ -1392,19 +1392,19 @@
 @media (prefers-reduced-motion:reduce) { .raigeki-strike svg,.raigeki-impact,.raigeki-strike::after,.enemy-field .board-slot:has(.raigeki-strike) > .card { animation:none; } }
 
 /* Espadas de la Luz Reveladora: acero celestial, empuñadura ornamentada y entrada cinematográfica. */
-.revealing-swords-effect{position:absolute;inset:0 3%;z-index:8;pointer-events:none;overflow:visible;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));column-gap:clamp(5px,1.2vw,18px);align-items:center;justify-items:center;perspective:900px}
+.revealing-swords-effect{position:absolute;inset:-5% -1%;z-index:8;pointer-events:none;overflow:visible;display:flex;justify-content:space-around;align-items:center;perspective:900px}
 .monster-field:has(.revealing-swords-effect){position:relative}
-.light-sword{position:relative;width:12%;height:105%;display:block;justify-self:center;transform-origin:50% 48%;filter:drop-shadow(0 0 12px #fff) drop-shadow(0 0 28px #e4fcff) drop-shadow(0 0 52px #9deaff) drop-shadow(0 0 82px #55baff) drop-shadow(0 0 120px #287dff);animation:sword-ascend 1.15s cubic-bezier(.12,.82,.18,1) both,sword-hover 3.8s ease-in-out 1.15s infinite}
+.light-sword{position:relative;width:12%;height:105%;display:block;transform-origin:50% 48%;filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 14px #a8eaff) drop-shadow(0 0 27px #55aaff);animation:sword-ascend 1.15s cubic-bezier(.12,.82,.18,1) both,sword-hover 3.8s ease-in-out 1.15s infinite}
 .light-sword:nth-child(2){animation-delay:.13s,1.28s}.light-sword:nth-child(3){animation-delay:.26s,1.41s}.light-sword:nth-child(4){animation-delay:.39s,1.54s}.light-sword:nth-child(5){animation-delay:.52s,1.67s}
 .light-sword svg{width:100%;height:100%;overflow:visible}
-.sword-aura{fill:#d8faff;opacity:.95;filter:blur(24px);animation:sword-pulse 1.4s ease-in-out infinite}
-.sword-blade{stroke:#fff;stroke-width:4;filter:drop-shadow(0 0 12px #fff) drop-shadow(0 0 24px #d8faff) drop-shadow(0 0 42px #7bdcff)}
-.sword-rune{filter:drop-shadow(0 0 10px #fff) drop-shadow(0 0 22px #9deaff)}
-.sword-sparkle{position:absolute;left:50%;top:24%;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 14px 8px #fff,0 0 32px 16px #b8f4ff,0 0 58px 25px #58baff;animation:sword-glint 1.8s ease-in-out infinite}
+.sword-aura{fill:#9deaff;opacity:.32;filter:blur(13px);animation:sword-pulse 2.2s ease-in-out infinite}
+.sword-blade{stroke:#fff;stroke-width:3;filter:drop-shadow(0 0 7px #fff)}
+.sword-rune{filter:drop-shadow(0 0 5px #fff)}
+.sword-sparkle{position:absolute;left:50%;top:24%;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 9px 4px #b8f4ff;animation:sword-glint 1.8s ease-in-out infinite}
 .sword-sparkle.second{top:63%;left:34%;animation-delay:-.8s}
 @keyframes sword-ascend{0%{opacity:0;transform:translateY(85%) rotate(-16deg) scale(.35)}55%{opacity:1;transform:translateY(-8%) rotate(5deg) scale(1.12)}78%{transform:translateY(3%) rotate(-2deg) scale(.98)}100%{opacity:1;transform:translateY(0) rotate(0) scale(1)}}
 @keyframes sword-hover{0%,100%{transform:translateY(-2%) rotate(-1.5deg)}50%{transform:translateY(2%) rotate(1.5deg)}}
-@keyframes sword-pulse{0%,100%{opacity:.72}50%{opacity:1}}
+@keyframes sword-pulse{0%,100%{opacity:.2}50%{opacity:.65}}
 @keyframes sword-glint{0%,100%{opacity:.1;transform:scale(.35)}50%{opacity:1;transform:scale(1.8)}}
 @media(prefers-reduced-motion:reduce){.light-sword,.sword-aura,.sword-sparkle{animation:none!important}}
 /* Fusion summon cinematic */
