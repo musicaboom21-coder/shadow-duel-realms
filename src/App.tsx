@@ -2477,8 +2477,8 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
                   <SlotFx card={card} graveyard={enemyGraveyard} />
                   {card && <CardView key={card.boardId} card={card} compact faceDown={card.faceDown} onClick={attackTargeting ? () => selectAttackTarget(card) : card.faceDown ? undefined : () => setSelectedFieldCard(card)} />}
                   {card && raigekiStrike && raigekiTargets.current.includes(card.boardId) && <div className="raigeki-strike" aria-hidden="true">
-                    <svg viewBox="0 0 100 160" preserveAspectRatio="none"><path className="raigeki-bolt" d="M58 -35 L30 40 L52 40 L29 100 L48 91 L39 145 L79 69 L57 74 L75 19 L54 24 L76 -35 Z" /></svg>
-                    <span className="raigeki-impact" />
+                    <svg viewBox="0 0 100 160" preserveAspectRatio="none"><path className="raigeki-bolt" d="M58 -35 L30 40 L52 40 L29 100 L48 91 L39 145 L79 69 L57 74 L75 19 L54 24 L76 -35 Z" /><path className="raigeki-branch" d="M48 35 L15 58 L30 61 L4 91"/><path className="raigeki-branch" d="M57 48 L88 70 L72 75 L98 105"/><path className="raigeki-branch" d="M42 82 L18 105 L34 108 L20 135"/><path className="raigeki-branch" d="M62 90 L83 112 L69 116 L84 143"/></svg>
+                    <span className="raigeki-impact" /><span className="raigeki-shards">{Array.from({ length: 8 }, (_, shard) => <i key={shard} />)}</span>
                   </div>}
                 </div>
               })}
