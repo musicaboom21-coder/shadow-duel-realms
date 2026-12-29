@@ -267,15 +267,20 @@ export async function initializeCloudPlayer(): Promise<{ profile: CloudProfile; 
   return { profile, userId: session.user.id }
 }
 
+function isRetiredCardData(card: Record<string, unknown>) {
+  return card.id === 1014 || card.serial === '80604091' || card.cardCode === 'JHA1-00707'
+}
+
 export async function fetchMarketplace(): Promise<CloudCard[]> {
-  return cloudFetch<CloudCard[]>('/rest/v1/marketplace_cards?select=id,created_by,card_data,image_path,price,is_active,created_at&is_active=eq.true&order=created_at.desc')
+  const cards = await cloudFetch<CloudCard[]>('/rest/v1/marketplace_cards?select=id,created_by,card_data,image_path,price,is_active,created_at&is_active=eq.true&order=created_at.desc')
+  return cards.filter(card => !isRetiredCardData(card.card_data))
 }
 
 export async function fetchPlayerInventory(): Promise<CloudCard[]> {
   const rows = await cloudFetch<Array<{ marketplace_cards: CloudCard | null }>>(
     '/rest/v1/player_inventory?select=marketplace_cards(id,created_by,card_data,image_path,price,is_active,created_at)',
   )
-  return rows.flatMap(row => row.marketplace_cards ? [row.marketplace_cards] : [])
+  return rows.flatMap(row => row.marketplace_cards && !isRetiredCardData(row.marketplace_cards.card_data) ? [row.marketplace_cards] : [])
 }
 
 export async function fetchPlayerDeck(): Promise<string[] | null> {
