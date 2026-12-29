@@ -1396,8 +1396,8 @@
 @keyframes raigeki-rays { 0%,16%{opacity:0;transform:scale(.08) rotate(-18deg)} 28%,48%{opacity:1;transform:scale(1) rotate(0)} 100%{opacity:0;transform:scale(1.5) rotate(18deg)} }
 @keyframes raigeki-ring { 0%,18%{opacity:0;transform:scale(.12)} 28%{opacity:1;transform:scale(.45)} 68%{opacity:.8;transform:scale(1.55)} 100%{opacity:0;transform:scale(2.05)} }
 @keyframes raigeki-shard { 0%{opacity:0;transform:translate(-50%,-50%) rotate(0) scale(.2)} 12%{opacity:1} 100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--rot)) scale(1.1)} }
-.enemy-field .board-slot:has(.raigeki-strike) > .card { animation:raigeki-card-break 1.95s cubic-bezier(.2,.7,.15,1) both; }
-@keyframes raigeki-card-break { 0%,12%{opacity:1;filter:none;transform:scale(1)} 20%{filter:brightness(2.8) saturate(1.7)} 29%{filter:brightness(4) saturate(0);transform:scale(1.035)} 38%{filter:brightness(2.4) saturate(1.5);transform:scale(.98)} 52%{opacity:1;filter:brightness(3.5) saturate(0);clip-path:polygon(0 0,100% 0,100% 100%,0 100%)} 72%{opacity:.75;filter:brightness(2.5) blur(1px);clip-path:polygon(10% 0,88% 8%,100% 78%,68% 100%,0 88%);transform:scale(1.08) rotate(1deg)} 100%{opacity:0;filter:brightness(3) blur(7px);clip-path:polygon(45% 0,60% 12%,100% 45%,70% 100%,20% 85%,0 30%);transform:scale(.72) rotate(-5deg)} }
+.enemy-field .board-slot:has(.raigeki-strike) > .card { animation:raigeki-card-flash 1.05s ease-out both; }
+@keyframes raigeki-card-flash { 0%,12%{opacity:1;transform:scale(1)} 24%{filter:brightness(3.5) saturate(0) drop-shadow(0 0 22px #fff);transform:scale(1.08)} 48%{opacity:.9;filter:brightness(2.4) saturate(0);transform:scale(1.02)} 100%{opacity:0;filter:brightness(2) blur(5px);transform:scale(.88)} }
 @media (prefers-reduced-motion:reduce) { .raigeki-strike svg,.raigeki-impact,.raigeki-strike::before,.raigeki-strike::after,.raigeki-shards i,.enemy-field .board-slot:has(.raigeki-strike) > .card { animation:none; } }
 /* Espadas de la Luz Reveladora: acero celestial, empuñadura ornamentada y entrada cinematográfica. */
 .revealing-swords-effect{position:absolute;inset:-5% -1%;z-index:8;pointer-events:none;overflow:visible;display:flex;justify-content:space-around;align-items:center;perspective:900px}
@@ -2442,13 +2442,29 @@ button.card.original-card:hover { filter: none; }
 }
 
 
-/* Destrucción de cartas: grietas de energía, ruptura en placas y cenizas luminosas. */
-.enemy-field .board-slot:has(.raigeki-strike){isolation:isolate;}
-.enemy-field .board-slot:has(.raigeki-strike)::after{content:"";position:absolute;z-index:12;inset:-12%;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(255,255,255,.98) 0%,rgba(145,230,255,.8) 13%,rgba(72,139,255,.38) 38%,transparent 70%);mix-blend-mode:screen;animation:raigeki-card-impact 3.05s ease-out both;}
-.enemy-field .board-slot:has(.raigeki-strike) .card{overflow:visible!important;backface-visibility:hidden;will-change:transform,opacity,filter,clip-path;}
-.enemy-field .board-slot:has(.raigeki-strike) .card::before{content:"";position:absolute;z-index:15;inset:0;pointer-events:none;opacity:0;background:linear-gradient(132deg,transparent 0 17%,rgba(255,255,255,.98) 17.4% 18%,rgba(80,210,255,.9) 18.4% 18.9%,transparent 19.3% 36%,rgba(255,255,255,.95) 36.4% 37%,transparent 37.4% 54%,rgba(155,231,255,.95) 54.4% 55%,transparent 55.4% 72%,rgba(255,255,255,.9) 72.4% 73%,transparent 73.4%),radial-gradient(circle at 50% 50%,transparent 25%,rgba(255,255,255,.8) 48%,transparent 72%);mix-blend-mode:screen;animation:raigeki-card-cracks 3.05s ease-out both;}
-.enemy-field .board-slot:has(.raigeki-strike) .card::after{content:"";position:absolute;z-index:16;inset:-4%;pointer-events:none;opacity:0;background:repeating-linear-gradient(38deg,transparent 0 13px,rgba(255,255,255,.9) 14px 15px,transparent 16px 27px),repeating-linear-gradient(125deg,transparent 0 19px,rgba(95,210,255,.9) 20px 21px,transparent 22px 34px);mix-blend-mode:screen;filter:drop-shadow(0 0 9px #fff);animation:raigeki-card-fracture 3.05s ease-out both;}
-@keyframes raigeki-card-impact{0%,10%{opacity:0;transform:scale(.45)}17%{opacity:1;transform:scale(1.05)}25%{opacity:.22;transform:scale(1.2)}39%{opacity:.85;transform:scale(.96)}52%{opacity:.3;transform:scale(1.35)}100%{opacity:0;transform:scale(1.65)}}
-@keyframes raigeki-card-cracks{0%,19%{opacity:0;clip-path:inset(0)}28%{opacity:1;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}43%{opacity:1;clip-path:polygon(0 0,42% 0,49% 28%,100% 8%,100% 100%,58% 100%,47% 72%,0 100%)}61%{opacity:.85;clip-path:polygon(0 0,34% 0,48% 35%,100% 0,100% 68%,62% 100%,39% 69%,0 100%)}100%{opacity:0;clip-path:polygon(45% 0,60% 24%,100% 48%,67% 100%,31% 77%,0 32%)}}
-@keyframes raigeki-card-fracture{0%,31%{opacity:0;transform:scale(1)}43%{opacity:.95;transform:scale(1.025)}58%{opacity:1;transform:scale(1.08) rotate(1deg)}75%{opacity:.75;transform:scale(.82) rotate(-4deg)}100%{opacity:0;transform:scale(.3) rotate(13deg)}}
-@keyframes raigeki-card-shatter{0%,9%{opacity:1;filter:none;transform:scale(1);clip-path:inset(0)}16%{filter:brightness(3.5) saturate(0) drop-shadow(0 0 18px #fff);transform:scale(1.05)}25%{filter:brightness(4) saturate(0) drop-shadow(0 0 35px #a5f1ff);transform:scale(.97) rotate(-1deg)}34%{filter:brightness(2.4) sepia(.8) saturate(4) drop-shadow(0 0 22px #ffb34d);transform:scale(1.06) rotate(1.5deg)}44%{opacity:1;clip-path:polygon(0 0,100% 0,100% 100%,0 100%);filter:brightness(3) saturate(0)}58%{opacity:.95;clip-path:polygon(0 0,38% 4%,48% 0,100% 16%,92% 53%,100% 100%,52% 92%,35% 100%,0 80%);transform:scale(1.12) rotate(-3deg);filter:brightness(2.8) blur(.6px) drop-shadow(0 0 24px #70dfff)}74%{opacity:.65;clip-path:polygon(12% 0,44% 16%,62% 0,100% 25%,82% 58%,100% 100%,45% 78%,20% 100%,0 55%);transform:scale(.82) rotate(5deg);filter:brightness(2.2) blur(2px)}100%{opacity:0;clip-path:polygon(48% 0,60% 14%,100% 42%,70% 100%,22% 82%,0 30%);transform:scale(.3) rotate(16deg);filter:brightness(3) blur(9px)}}
+/* Raigeki: la carta se divide en fragmentos visibles que salen despedidos. */
+.raigeki-fragments{position:absolute;z-index:22;inset:0;pointer-events:none;perspective:900px;overflow:visible}
+.raigeki-fragment{position:absolute;inset:0;display:block;animation:raigeki-fragment-flight 1.85s cubic-bezier(.12,.72,.18,1) .62s both;transform-origin:50% 50%;filter:drop-shadow(0 0 7px #fff) drop-shadow(0 0 15px #65cfff)}
+.raigeki-fragment .card{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;margin:0!important;pointer-events:none!important;box-shadow:none!important;border-radius:2px!important}
+.raigeki-fragment:nth-child(1) .card{clip-path:polygon(0 0,36% 0,48% 28%,0 42%)}
+.raigeki-fragment:nth-child(2) .card{clip-path:polygon(36% 0,72% 0,58% 32%,48% 28%)}
+.raigeki-fragment:nth-child(3) .card{clip-path:polygon(72% 0,100% 0,100% 43%,58% 32%)}
+.raigeki-fragment:nth-child(4) .card{clip-path:polygon(0 42%,48% 28%,42% 61%,0 78%)}
+.raigeki-fragment:nth-child(5) .card{clip-path:polygon(48% 28%,58% 32%,100% 43%,100% 70%,58% 61%,42% 61%)}
+.raigeki-fragment:nth-child(6) .card{clip-path:polygon(0 78%,42% 61%,48% 100%,0 100%)}
+.raigeki-fragment:nth-child(7) .card{clip-path:polygon(42% 61%,58% 61%,100% 70%,100% 100%,48% 100%)}
+.raigeki-fragment:nth-child(8) .card{clip-path:polygon(0 0,36% 0,48% 28%,0 42%)}
+.raigeki-fragment:nth-child(9) .card{clip-path:polygon(58% 32%,100% 43%,100% 70%,58% 61%)}
+.raigeki-fragment:nth-child(10) .card{clip-path:polygon(36% 0,72% 0,58% 32%,48% 28%)}
+.raigeki-fragment:nth-child(1){--x:-125%;--y:-85%;--r:-48deg;--s:.8}
+.raigeki-fragment:nth-child(2){--x:-35%;--y:-145%;--r:35deg;--s:1}
+.raigeki-fragment:nth-child(3){--x:115%;--y:-110%;--r:62deg;--s:.82}
+.raigeki-fragment:nth-child(4){--x:-155%;--y:-5%;--r:-75deg;--s:.9}
+.raigeki-fragment:nth-child(5){--x:145%;--y:-10%;--r:78deg;--s:1.05}
+.raigeki-fragment:nth-child(6){--x:-110%;--y:115%;--r:-55deg;--s:.78}
+.raigeki-fragment:nth-child(7){--x:95%;--y:135%;--r:58deg;--s:.92}
+.raigeki-fragment:nth-child(8){--x:-25%;--y:165%;--r:110deg;--s:.7}
+.raigeki-fragment:nth-child(9){--x:155%;--y:65%;--r:125deg;--s:.8}
+.raigeki-fragment:nth-child(10){--x:35%;--y:-175%;--r:-105deg;--s:.75}
+@keyframes raigeki-fragment-flight{0%{opacity:0;transform:translate3d(0,0,0) rotate(0) scale(1)}12%{opacity:1}45%{opacity:1;transform:translate3d(calc(var(--x)*.58),calc(var(--y)*.58),90px) rotate(calc(var(--r)*.65)) scale(var(--s))}100%{opacity:0;transform:translate3d(var(--x),var(--y),180px) rotate(var(--r)) scale(calc(var(--s)*.42));filter:brightness(2.8) blur(2px)}}
+@media (prefers-reduced-motion:reduce){.raigeki-fragment,.enemy-field .board-slot:has(.raigeki-strike)>.card{animation:none}}
