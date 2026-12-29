@@ -61,12 +61,12 @@ for (const filename of files) {
     continue;
   }
 
-  const targetName = \`${card.name} — ${code}.jpeg\`;
+  const targetName = card.name + " — " + code + ".jpeg";
   const sourcePath = path.join(cardsDir, filename);
   const targetPath = path.join(cardsDir, targetName);
 
   if (filename === targetName) {
-    const expectedUrl = \`/cards/${encodeURIComponent(targetName)}\`;
+    const expectedUrl = "/cards/" + encodeURIComponent(targetName);
     if (card.fullCardImage !== expectedUrl) {
       card.fullCardImage = expectedUrl;
       catalogChanged = true;
@@ -96,7 +96,7 @@ for (const filename of files) {
     console.log("RENAMED:", filename, "->", targetName);
   }
 
-  const expectedUrl = \`/cards/${encodeURIComponent(targetName)}\`;
+  const expectedUrl = "/cards/" + encodeURIComponent(targetName);
   if (card.fullCardImage !== expectedUrl) {
     card.fullCardImage = expectedUrl;
     catalogChanged = true;
@@ -104,7 +104,7 @@ for (const filename of files) {
 }
 
 if (catalogChanged) {
-  await fs.writeFile(cardsPath, \`${JSON.stringify(cards, null, 2)}\n\`, "utf8");
+  await fs.writeFile(cardsPath, JSON.stringify(cards, null, 2) + "\n", "utf8");
 }
 
 console.log(JSON.stringify({
