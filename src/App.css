@@ -1384,7 +1384,7 @@
 .raigeki-bolt { fill:#faffff; stroke:#8bdcff; stroke-width:3.5; stroke-linejoin:round; }
 .raigeki-branch { fill:none; stroke:#efffff; stroke-width:5; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 18px #70cfff); animation:raigeki-branch 1.95s ease-out both; }
 .raigeki-branch:nth-of-type(2){animation-delay:.06s}.raigeki-branch:nth-of-type(3){animation-delay:.12s}.raigeki-branch:nth-of-type(4){animation-delay:.18s}
-.raigeki-impact { position:absolute; inset:-28%; border-radius:50%; background:radial-gradient(circle,rgba(255,255,255,1) 0 5%,rgba(215,249,255,.98) 10%,rgba(117,202,255,.82) 23%,rgba(69,116,255,.42) 42%,transparent 72%); filter:blur(2px); animation:raigeki-flash 1.95s ease-out both; }
+.raigeki-impact { position:absolute; inset:-28%; border-radius:50%; background:radial-gradient(circle,rgba(255,255,255,1) 0 5%,rgba(215,249,255,.98) 10%,rgba(117,202,255,.82) 23%,rgba(69,116,255,.42) 42%,transparent 72%); filter:blur(2px); animation:destruccion-de-carta 1.95s ease-out both; }
 .raigeki-strike::before { content:""; position:absolute; z-index:2; inset:-55%; border-radius:50%; background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.95) 0deg 1.2deg,transparent 1.8deg 18deg); mask-image:radial-gradient(circle,transparent 0 17%,#000 19% 24%,transparent 55%); filter:blur(2px) drop-shadow(0 0 14px #8deaff); animation:raigeki-rays 1.95s ease-out both; }
 .raigeki-strike::after { content:""; position:absolute; z-index:3; inset:-15%; border:3px solid rgba(226,250,255,.95); border-radius:50%; box-shadow:0 0 18px #fff,0 0 38px #73caff,inset 0 0 24px #fff; animation:raigeki-ring 1.95s cubic-bezier(.1,.7,.15,1) both; }
 .raigeki-shards { position:absolute; z-index:5; inset:0; }
@@ -1392,7 +1392,7 @@
 .raigeki-shards i:nth-child(1){--dx:-42px;--dy:-38px;--rot:-55deg}.raigeki-shards i:nth-child(2){--dx:4px;--dy:-54px;--rot:22deg}.raigeki-shards i:nth-child(3){--dx:45px;--dy:-28px;--rot:70deg}.raigeki-shards i:nth-child(4){--dx:54px;--dy:15px;--rot:125deg}.raigeki-shards i:nth-child(5){--dx:22px;--dy:48px;--rot:185deg}.raigeki-shards i:nth-child(6){--dx:-28px;--dy:46px;--rot:225deg}.raigeki-shards i:nth-child(7){--dx:-55px;--dy:8px;--rot:275deg}.raigeki-shards i:nth-child(8){--dx:-18px;--dy:-12px;--rot:315deg}
 @keyframes raigeki-bolt { 0%,8%{opacity:0;transform:translateY(-24%) scaleY(.65)} 14%,27%{opacity:1;transform:translateY(0) scaleY(1)} 32%,40%{opacity:.35} 45%,57%{opacity:1;filter:brightness(2.4)} 72%,100%{opacity:0;transform:translateY(5%) scaleY(1.08)} }
 @keyframes raigeki-branch { 0%,12%{opacity:0;stroke-dasharray:0 500;stroke-dashoffset:500} 22%,52%{opacity:1;stroke-dasharray:500 0;stroke-dashoffset:0} 100%{opacity:0} }
-@keyframes raigeki-flash { 0%,12%{opacity:0;transform:scale(.08)} 19%{opacity:1;transform:scale(.62)} 28%{opacity:.9;transform:scale(1.05)} 42%{opacity:.28} 53%{opacity:1;transform:scale(1.22)} 100%{opacity:0;transform:scale(1.55)} }
+@keyframes destruccion-de-carta { 0%,12%{opacity:0;transform:scale(.08)} 19%{opacity:1;transform:scale(.62)} 28%{opacity:.9;transform:scale(1.05)} 42%{opacity:.28} 53%{opacity:1;transform:scale(1.22)} 100%{opacity:0;transform:scale(1.55)} }
 @keyframes raigeki-rays { 0%,16%{opacity:0;transform:scale(.08) rotate(-18deg)} 28%,48%{opacity:1;transform:scale(1) rotate(0)} 100%{opacity:0;transform:scale(1.5) rotate(18deg)} }
 @keyframes raigeki-ring { 0%,18%{opacity:0;transform:scale(.12)} 28%{opacity:1;transform:scale(.45)} 68%{opacity:.8;transform:scale(1.55)} 100%{opacity:0;transform:scale(2.05)} }
 @keyframes raigeki-shard { 0%{opacity:0;transform:translate(-50%,-50%) rotate(0) scale(.2)} 12%{opacity:1} 100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--rot)) scale(1.1)} }
@@ -2468,8 +2468,7 @@ button.card.original-card:hover { filter: none; }
 
 /* Raigeki: destello mágico eléctrico al estilo del anime Yu-Gi-Oh!,
    sin silueta sólida de rayo; conserva el gran resplandor y las ondas originales. */
-.raigeki-main-bolt{display:none!important;}
-.raigeki-flash{
+.destruccion-de-carta{
   position:absolute;z-index:5;inset:-72%;
   display:block;pointer-events:none;mix-blend-mode:screen;
   opacity:0;
@@ -2479,27 +2478,27 @@ button.card.original-card:hover { filter: none; }
   filter:blur(2px) brightness(2.4) drop-shadow(0 0 24px #fff) drop-shadow(0 0 58px #70dcff) drop-shadow(0 0 95px #416cff);
   animation:raigeki-electric-flash 3.1s ease-out both;
 }
-.raigeki-flash::before,
-.raigeki-flash::after{
+.destruccion-de-carta::before,
+.destruccion-de-carta::after{
   content:"";position:absolute;inset:0;border-radius:50%;
   pointer-events:none;
 }
-.raigeki-flash::before{
+.destruccion-de-carta::before{
   background:
     repeating-conic-gradient(from 7deg at 50% 50%,rgba(255,255,255,.98) 0deg 1.2deg,rgba(152,231,255,.72) 1.8deg 2.5deg,transparent 4deg 17deg),
     radial-gradient(circle at center,transparent 0 13%,#fff 15%,rgba(124,220,255,.7) 21%,transparent 49%);
   -webkit-mask-image:radial-gradient(ellipse at center,#000 0 12%,rgba(0,0,0,.88) 25%,transparent 67%);
   mask-image:radial-gradient(ellipse at center,#000 0 12%,rgba(0,0,0,.88) 25%,transparent 67%);
   filter:blur(5px);
-  animation:raigeki-flash-rays 3.1s ease-out both;
+  animation:destruccion-de-carta-rays 3.1s ease-out both;
 }
-.raigeki-flash::after{
+.destruccion-de-carta::after{
   inset:12%;
   background:
     radial-gradient(ellipse at 50% 50%,#fff 0 1.5%,rgba(255,255,255,.95) 3%,rgba(179,241,255,.72) 8%,transparent 32%),
     conic-gradient(from 0deg,transparent 0 7%,rgba(255,255,255,.92) 8%,transparent 10% 22%,rgba(135,224,255,.9) 23%,transparent 25% 43%,rgba(255,255,255,.9) 44%,transparent 46% 64%,rgba(135,224,255,.9) 65%,transparent 67% 84%,rgba(255,255,255,.9) 85%,transparent 88%);
   filter:blur(3px) drop-shadow(0 0 18px #fff);
-  animation:raigeki-flash-corona 3.1s ease-out both;
+  animation:destruccion-de-carta-corona 3.1s ease-out both;
 }
 @keyframes raigeki-electric-flash{
   0%,7%{opacity:0;transform:scale(.08)}
@@ -2511,7 +2510,7 @@ button.card.original-card:hover { filter: none; }
   58%,68%{opacity:.82;transform:scale(1.35)}
   100%{opacity:0;transform:scale(2.05)}
 }
-@keyframes raigeki-flash-rays{
+@keyframes destruccion-de-carta-rays{
   0%,8%{opacity:0;transform:scale(.12) rotate(-18deg)}
   14%{opacity:1;transform:scale(1.1) rotate(0)}
   24%{opacity:.55;transform:scale(1.35) rotate(8deg)}
@@ -2519,7 +2518,7 @@ button.card.original-card:hover { filter: none; }
   58%{opacity:.62;transform:scale(1.55) rotate(12deg)}
   100%{opacity:0;transform:scale(2.1) rotate(25deg)}
 }
-@keyframes raigeki-flash-corona{
+@keyframes destruccion-de-carta-corona{
   0%,10%{opacity:0;transform:scale(.1) rotate(0)}
   16%{opacity:1;transform:scale(1.05) rotate(18deg)}
   28%{opacity:.35;transform:scale(1.35) rotate(45deg)}
@@ -2527,4 +2526,4 @@ button.card.original-card:hover { filter: none; }
   68%{opacity:.5;transform:scale(1.7) rotate(145deg)}
   100%{opacity:0;transform:scale(2.2) rotate(190deg)}
 }
-@media(prefers-reduced-motion:reduce){.raigeki-flash,.raigeki-flash::before,.raigeki-flash::after{animation:none!important;opacity:1;}}
+@media(prefers-reduced-motion:reduce){.destruccion-de-carta,.destruccion-de-carta::before,.destruccion-de-carta::after{animation:none!important;opacity:1;}}
