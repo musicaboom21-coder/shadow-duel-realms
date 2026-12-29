@@ -341,24 +341,6 @@
     "spellSubtype": "normal"
   },
   {
-    "id": 1022,
-    "name": "Reflejo de Demonio 2",
-    "cardType": "normal",
-    "element": "Luz",
-    "race": "Bestia Alada",
-    "level": 4,
-    "atk": 1100,
-    "def": 1400,
-    "effect": "Una bestia pájaro que invocar refuerzos con un espejo de mano.",
-    "rarity": "",
-    "cardCode": "JHA1-01018",
-    "codePrefix": "JHA1",
-    "serial": "02863439",
-    "edition": "1ª Edición",
-    "glyph": "✦",
-    "fullCardImage": "/cards/Reflejo de Demonio 2.jpeg"
-  },
-  {
     "id": 1023,
     "name": "Yasushi el Caballero del Cráneo",
     "cardType": "fusion",
