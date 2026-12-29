@@ -15,7 +15,7 @@
     "serial": "46986414",
     "edition": "1ª Edición",
     "glyph": "✦",
-    "fullCardImage": "/cards/Mago Oscuro .jpeg"
+    "fullCardImage": "/cards/JHA1-00003.jpeg"
   },
   {
     "id": 1002,
@@ -33,7 +33,7 @@
     "serial": "90660762",
     "edition": "1ª Edición",
     "glyph": "✦",
-    "fullCardImage": "/cards/Dragón Meteoro Negro.jpeg"
+    "fullCardImage": "/cards/JHA1-00304.jpeg"
   },
   {
     "id": 1003,
@@ -51,7 +51,7 @@
     "serial": "15025844",
     "edition": "1ª Edición",
     "glyph": "✦",
-    "fullCardImage": "/cards/Duende Místico.jpeg"
+    "fullCardImage": "/cards/JHA1-01031.jpeg"
   },
   {
     "id": 1004,
@@ -68,7 +68,7 @@
     "serial": "16317140",
     "edition": "1ª Edición",
     "glyph": "罠",
-    "fullCardImage": "/cards/Híper Llamarada.jpeg",
+    "fullCardImage": "/cards/JHA1-00198.jpeg",
     "trapSubtype": "normal"
   },
   {
@@ -87,7 +87,7 @@
     "serial": "77456781",
     "edition": "1ª Edición",
     "glyph": "✦",
-    "fullCardImage": "/cards/Adicto Kraken.jpeg"
+    "fullCardImage": "/cards/JHA1-01016.jpeg"
   },
   {
     "id": 1006,
@@ -105,7 +105,7 @@
     "serial": "96851799",
     "edition": "1ª Edición",
     "glyph": "✦",
-    "fullCardImage": "/cards/Alma de Hinotama.jpeg"
+    "fullCardImage": "/cards/JHA1-01017.jpeg"
   },
   {
     "id": 1007,
@@ -123,7 +123,7 @@
     "serial": "78010363",
     "edition": "1ª Edición",
     "glyph": "✦",
-    "fullCardImage": "/cards/Bruja del Bosque Negro.jpeg"
+    "fullCardImage": "/cards/JHA1-01018.jpeg"
   },
   {
     "id": 1008,
@@ -141,7 +141,7 @@
     "serial": "02504891",
     "edition": "1ª Edición",
     "glyph": "✦",
-    "fullCardImage": "/cards/Caballero del Cráneo.jpeg"
+    "fullCardImage": "/cards/JHA1-01083.jpeg"
   },
   {
     "id": 1009,
@@ -159,7 +159,7 @@
     "serial": "42431843",
     "edition": "1ª Edición",
     "glyph": "✦",
-    "fullCardImage": "/cards/Cerebro Antiguo.jpeg"
+    "fullCardImage": "/cards/JHA1-01084.jpeg"
   },
   {
     "id": 1010,
@@ -177,7 +177,7 @@
     "serial": "74677422",
     "edition": "1ª Edición",
     "glyph": "✦",
-    "fullCardImage": "/cards/Dragón Negro de Ojos Rojos.jpeg"
+    "fullCardImage": "/cards/JHA1-00301.jpeg"
   },
   {
     "id": 1011,
@@ -194,7 +194,7 @@
     "serial": "72302403",
     "edition": "1ª Edición",
     "glyph": "魔",
-    "fullCardImage": "/cards/Espadas de la Luz Reveladora.jpeg",
+    "fullCardImage": "/cards/JHA1-00601.jpeg",
     "spellSubtype": "normal"
   },
   {
@@ -213,7 +213,7 @@
     "serial": "S/C",
     "edition": "Edición Exclusiva",
     "glyph": "✦",
-    "fullCardImage": "/cards/Maga Luminosa-Ascendida.jpeg"
+    "fullCardImage": "/cards/JHA1-01104.jpeg"
   },
   {
     "id": 1015,
@@ -231,7 +231,7 @@
     "serial": "2872500",
     "edition": "1ª Edición",
     "glyph": "✦",
-    "fullCardImage": "/cards/Sabiduría Manchada.jpeg"
+    "fullCardImage": "/cards/JHA1-01085.jpeg"
   },
   {
     "id": 1016,
@@ -248,7 +248,7 @@
     "serial": "49328340",
     "edition": "1ª Edición",
     "glyph": "魔",
-    "fullCardImage": "/cards/Golpe de Lanza en Espiral.jpeg"
+    "fullCardImage": "/cards/JHA1-00209.jpeg"
   },
   {
     "id": 1017,
@@ -266,7 +266,7 @@
     "serial": "71625222",
     "edition": "1ª Edición",
     "glyph": "✦",
-    "fullCardImage": "/cards/Mago del Tiempo.jpeg"
+    "fullCardImage": "/cards/JHA1-00017.jpeg"
   },
   {
     "id": 1018,
@@ -284,7 +284,7 @@
     "serial": "88819587",
     "edition": "1ª Edición",
     "glyph": "✦",
-    "fullCardImage": "/cards/Bebé Dragón.jpeg"
+    "fullCardImage": "/cards/JHA1-01038.jpeg"
   },
   {
     "id": 1019,
@@ -302,7 +302,7 @@
     "serial": "41462083",
     "edition": "1ª Edición",
     "glyph": "✦",
-    "fullCardImage": "/cards/Dragón Milenario.jpeg"
+    "fullCardImage": "/cards/JHA1-01037.jpeg"
   },
   {
     "id": 1020,
@@ -319,7 +319,7 @@
     "serial": "24094653",
     "edition": "1ª Edición",
     "glyph": "魔",
-    "fullCardImage": "/cards/Polimerización.jpeg",
+    "fullCardImage": "/cards/JHA1-00607.jpeg",
     "spellSubtype": "normal"
   },
   {
@@ -337,7 +337,7 @@
     "serial": "12580477",
     "edition": "1ª Edición",
     "glyph": "魔",
-    "fullCardImage": "/cards/Raigeki.jpeg",
+    "fullCardImage": "/cards/JHA1-00604.jpeg",
     "spellSubtype": "normal"
   },
   {
@@ -356,7 +356,7 @@
     "serial": "S/C",
     "edition": "Edición Especial",
     "glyph": "✦",
-    "fullCardImage": "/cards/Yasushi el Caballero del Cráneo.jpeg"
+    "fullCardImage": "/cards/JHA1-01082.jpeg"
   },
   {
     "id": 1024,
@@ -374,6 +374,6 @@
     "serial": "91152256",
     "edition": "1ª Edición",
     "glyph": "✦",
-    "fullCardImage": "/cards/Guardián Celta.jpeg"
+    "fullCardImage": "/cards/JHA1-01020.jpeg"
   }
 ]
