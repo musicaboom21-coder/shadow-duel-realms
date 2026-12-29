@@ -7,6 +7,7 @@ import cardCatalogData from '../public/card-catalog.json'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { removeOwnCloudCard, updateOwnCloudCard, awardCloudCoins, buyCloudCard, cloudCardImageUrl, cloudConfigured as cloudAvailable, fetchMarketplace, fetchPlayerDeck, fetchPlayerInventory, initializeCloudPlayer, publishCloudCard, saveCloudDeck, loadSharedGameSettings, saveSharedGameSettings, uploadSharedPresentationImage, signInGameAdministrator, signInGamePlayer, registerGamePlayer, signOutGamePlayer, getGameAdministratorEmail, type CloudCard } from './cloud'
 import './App.css'
+import DuelCinema from './DuelCinema'
 
 // The local test profile has its own save slots; shared game content stays unchanged.
 const playerTestMode = new URLSearchParams(window.location.search).get('player-test') === '1'
@@ -2658,6 +2659,9 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
               </section>
             </div>
           )}
+          {fusionAnimation && <DuelCinema kind="fusion"/>}
+          {effectReveal && <DuelCinema kind="magic"/>}
+          {directAttack && <DuelCinema key={directAttack.id} kind="attack"/>}
           {fusionAnimation && <div className="fusion-cinematic" role="status" aria-live="polite"><strong>¡FUSIÓN!</strong><div className="fusion-cinematic-materials">{fusionAnimation.materials.map(c => <div key={c.boardId} className="fusion-cinematic-material"><CardView card={c} fullSize disabled /></div>)}</div><div className="fusion-cinematic-result"><CardView card={fusionAnimation.target} fullSize disabled /></div></div>}
           {effectReveal && <div className="effect-reveal-overlay" role="status" aria-live="polite">
             <div className="effect-reveal-content"><strong>¡EFECTO ACTIVADO!</strong><CardView card={effectReveal} fullSize disabled /><div className="effect-reveal-description"><b>{effectReveal.name}</b><p>{effectReveal.effect}</p></div></div>
