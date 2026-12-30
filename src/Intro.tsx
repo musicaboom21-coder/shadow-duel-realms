@@ -41,7 +41,15 @@ export default function Intro() {
   const [continuation, setContinuation] = useState(false)
   const [heroes] = useState(readHeroes)
   const [hero, setHero] = useState(() => heroes.find(option => option.name.trim().toLocaleLowerCase() === 'claud') || heroes[0])
-  const [name, setName] = useState(() => heroes.find(option => option.name.trim().toLocaleLowerCase() === 'claud')?.name || heroes[0]?.name || 'Duelista')
+  const [name, setName] = useState(() => {
+    try {
+      const selected = JSON.parse(localStorage.getItem('shadow-hero') || 'null')
+      if (typeof selected?.name === 'string' && selected.name.trim()) return selected.name.trim()
+      const identity = JSON.parse(localStorage.getItem('shadow-player-identity') || 'null')
+      if (typeof identity?.name === 'string' && identity.name.trim()) return identity.name.trim()
+    } catch { /* se utiliza el nombre inicial del duelista */ }
+    return heroes.find(option => option.name.trim().toLocaleLowerCase() === 'claud')?.name || heroes[0]?.name || 'Duelista'
+  })
   const selectableHeroes = heroes.filter(option => option.name.trim().toLocaleLowerCase() === 'claud')
   const [step, setStep] = useState(-1)
   const [typed, setTyped] = useState(0)
