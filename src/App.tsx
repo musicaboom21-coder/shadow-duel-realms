@@ -489,6 +489,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       return { name: typeof p.name === 'string' ? p.name : '', title: typeof p.title === 'string' ? p.title : '', image: typeof p.image === 'string' ? p.image : '' }
     } catch { return { name: '', title: '', image: '' } }
   })
+  useEffect(() => { const updateName = (event: Event) => { const name = (event as CustomEvent<{name?: string}>).detail?.name; if (!name) return; setPlayerIdentity(current => { const next = { ...current, name }; try { localStorage.setItem('shadow-player-identity', JSON.stringify(next)) } catch { /* nombre disponible en memoria */ } return next }) }; window.addEventListener('shadow-player-name-changed', updateName); return () => window.removeEventListener('shadow-player-name-changed', updateName) }, [])
   const [identityNotice, setIdentityNotice] = useState('')
   const [heroDrafts, setHeroDrafts] = useState<Hero[]>(readHeroes)
   const [heroIndex, setHeroIndex] = useState(0)
