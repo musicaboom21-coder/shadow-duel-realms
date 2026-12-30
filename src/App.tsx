@@ -283,15 +283,74 @@ function loadStoredList<T extends string | number>(key: string, fallback: T[], e
   }
 }
 
-function CardView({ card, onClick, compact = false, fullSize = false, faceDown = false, disabled = false, liveStats = false }: { card: DuelCard | Card; onClick?: () => void; compact?: boolean; fullSize?: boolean; faceDown?: boolean; disabled?: boolean; liveStats?: boolean }) {
+function OriginalCardArtwork({ src, atk, def, active }: { src: string; atk: number; def: number; active: boolean }) {
+  const [renderedSrc, setRenderedSrc] = useState('')
+  useEffect(() => {
+    if (!active) { setRenderedSrc(''); return }
+    let cancelled = false
+    const image = new Image()
+    if (/^https?:/i.test(src)) image.crossOrigin = 'anonymous'
+    image.onload = () => {
+      if (cancelled) return
+      const canvas = document.createElement('canvas')
+      canvas.width = image.naturalWidth
+      canvas.height = image.naturalHeight
+      const context = canvas.getContext('2d')
+      if (!context) return
+      context.drawImage(image, 0, 0)
+      const width = canvas.width
+      const height = canvas.height
+      // La franja se toma del pergamino limpio de la propia carta para borrar
+      // únicamente los números impresos, sin añadir una caja ni alterar el archivo.
+      const sourceX = Math.round(width * 0.08)
+      const patchY = Math.round(height * 0.913)
+      const sourceWidth = Math.round(width * 0.45)
+      const patchHeight = Math.round(height * 0.04)
+      const destinationX = Math.round(width * 0.535)
+      const destinationWidth = Math.round(width * 0.39)
+      context.drawImage(image, sourceX, patchY, sourceWidth, patchHeight, destinationX, patchY, destinationWidth, patchHeight)
+      context.save()
+      context.scale(width / 1024, height / 1494)
+      const stats = `ATK/${Math.round(atk)}  DEF/${Math.round(def)}`
+      const maxTextWidth = 382
+      let fontSize = 38
+      context.font = `bold ${fontSize}px Georgia, "Times New Roman", serif`
+      const measured = context.measureText(stats).width
+      if (measured > maxTextWidth) {
+        fontSize = fontSize * maxTextWidth / measured
+        context.font = `bold ${fontSize}px Georgia, "Times New Roman", serif`
+      }
+      context.fillStyle = '#080706'
+      context.textAlign = 'right'
+      context.textBaseline = 'alphabetic'
+      context.fillText(stats, 946, 1417)
+      context.restore()
+      try {
+        const result = canvas.toDataURL('image/png')
+        if (!cancelled) setRenderedSrc(result)
+      } catch {
+        if (!cancelled) setRenderedSrc('')
+      }
+    }
+    image.onerror = () => { if (!cancelled) setRenderedSrc('') }
+    image.src = src
+    return () => { cancelled = true }
+  }, [src, atk, def, active])
+  return <img src={renderedSrc || src} alt="" aria-hidden="true" style={{ display: 'block', width: '100%', height: '100%', objectFit: 'contain' }} />
+}
+
+function CardView({ card, onClick, compact = false, fullSize = false, faceDown = false, disabled = false, liveStats = false, liveAtk, liveDef }: { card: DuelCard | Card; onClick?: () => void; compact?: boolean; fullSize?: boolean; faceDown?: boolean; disabled?: boolean; liveStats?: boolean; liveAtk?: number; liveDef?: number }) {
   if (faceDown) {
     return <button aria-label="Carta boca abajo" className={`card card-back ${compact ? 'compact' : ''}`} disabled={disabled} onClick={onClick} type="button" />
   }
 
   if (card.fullCardImage) {
+    const imageSrc = card.fullCardImage.startsWith("data:") || card.fullCardImage.startsWith("https://") ? card.fullCardImage : (card.fullCardImage.startsWith('/') ? `${import.meta.env.BASE_URL}${card.fullCardImage.slice(1)}` : originalCardAssets[`../${card.fullCardImage}`])
+    const shownAtk = liveAtk ?? card.atk
+    const shownDef = liveDef ?? card.def
+    const replacePrintedStats = liveStats && isMonsterType(card.cardType) && (shownAtk !== card.atk || shownDef !== card.def)
     return <button className={`card original-card ${compact ? 'compact' : ''} ${fullSize ? 'full-size' : ''}`} style={{ padding: 0, overflow: 'hidden', background: 'transparent', border: 0 }} disabled={disabled} onClick={onClick} type="button" aria-label={card.name}>
-      <img src={card.fullCardImage.startsWith("data:") || card.fullCardImage.startsWith("https://") ? card.fullCardImage : (card.fullCardImage.startsWith('/') ? `${import.meta.env.BASE_URL}${card.fullCardImage.slice(1)}` : originalCardAssets[`../${card.fullCardImage}`])} alt={card.name} style={{ display: 'block', width: '100%', height: '100%', objectFit: 'contain' }} />
-      {liveStats && isMonsterType(card.cardType) && <span className="original-card-live-stats">ATQ/{card.atk.toLocaleString()} · DEF/{card.def.toLocaleString()}</span>}
+      <OriginalCardArtwork src={imageSrc} atk={shownAtk} def={shownDef} active={replacePrintedStats} />
     </button>
   }
 
@@ -323,7 +382,7 @@ function CardView({ card, onClick, compact = false, fullSize = false, faceDown =
       <span className="card-description">
         <b>[{isMonster ? card.race || 'Guardián' : typeDescription.toUpperCase()}]</b>
         <span>{card.effect}</span>
-        {isMonster && <em>ATQ/{card.atk} · DEF/{card.def}</em>}
+        {isMonster && <em>ATQ/{liveStats ? (liveAtk ?? card.atk) : card.atk} · DEF/{liveStats ? (liveDef ?? card.def) : card.def}</em>}
       </span>
     </button>
   )
@@ -2545,7 +2604,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
                 const card = enemyField[index]
                 return <div className={`board-slot ${card?.position === 'defense' ? 'defense-slot' : ''} ${card ? 'filled' : ''}`} key={index}>
                   <SlotFx card={card} graveyard={enemyGraveyard} />
-                  {card && <CardView key={card.boardId} card={{ ...card, atk: ascendedMageAttack(card), def: effectiveDefense(card) }} compact liveStats faceDown={card.faceDown} onClick={attackTargeting ? () => selectAttackTarget(card) : card.faceDown ? undefined : () => setSelectedFieldCard(card)} />}
+                  {card && <CardView key={card.boardId} card={card} liveAtk={ascendedMageAttack(card)} liveDef={effectiveDefense(card)} compact liveStats faceDown={card.faceDown} onClick={attackTargeting ? () => selectAttackTarget(card) : card.faceDown ? undefined : () => setSelectedFieldCard(card)} />}
 
                   {card && raigekiStrike && raigekiTargets.current.includes(card.boardId) && <div className="raigeki-strike" aria-hidden="true">
                     <svg className="raigeki-main-bolt" viewBox="0 0 100 160" preserveAspectRatio="none"><path className="raigeki-bolt" d="M58 -35 L30 40 L52 40 L29 100 L48 91 L39 145 L79 69 L57 74 L75 19 L54 24 L76 -35 Z"/><path className="raigeki-bolt-secondary" d="M8 -15 L35 45 L19 48 L52 111 L40 72 L61 75 L38 15 L52 20 L29 -20Z"/><path className="raigeki-bolt-secondary third" d="M91 -20 L65 39 L82 43 L55 105 L69 70 L48 75 L72 14 L57 18 L81 -25Z"/><path className="raigeki-branch" d="M48 35 L15 58 L30 61 L4 91"/><path className="raigeki-branch" d="M57 48 L88 70 L72 75 L98 105"/><path className="raigeki-branch" d="M42 82 L18 105 L34 108 L20 135"/><path className="raigeki-branch" d="M62 90 L83 112 L69 116 L84 143"/></svg>
@@ -2565,7 +2624,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
                   if (card?.faceDown) setFaceDownPreview(card)
                 }}>
                   <SlotFx card={card} graveyard={playerGraveyard} />
-                  {card && <CardView key={card.boardId} card={{ ...card, atk: ascendedMageAttack(card), def: effectiveDefense(card) }} compact liveStats faceDown={card.faceDown} onClick={() => card.faceDown ? setFaceDownPreview(card) : setSelectedFieldCard(card)} />}
+                  {card && <CardView key={card.boardId} card={card} liveAtk={ascendedMageAttack(card)} liveDef={effectiveDefense(card)} compact liveStats faceDown={card.faceDown} onClick={() => card.faceDown ? setFaceDownPreview(card) : setSelectedFieldCard(card)} />}
                 </div>
               })}
             </div>
@@ -2663,7 +2722,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
                   <button type="button" className="card-lightbox-close" onClick={() => setSelectedFieldCard(null)} aria-label="Cerrar carta ampliada">×</button>
                 </div>
                 <div className="inspect-layout">
-                  <CardView card={{ ...selectedFieldCard, atk: ascendedMageAttack(selectedFieldCard), def: effectiveDefense(selectedFieldCard) }} fullSize liveStats />
+                  <CardView card={selectedFieldCard} liveAtk={ascendedMageAttack(selectedFieldCard)} liveDef={effectiveDefense(selectedFieldCard)} fullSize liveStats />
                   <aside className="card-inspector" aria-live="polite">
                     <p className="eyebrow">INFORMACIÓN DE LA CARTA</p>
                     <h2>{selectedFieldCard.name}</h2>
