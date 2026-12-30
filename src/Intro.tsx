@@ -22,7 +22,17 @@ export const DEFAULT_HEROES = [
 
 export type Hero = { name: string; trait: string; color: string; image?: string }
 export function readHeroes(): Hero[] {
-  try { const data = JSON.parse(localStorage.getItem('shadow-heroes') || 'null'); return Array.isArray(data) && data.length >= 4 ? DEFAULT_HEROES.map((h, i) => data[i] || h) : DEFAULT_HEROES } catch { return DEFAULT_HEROES }
+  let heroes: Hero[] = DEFAULT_HEROES
+  try {
+    const data = JSON.parse(localStorage.getItem('shadow-heroes') || 'null')
+    if (Array.isArray(data) && data.length >= 4) heroes = DEFAULT_HEROES.map((h, i) => data[i] || h)
+  } catch { /* se conservan los duelistas iniciales */ }
+  try {
+    const selected = JSON.parse(localStorage.getItem('shadow-hero') || 'null')
+    const playerName = typeof selected?.name === 'string' ? selected.name.trim() : ''
+    if (playerName) heroes = heroes.map((hero, index) => index === 0 ? { ...hero, name: playerName } : hero)
+  } catch { /* se conserva el nombre del duelista */ }
+  return heroes
 }
 
 function read() {
@@ -40,7 +50,7 @@ export default function Intro() {
   const [open, setOpen] = useState(() => new URLSearchParams(window.location.search).get('player-test') !== '1')
   const [continuation, setContinuation] = useState(false)
   const [heroes] = useState(readHeroes)
-  const [hero, setHero] = useState(() => heroes.find(option => option.name.trim().toLocaleLowerCase() === 'claud') || heroes[0])
+  const [hero, setHero] = useState(() => heroes[0])
   const [name, setName] = useState(() => {
     try {
       const selected = JSON.parse(localStorage.getItem('shadow-hero') || 'null')
@@ -48,9 +58,9 @@ export default function Intro() {
       const identity = JSON.parse(localStorage.getItem('shadow-player-identity') || 'null')
       if (typeof identity?.name === 'string' && identity.name.trim()) return identity.name.trim()
     } catch { /* se utiliza el nombre inicial del duelista */ }
-    return heroes.find(option => option.name.trim().toLocaleLowerCase() === 'claud')?.name || heroes[0]?.name || 'Duelista'
+    return heroes[0]?.name || 'Duelista'
   })
-  const selectableHeroes = heroes.filter(option => option.name.trim().toLocaleLowerCase() === 'claud')
+  const selectableHeroes = heroes.slice(0, 1)
   const [step, setStep] = useState(-1)
   const [typed, setTyped] = useState(0)
   const [story, setStory] = useState(readStory)
