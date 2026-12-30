@@ -74,7 +74,7 @@ export default function Intro() {
     : (line?.scene !== 2 && c.id === 'ishizu') || c.id === line?.who)
   const speaker = story.characters.find(c => c.id === line?.who)
   const player = name.trim()
-  const text = line?.text.replace('{nombre}', player) ?? ''
+  const text = line?.text.replace(/\{nombre\}/gi, player).replace(/\bclaud\b/gi, player) ?? ''
 
   useEffect(() => {
     if (typed >= text.length) return
