@@ -2639,7 +2639,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
                 const card = enemyBackrowSlots[index]
                 return <div className={`board-slot ${card ? 'filled' : ''}`} key={index}>
                   <SlotFx card={card} graveyard={enemyGraveyard} />
-                  {card && <CardView key={card.boardId} card={card} compact faceDown={card.faceDown} />}
+                  {card && <CardView key={card.boardId} card={card} compact faceDown={card.faceDown} onClick={!card.faceDown ? () => setSelectedFieldCard(card) : undefined} />}
                 </div>
               })}
             </div>
@@ -2682,7 +2682,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
                   <SlotFx card={card} graveyard={playerGraveyard} />
                   {card && <CardView key={card.boardId} card={card} compact faceDown={card.faceDown} onClick={() => card.faceDown
                     ? setFaceDownPreview(card)
-                    : undefined} />}
+                    : setSelectedFieldCard(card)} />}
                 </div>
               })}
             </div>
