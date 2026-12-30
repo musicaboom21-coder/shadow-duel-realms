@@ -12,7 +12,7 @@ const media = (n: number) => Object.entries(MEDIA).find(([path]) => path.include
 
 
 export const DEFAULT_HEROES = [
-  { name: 'Alex', trait: 'Decidido y bromista', color: '#f08a24' },
+  { name: 'CLAUD', trait: 'Decidido', color: '#f08a24' },
   { name: 'Dana', trait: 'Calculadora', color: '#35cfff' },
   { name: 'Leo', trait: 'Desconfiado', color: '#5ee6a0' },
   { name: 'Mía', trait: 'Valiente e impulsiva', color: '#ff5c8a' },
@@ -40,8 +40,9 @@ export default function Intro() {
   const [open, setOpen] = useState(() => new URLSearchParams(window.location.search).get('player-test') !== '1')
   const [continuation, setContinuation] = useState(false)
   const [heroes] = useState(readHeroes)
-  const [hero, setHero] = useState(heroes[0])
-  const [name, setName] = useState(heroes[0]?.name || 'Duelista')
+  const [hero, setHero] = useState(() => heroes.find(option => option.name.trim().toLocaleLowerCase() === 'claud') || heroes[0])
+  const [name, setName] = useState(() => heroes.find(option => option.name.trim().toLocaleLowerCase() === 'claud')?.name || heroes[0]?.name || 'Duelista')
+  const selectableHeroes = heroes.filter(option => option.name.trim().toLocaleLowerCase() === 'claud')
   const [step, setStep] = useState(-1)
   const [typed, setTyped] = useState(0)
   const [story, setStory] = useState(readStory)
@@ -78,7 +79,7 @@ export default function Intro() {
 
   if (step < 0 && !continuation) return <div className="intro intro-select">
     <h1>Elige tu duelista</h1>
-    <div className="intro-heroes">{heroes.map((option, index) => <button type="button" key={index} aria-pressed={option === hero} style={{ '--c': option.color } as CSSProperties} onClick={() => { setHero(option); if (!name.trim() || heroes.some(item => item.name === name)) setName(option.name) }}>
+    <div className="intro-heroes">{selectableHeroes.map((option, index) => <button type="button" key={index} aria-pressed={option === hero} style={{ '--c': option.color } as CSSProperties} onClick={() => { setHero(option); if (!name.trim() || heroes.some(item => item.name === name)) setName(option.name) }}>
       {option.image ? <img src={option.image} alt={option.name} className="intro-hero-image" /> : <Figure color={option.color} />}<strong>{option.name}</strong><small>{option.trait}</small></button>)}</div>
     <label>Tu nombre <input value={name} maxLength={16} placeholder="Escribe tu nombre" onChange={event => setName(event.target.value)} /></label>
     <button type="button" className="intro-go" onClick={() => { if (!name.trim()) setName(hero.name); setStep(0) }}>Comenzar historia</button>
