@@ -486,10 +486,32 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   const [playerIdentity, setPlayerIdentity] = useState(() => {
     try {
       const p = JSON.parse(localStorage.getItem('shadow-player-identity') || '{}')
-      return { name: typeof p.name === 'string' ? p.name : '', title: typeof p.title === 'string' ? p.title : '', image: typeof p.image === 'string' ? p.image : '' }
+      const selected = JSON.parse(localStorage.getItem('shadow-hero') || 'null')
+      const selectedName = typeof selected?.name === 'string' ? selected.name.trim() : ''
+      return { name: selectedName || (typeof p.name === 'string' ? p.name : ''), title: typeof p.title === 'string' ? p.title : '', image: typeof p.image === 'string' ? p.image : '' }
     } catch { return { name: '', title: '', image: '' } }
   })
-  useEffect(() => { const updateName = (event: Event) => { const name = (event as CustomEvent<{name?: string}>).detail?.name; if (!name) return; setPlayerIdentity(current => { const next = { ...current, name }; try { localStorage.setItem('shadow-player-identity', JSON.stringify(next)) } catch { /* nombre disponible en memoria */ } return next }) }; window.addEventListener('shadow-player-name-changed', updateName); return () => window.removeEventListener('shadow-player-name-changed', updateName) }, [])
+  useEffect(() => {
+    const applyName = (value?: string) => {
+      let chosenName = typeof value === 'string' ? value.trim() : ''
+      if (!chosenName) {
+        try {
+          const selected = JSON.parse(localStorage.getItem('shadow-hero') || 'null')
+          chosenName = typeof selected?.name === 'string' ? selected.name.trim() : ''
+        } catch { /* se conserva el nombre actual */ }
+      }
+      if (!chosenName) return
+      setPlayerIdentity(current => {
+        const next = { ...current, name: chosenName }
+        try { localStorage.setItem('shadow-player-identity', JSON.stringify(next)) } catch { /* nombre disponible en memoria */ }
+        return next
+      })
+    }
+    applyName()
+    const updateName = (event: Event) => applyName((event as CustomEvent<{name?: string}>).detail?.name)
+    window.addEventListener('shadow-player-name-changed', updateName)
+    return () => window.removeEventListener('shadow-player-name-changed', updateName)
+  }, [])
   const [identityNotice, setIdentityNotice] = useState('')
   const [heroDrafts, setHeroDrafts] = useState<Hero[]>(readHeroes)
   const [heroIndex, setHeroIndex] = useState(0)
