@@ -2588,3 +2588,42 @@ button.card.original-card { position: relative; }
 .special-summon-cinematic b{position:absolute;top:calc(50% + min(19vw, 27vh, 145px));left:0;width:100%;text-align:center}
 @keyframes special-centered-rise{0%{transform:translate(-50%,-35%) scale(.6);opacity:0}25%,80%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-50%) scale(1.12);opacity:0}}
 @media(prefers-reduced-motion:reduce){.special-summon-card{animation:none}}
+
+/* Definitive layout for special summon: one centered vertical composition */
+.special-choice-overlay{
+  position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;
+  box-sizing:border-box;padding:20px;background:rgba(5,4,20,.88);
+}
+.special-choice-panel{
+  box-sizing:border-box;width:min(390px,calc(100vw - 32px));max-height:calc(100dvh - 32px);
+  overflow-y:auto;padding:22px 24px;display:flex;flex-direction:column;align-items:center;
+  justify-content:flex-start;gap:10px;text-align:center;
+}
+.special-choice-panel>strong,.special-choice-panel>p{display:block;width:100%;margin:0;text-align:center}
+.special-choice-card{display:flex;align-items:center;justify-content:center;width:min(190px,55vw);height:auto;margin:4px auto 2px;flex:0 0 auto}
+.special-choice-card>*{max-width:100%;margin-inline:auto}
+.special-choice-panel button{display:flex;align-items:center;justify-content:center;width:min(220px,100%);min-height:42px;margin:2px auto;text-align:center}
+.special-summon-cinematic{
+  position:fixed;inset:0;z-index:1000;box-sizing:border-box;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:12px;padding:24px;overflow:hidden;
+  text-align:center;pointer-events:none;
+}
+.special-summon-cinematic .special-summon-ring{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
+.special-summon-cinematic strong,.special-summon-cinematic b{position:relative;inset:auto;display:block;width:100%;text-align:center}
+.special-summon-card{
+  position:relative;left:auto;top:auto;z-index:2;display:flex;align-items:center;justify-content:center;
+  width:min(210px,48vw,42vh);max-height:52vh;margin:0 auto;transform:none;
+  filter:drop-shadow(0 0 24px #d3a1ff);animation:special-card-rise-clean 3.5s both;
+}
+.special-summon-card>*{max-width:100%;margin-inline:auto}
+@keyframes special-card-rise-clean{
+  0%{transform:translateY(35px) scale(.72);opacity:0}
+  22%,82%{transform:translateY(0) scale(1);opacity:1}
+  100%{transform:translateY(-12px) scale(1.04);opacity:0}
+}
+@media(max-height:650px){
+  .special-choice-panel{padding:12px 18px;gap:6px}
+  .special-choice-card{width:min(135px,32vw,27vh)}
+  .special-summon-card{width:min(155px,35vw,38vh);max-height:42vh}
+  .special-summon-cinematic{gap:7px}
+}
