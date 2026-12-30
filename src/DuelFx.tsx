@@ -50,12 +50,15 @@ export function CountingLp({ value }: { value: number }) {
 // Temblor al recibir daño y reacciones del compañero.
 export function DuelReactions({ playerLp, enemyLp, winner }: { playerLp: number; enemyLp: number; winner: string | null }) {
   const last = useRef({ playerLp, enemyLp })
+  const [lifeBoost, setLifeBoost] = useState<{ side: 'player' | 'enemy'; amount: number; beat: number } | null>(null)
   const [reaction, setReaction] = useState<{ mood: Mood; beat: number }>({ mood: 'idle', beat: 0 })
   useEffect(() => {
     const before = last.current
     last.current = { playerLp, enemyLp }
+    if (playerLp > before.playerLp) setLifeBoost({ side: 'player', amount: playerLp - before.playerLp, beat: Date.now() })
+    else if (enemyLp > before.enemyLp) setLifeBoost({ side: 'enemy', amount: enemyLp - before.enemyLp, beat: Date.now() })
     const hurt = playerLp < before.playerLp
-    const happy = enemyLp < before.enemyLp || (playerLp > before.playerLp && playerLp !== 8000)
+    const happy = enemyLp < before.enemyLp || playerLp > before.playerLp || enemyLp > before.enemyLp
     if (hurt || enemyLp < before.enemyLp) {
       document.querySelector('.duel-board')?.animate(
         [{ translate: '0' }, { translate: '-9px 3px' }, { translate: '8px -3px' }, { translate: '-4px 1px' }, { translate: '0' }],
@@ -64,5 +67,18 @@ export function DuelReactions({ playerLp, enemyLp, winner }: { playerLp: number;
     if (hurt || happy) setReaction(r => ({ mood: hurt ? 'hurt' : 'happy', beat: r.beat + 1 }))
   }, [playerLp, enemyLp])
   const mood: Mood = winner === 'player' ? 'win' : winner === 'enemy' ? 'lose' : reaction.mood
-  return <Suspense fallback={null}><Companion3D mood={mood} beat={reaction.beat} /></Suspense>
+  useEffect(() => {
+    if (!lifeBoost) return
+    const timer = window.setTimeout(() => setLifeBoost(null), 2600)
+    return () => window.clearTimeout(timer)
+  }, [lifeBoost])
+  return <>
+    {lifeBoost && <div key={lifeBoost.beat} className={`life-restore-fx life-restore-${lifeBoost.side}`} aria-live="polite">
+      <div className="life-restore-halo" aria-hidden="true" />
+      <div className="life-restore-runes" aria-hidden="true">{Array.from({ length: 18 }, (_, index) => <i key={index} style={{ '--rune-index': index } as CSSProperties} />)}</div>
+      <div className="life-restore-copy"><span>✧ ENERGÍA VITAL ✧</span><strong>+{lifeBoost.amount.toLocaleString()} LP</strong><small>¡PUNTOS DE VIDA RESTAURADOS!</small></div>
+      <div className="life-restore-wave" aria-hidden="true" />
+    </div>}
+    <Suspense fallback={null}><Companion3D mood={mood} beat={reaction.beat} /></Suspense>
+  </>
 }
