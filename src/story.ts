@@ -25,7 +25,7 @@ export const SCRIPT: Line[] = [
   h(3, 'Está bien. Ahora sí me interesa. Acepto tu duelo.'),
   n(4, 'Sonríes mientras preparas tu disco de duelo. Ishizu hace lo mismo.'),
   i(4, 'Que las cartas revelen la verdad de tu corazón.', { fx: 'flash' }),
-  n(4, '¡DUELO!', { fx: 'flash', lp: 8000 }),
+  n(4, '¡DUELO!', { fx: 'flash' }),
   h(4, '¡Mago Oscuro, adelante!'),
   n(4, 'Una energía mágica se eleva sobre el campo de duelo.', { fx: 'flash' }),
   i(4, 'Tu vínculo con esa carta es más fuerte de lo que imaginaba.'),
