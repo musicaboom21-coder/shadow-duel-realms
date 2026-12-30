@@ -2572,3 +2572,6 @@ button.card.original-card { position: relative; }
 @keyframes special-arrive{0%,100%{opacity:0}12%,85%{opacity:1}}
 @keyframes special-card-rise{0%{transform:translateY(65px) scale(.6);opacity:0}25%,80%{transform:translateY(0) scale(1);opacity:1}100%{transform:scale(1.12);opacity:0}}
 @media(prefers-reduced-motion:reduce){.special-summon-ring,.special-summon-card,.special-summon-cinematic{animation:none}}
+
+.special-choice-panel{max-height:90vh;overflow:auto}
+.special-choice-card{width:min(180px,35vw,30vh);margin:12px auto;filter:drop-shadow(0 0 12px #b992ff)}
