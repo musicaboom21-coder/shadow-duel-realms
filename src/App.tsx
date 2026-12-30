@@ -1373,8 +1373,6 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       setEnemyField(current => current.map(bonus))
       setLog(target.name + ' gana 700 ATQ hasta el final de este turno.')
     } else {
-      const atk = effect === 'legendary' ? 300 : 800
-      const def = effect === 'legendary' ? 300 : 0
       setPlayerBackrow(current => [...current.filter(item => item.boardId !== card.boardId), { ...card, faceDown: false, equippedTo: target.boardId }])
       setLog(effect === 'legendary' ? 'Espada Legendaria equipa a ' + target.name + ': gana 300 ATQ y 300 DEF.' : 'Hoja de Rayos equipa a ' + target.name + ': gana 800 ATQ. Los monstruos de AGUA pierden 500 ATQ mientras permanezca equipada.')
     }
