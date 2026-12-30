@@ -2488,7 +2488,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
           <aside className="player-sidebar">
             <div className="player-duel-profile">
               <div className="player-avatar" aria-label="Avatar del jugador">♙</div>
-              <span>DUELISTA · JUGADOR</span><b>{JSON.parse(localStorage.getItem('shadow-hero') ?? '{}').name || 'Tu duelista'}</b>
+              <span>DUELISTA · JUGADOR</span><b>{playerIdentity.name.trim() || 'Tu duelista'}</b>
               <div className="rival-duel-stats"><strong>{playerLp.toLocaleString()} LP</strong><div className="life-bar"><i style={{ width: `${playerLp / 80}%` }} /></div><span>MANO: {playerHand.length} CARTAS</span><span>MAZO: {playerDeck.length} CARTAS</span><div className="grave-pile"><b>CEMENTERIO</b><span>{playerGraveyard.length} cartas</span><small>{playerGraveyard.slice(-2).map(card => card.name).join(' · ') || 'Vacío'}</small></div></div>
             </div>
             <div className="duel-deck-stack" aria-label="Tu mazo"><span>MAZO</span><div className="card card-back" /></div>
@@ -2649,7 +2649,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
             <strong>{directAttack.direct ? '¡ATAQUE DIRECTO!' : '¡DAÑO DE COMBATE!'}</strong>
             <div className="direct-attack-card"><CardView card={directAttack.card} compact /></div>
           </div>}
-          {winner && victoryIntro && <div className="victory-intro" role="status"><div><strong>{(winner === 'enemy' ? rivals[stage].enemy : 'JUGADOR').toUpperCase()}</strong><span>GANA EL DUELO</span></div></div>}
+          {winner && victoryIntro && <div className="victory-intro" role="status"><div><strong>{(winner === 'enemy' ? rivals[stage].enemy : (playerIdentity.name.trim() || 'JUGADOR')).toLocaleUpperCase('es')}</strong><span>GANA EL DUELO</span></div></div>}
           {winner && !victoryIntro && (
             <div className="result-overlay"><div className="result-card">
               <span>{winner === 'player' ? 'VICTORIA' : 'DERROTA'}</span>
