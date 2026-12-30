@@ -1570,7 +1570,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
         } else if (normalizeCardSearch(card.name).replace(/\s/g, '') === 'olladelacodicia') {
           resolvePotOfGreed(card)
         } else if (card.name === 'Cupula Solar') {
-          setPlayerLp(value => Math.min(8000, value + 500))
+          setPlayerLp(value => value + 500)
           setLog('Cúpula Solar restauró 500 LP y fue al cementerio.')
         } else if (card.name === 'Tormenta del Norte') {
           setEnemyLp(value => Math.max(0, value - 400))
