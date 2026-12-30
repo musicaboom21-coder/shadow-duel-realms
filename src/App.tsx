@@ -1218,8 +1218,13 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   const fusionCandidates = [...playerHand, ...playerField, ...playerBackrow]
   const isAscendedMage = (card: Card) => normalizeCardSearch(card.name) === 'maga luminosa ascendida'
   const effectMonsterCount = playerField.concat(enemyField, playerGraveyard, enemyGraveyard).filter(card => card.cardType === 'effect').length
-  const effectiveAttack = (card: DuelCard) => Math.max(0, card.atk + (card.atkModifier ?? 0) + (card.temporaryAtkBonus ?? 0) - (card.element === 'Agua' && playerBackrow.concat(enemyBackrow).some(item => normalizeCardSearch(item.name).replace(/\s/g, '') === 'hojaderayos' && !item.faceDown) ? 500 : 0))
-  const effectiveDefense = (card: DuelCard) => card.def + (card.defModifier ?? 0)
+  const activeEquipments = playerBackrow.concat(enemyBackrow).filter(item => item.equippedTo !== undefined && !item.faceDown)
+  const effectiveAttack = (card: DuelCard) => {
+    const equipmentBonus = activeEquipments.filter(item => item.equippedTo === card.boardId).reduce((sum, item) => sum + (normalizeCardSearch(item.name).replace(/\s/g, '') === 'espadalegendaria' ? 300 : normalizeCardSearch(item.name).replace(/\s/g, '') === 'hojaderayos' ? 800 : 0), 0)
+    const waterPenalty = card.element === 'Agua' && activeEquipments.some(item => normalizeCardSearch(item.name).replace(/\s/g, '') === 'hojaderayos') ? 500 : 0
+    return Math.max(0, card.atk + (card.atkModifier ?? 0) + (card.temporaryAtkBonus ?? 0) + equipmentBonus - waterPenalty)
+  }
+  const effectiveDefense = (card: DuelCard) => card.def + (activeEquipments.some(item => item.equippedTo === card.boardId && normalizeCardSearch(item.name).replace(/\s/g, '') === 'espadalegendaria') ? 300 : 0)
   const ascendedMageAttack = (card: DuelCard) => effectiveAttack(card) + (isAscendedMage(card) ? effectMonsterCount * 100 : 0)
   const ascendedMageCandidates = [...playerDeck, ...playerFusion].filter(card => ['guerrero', 'lanzador de conjuros'].includes(normalizeCardSearch(card.race || '')))
   function summonByAscendedMage(card: DuelCard) {
@@ -1314,6 +1319,20 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     setLog('Espadas de la Luz Reveladora permanece en el campo y bloquea los ataques del adversario.')
   }
 
+  useEffect(() => {
+    const activeIds = new Set(playerField.concat(enemyField).map(monster => monster.boardId))
+    const expiredPlayer = playerBackrow.filter(item => item.equippedTo !== undefined && !activeIds.has(item.equippedTo))
+    const expiredEnemy = enemyBackrow.filter(item => item.equippedTo !== undefined && !activeIds.has(item.equippedTo))
+    if (expiredPlayer.length) {
+      setPlayerBackrow(current => current.filter(item => !expiredPlayer.some(expired => expired.boardId === item.boardId)))
+      setPlayerGraveyard(current => [...current, ...expiredPlayer])
+    }
+    if (expiredEnemy.length) {
+      setEnemyBackrow(current => current.filter(item => !expiredEnemy.some(expired => expired.boardId === item.boardId)))
+      setEnemyGraveyard(current => [...current, ...expiredEnemy])
+    }
+  }, [playerField, enemyField, playerBackrow, enemyBackrow])
+
   function activateResolvedSpell(card: DuelCard) {
     const name = normalizeCardSearch(card.name).replace(/\s/g, '')
     if (name === 'medicinaroja') {
@@ -1356,9 +1375,6 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     } else {
       const atk = effect === 'legendary' ? 300 : 800
       const def = effect === 'legendary' ? 300 : 0
-      const equip = (monster: DuelCard) => monster.boardId === target.boardId ? { ...monster, atkModifier: (monster.atkModifier ?? 0) + atk, defModifier: (monster.defModifier ?? 0) + def } : monster
-      setPlayerField(current => current.map(equip))
-      setEnemyField(current => current.map(equip))
       setPlayerBackrow(current => [...current.filter(item => item.boardId !== card.boardId), { ...card, faceDown: false, equippedTo: target.boardId }])
       setLog(effect === 'legendary' ? 'Espada Legendaria equipa a ' + target.name + ': gana 300 ATQ y 300 DEF.' : 'Hoja de Rayos equipa a ' + target.name + ': gana 800 ATQ. Los monstruos de AGUA pierden 500 ATQ mientras permanezca equipada.')
     }
@@ -1474,7 +1490,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     const attackerPower = ascendedMageAttack(attacker)
     const attack = attacker.element === 'Luz' && defender.element === 'Oscuridad' ? attackerPower + 300 : attackerPower
     const defenderPosition = defender.position ?? 'attack'
-    const defense = defenderPosition === 'attack' ? defender.atk : defender.def
+    const defense = defenderPosition === 'attack' ? ascendedMageAttack(defender) : effectiveDefense(defender)
     if (attack > defense) {
       setEnemyField(current => current.filter(card => card.boardId !== defender.boardId))
       setEnemyGraveyard(current => [...current, defender])
@@ -1547,7 +1563,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       const nextPlayerGraveyard = [...playerGraveyard]
       // Evaluate the board before choosing a summon and combat targets.
       const power = (card: DuelCard) => Math.max(card.atk, card.def)
-      const threat = (card: DuelCard) => card.faceDown ? 1500 : card.position === 'defense' ? card.def : card.atk
+      const threat = (card: DuelCard) => card.faceDown ? 1500 : card.position === 'defense' ? effectiveDefense(card) : ascendedMageAttack(card)
       const strongest = Math.max(0, ...nextPlayerField.map(threat))
       const candidates = nextEnemyHand.filter(card => isMonsterType(card.cardType) && card.cardType !== 'fusion')
       const summonScore = (card: DuelCard) => {
@@ -1619,7 +1635,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
         const best = targets[0]
         if (!best || best.score < 0) continue
         const defender = best.card
-        const defense = defender.position === 'defense' ? defender.def : defender.atk
+        const defense = defender.position === 'defense' ? effectiveDefense(defender) : ascendedMageAttack(defender)
         const removeAttacker = () => {
           const i = nextEnemyField.findIndex(card => card.boardId === attacker.boardId)
           if (i >= 0) nextEnemyField.splice(i, 1)
