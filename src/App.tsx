@@ -283,7 +283,7 @@ function loadStoredList<T extends string | number>(key: string, fallback: T[], e
   }
 }
 
-function CardView({ card, onClick, compact = false, fullSize = false, faceDown = false, disabled = false }: { card: DuelCard | Card; onClick?: () => void; compact?: boolean; fullSize?: boolean; faceDown?: boolean; disabled?: boolean }) {
+function CardView({ card, onClick, compact = false, fullSize = false, faceDown = false, disabled = false, liveStats = false }: { card: DuelCard | Card; onClick?: () => void; compact?: boolean; fullSize?: boolean; faceDown?: boolean; disabled?: boolean; liveStats?: boolean }) {
   if (faceDown) {
     return <button aria-label="Carta boca abajo" className={`card card-back ${compact ? 'compact' : ''}`} disabled={disabled} onClick={onClick} type="button" />
   }
@@ -291,6 +291,7 @@ function CardView({ card, onClick, compact = false, fullSize = false, faceDown =
   if (card.fullCardImage) {
     return <button className={`card original-card ${compact ? 'compact' : ''} ${fullSize ? 'full-size' : ''}`} style={{ padding: 0, overflow: 'hidden', background: 'transparent', border: 0 }} disabled={disabled} onClick={onClick} type="button" aria-label={card.name}>
       <img src={card.fullCardImage.startsWith("data:") || card.fullCardImage.startsWith("https://") ? card.fullCardImage : (card.fullCardImage.startsWith('/') ? `${import.meta.env.BASE_URL}${card.fullCardImage.slice(1)}` : originalCardAssets[`../${card.fullCardImage}`])} alt={card.name} style={{ display: 'block', width: '100%', height: '100%', objectFit: 'contain' }} />
+      {liveStats && isMonsterType(card.cardType) && <span className="original-card-live-stats">ATQ/{card.atk.toLocaleString()} · DEF/{card.def.toLocaleString()}</span>}
     </button>
   }
 
@@ -1004,6 +1005,13 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     const timer = window.setTimeout(() => setVictoryIntro(false), 6000)
     return () => window.clearTimeout(timer)
   }, [winner, screen])
+
+  useEffect(() => {
+    if (!selectedFieldCard) return
+    const current = playerField.find(card => card.boardId === selectedFieldCard.boardId)
+      ?? enemyField.find(card => card.boardId === selectedFieldCard.boardId)
+    if (current && current !== selectedFieldCard) setSelectedFieldCard(current)
+  }, [playerField, enemyField, selectedFieldCard])
 
   useEffect(() => {
     if (!selectedCard) return
@@ -2537,7 +2545,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
                 const card = enemyField[index]
                 return <div className={`board-slot ${card?.position === 'defense' ? 'defense-slot' : ''} ${card ? 'filled' : ''}`} key={index}>
                   <SlotFx card={card} graveyard={enemyGraveyard} />
-                  {card && <CardView key={card.boardId} card={card} compact faceDown={card.faceDown} onClick={attackTargeting ? () => selectAttackTarget(card) : card.faceDown ? undefined : () => setSelectedFieldCard(card)} />}
+                  {card && <CardView key={card.boardId} card={{ ...card, atk: ascendedMageAttack(card), def: effectiveDefense(card) }} compact liveStats faceDown={card.faceDown} onClick={attackTargeting ? () => selectAttackTarget(card) : card.faceDown ? undefined : () => setSelectedFieldCard(card)} />}
 
                   {card && raigekiStrike && raigekiTargets.current.includes(card.boardId) && <div className="raigeki-strike" aria-hidden="true">
                     <svg className="raigeki-main-bolt" viewBox="0 0 100 160" preserveAspectRatio="none"><path className="raigeki-bolt" d="M58 -35 L30 40 L52 40 L29 100 L48 91 L39 145 L79 69 L57 74 L75 19 L54 24 L76 -35 Z"/><path className="raigeki-bolt-secondary" d="M8 -15 L35 45 L19 48 L52 111 L40 72 L61 75 L38 15 L52 20 L29 -20Z"/><path className="raigeki-bolt-secondary third" d="M91 -20 L65 39 L82 43 L55 105 L69 70 L48 75 L72 14 L57 18 L81 -25Z"/><path className="raigeki-branch" d="M48 35 L15 58 L30 61 L4 91"/><path className="raigeki-branch" d="M57 48 L88 70 L72 75 L98 105"/><path className="raigeki-branch" d="M42 82 L18 105 L34 108 L20 135"/><path className="raigeki-branch" d="M62 90 L83 112 L69 116 L84 143"/></svg>
@@ -2557,7 +2565,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
                   if (card?.faceDown) setFaceDownPreview(card)
                 }}>
                   <SlotFx card={card} graveyard={playerGraveyard} />
-                  {card && <CardView key={card.boardId} card={card} compact faceDown={card.faceDown} onClick={() => card.faceDown ? setFaceDownPreview(card) : setSelectedFieldCard(card)} />}
+                  {card && <CardView key={card.boardId} card={{ ...card, atk: ascendedMageAttack(card), def: effectiveDefense(card) }} compact liveStats faceDown={card.faceDown} onClick={() => card.faceDown ? setFaceDownPreview(card) : setSelectedFieldCard(card)} />}
                 </div>
               })}
             </div>
@@ -2655,7 +2663,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
                   <button type="button" className="card-lightbox-close" onClick={() => setSelectedFieldCard(null)} aria-label="Cerrar carta ampliada">×</button>
                 </div>
                 <div className="inspect-layout">
-                  <CardView card={selectedFieldCard} fullSize />
+                  <CardView card={{ ...selectedFieldCard, atk: ascendedMageAttack(selectedFieldCard), def: effectiveDefense(selectedFieldCard) }} fullSize liveStats />
                   <aside className="card-inspector" aria-live="polite">
                     <p className="eyebrow">INFORMACIÓN DE LA CARTA</p>
                     <h2>{selectedFieldCard.name}</h2>
