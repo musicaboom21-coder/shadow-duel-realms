@@ -26,7 +26,7 @@
 .intro-cast { position:absolute;inset:8% 6% 24%;display:flex;justify-content:space-between;align-items:flex-end; }
 .intro-cast > div { width:min(34vw,300px);height:100%;filter:brightness(.55);transition:.3s; }
 .intro-cast > div.talking { filter:brightness(1.3);scale:1.06; }
-.intro-cast > div:first-child { animation:enter-left .5s; }
+.intro-cast > div:first-child { position:absolute;left:50%;transform:translateX(-50%);animation:none; }
 .intro-fx { position:absolute;inset:0;pointer-events:none; }
 .flash .intro-fx { background:#fff;animation:flash .6s forwards; }
 .hit .intro-fx { background:#ff2448;animation:flash .5s forwards; }
