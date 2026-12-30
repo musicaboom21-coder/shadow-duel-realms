@@ -1292,12 +1292,14 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     return Math.max(0, card.atk + (card.atkModifier ?? 0) + (card.temporaryAtkBonus ?? 0) + equipmentBonus - waterPenalty)
   }
   const effectiveDefense = (card: DuelCard) => card.def + (card.defModifier ?? 0) + (activeEquipments.some(item => item.equippedTo === card.boardId && normalizeCardSearch(item.name).replace(/\s/g, '') === 'espadalegendaria') ? 300 : 0)
-  const arrangeBackrowSlots = (backrow: DuelCard[], monsters: DuelCard[]) => {
+  const arrangeBackrowSlots = (backrow: DuelCard[]) => {
     const slots: (DuelCard | null)[] = Array(5).fill(null)
     const unassigned: DuelCard[] = []
     backrow.forEach(item => {
       if (item.equippedTo !== undefined) {
-        const targetIndex = monsters.findIndex(monster => monster.boardId === item.equippedTo)
+        const playerIndex = playerField.findIndex(monster => monster.boardId === item.equippedTo)
+        const enemyIndex = enemyField.findIndex(monster => monster.boardId === item.equippedTo)
+        const targetIndex = playerIndex >= 0 ? playerIndex : enemyIndex
         if (targetIndex >= 0 && !slots[targetIndex]) slots[targetIndex] = item
         else unassigned.push(item)
       } else unassigned.push(item)
@@ -1308,9 +1310,8 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     })
     return slots
   }
-  const alignedMonsters = playerField.concat(enemyField)
-  const playerBackrowSlots = arrangeBackrowSlots(playerBackrow, alignedMonsters)
-  const enemyBackrowSlots = arrangeBackrowSlots(enemyBackrow, alignedMonsters)
+  const playerBackrowSlots = arrangeBackrowSlots(playerBackrow)
+  const enemyBackrowSlots = arrangeBackrowSlots(enemyBackrow)
 
   const ascendedMageAttack = (card: DuelCard) => effectiveAttack(card) + (isAscendedMage(card) ? effectMonsterCount * 100 : 0)
   const ascendedMageCandidates = [...playerDeck, ...playerFusion].filter(card => ['guerrero', 'lanzador de conjuros'].includes(normalizeCardSearch(card.race || '')))
