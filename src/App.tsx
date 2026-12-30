@@ -2637,9 +2637,11 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
             <div className="field backrow-field enemy-backrow" aria-label="Cinco zonas de mágicas y trampas del rival" style={{ gap: (overrides[missions[stage]?.id]?.duelFieldSettings?.zoneGap ?? 12) + 'px', transform: 'translate(' + (overrides[missions[stage]?.id]?.duelFieldSettings?.backrowX ?? 0) + 'px,' + (overrides[missions[stage]?.id]?.duelFieldSettings?.backrowY ?? 0) + 'px) scale(' + ((overrides[missions[stage]?.id]?.duelFieldSettings?.backrowScale ?? 100) / 100) + ')' }}>
               {Array.from({ length: 5 }, (_, index) => {
                 const card = enemyBackrowSlots[index]
-                return <div className={`board-slot ${card ? 'filled' : ''}`} key={index}>
+                return <div className={`board-slot ${card ? 'filled' : ''}`} key={index}
+                  onClick={() => { if (card && !card.faceDown) setSelectedFieldCard(card) }}
+                  style={card && !card.faceDown ? { cursor: 'pointer' } : undefined}>
                   <SlotFx card={card} graveyard={enemyGraveyard} />
-                  {card && <CardView key={card.boardId} card={card} compact faceDown={card.faceDown} onClick={!card.faceDown ? () => setSelectedFieldCard(card) : undefined} />}
+                  {card && <CardView key={card.boardId} card={card} compact faceDown={card.faceDown} />}
                 </div>
               })}
             </div>
@@ -2676,13 +2678,15 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
             <div className="field backrow-field player-backrow" aria-label="Cinco zonas de mágicas y trampas del jugador" style={{ gap: (overrides[missions[stage]?.id]?.duelFieldSettings?.zoneGap ?? 12) + 'px', transform: 'translate(' + (overrides[missions[stage]?.id]?.duelFieldSettings?.backrowX ?? 0) + 'px,' + (overrides[missions[stage]?.id]?.duelFieldSettings?.backrowY ?? 0) + 'px) scale(' + ((overrides[missions[stage]?.id]?.duelFieldSettings?.backrowScale ?? 100) / 100) + ')' }}>
               {Array.from({ length: 5 }, (_, index) => {
                 const card = playerBackrowSlots[index]
-                return <div className={`board-slot ${card ? 'filled' : ''}`} key={index} onClick={() => {
-                  if (card?.faceDown) setFaceDownPreview(card)
-                }}>
+                return <div className={`board-slot ${card ? 'filled' : ''}`} key={index}
+                  onClick={() => {
+                    if (!card) return
+                    if (card.faceDown) setFaceDownPreview(card)
+                    else setSelectedFieldCard(card)
+                  }}
+                  style={card ? { cursor: 'pointer' } : undefined}>
                   <SlotFx card={card} graveyard={playerGraveyard} />
-                  {card && <CardView key={card.boardId} card={card} compact faceDown={card.faceDown} onClick={() => card.faceDown
-                    ? setFaceDownPreview(card)
-                    : setSelectedFieldCard(card)} />}
+                  {card && <CardView key={card.boardId} card={card} compact faceDown={card.faceDown} />}
                 </div>
               })}
             </div>
