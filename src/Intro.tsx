@@ -123,7 +123,7 @@ export default function Intro() {
     {line.lp !== undefined && <div className="intro-lp"><span>{player}: <b>{line.lp.toLocaleString()} LP</b></span><span>Ishizu: <b>8,000 LP</b></span></div>}
     <button type="button" className="intro-skip" onClick={event => { event.stopPropagation(); setTyped(0); setStep(story.lines.length) }}>Saltar</button>
     <div className="intro-dialog">
-      {line.who !== 'narrator' && <b style={{ color: line.who === 'hero' ? hero.color : '#e8c46a' }}>{line.who === 'hero' ? player : speaker?.name || 'Ishizu'}</b>}
+      {line.who !== 'narrator' && <b style={{ color: line.who === 'hero' ? hero.color : '#e8c46a' }}>{line.who === 'hero' || /^claud$/i.test(String(line.who)) || /^claud$/i.test(speaker?.name?.trim() || '') ? player : speaker?.name || 'Ishizu'}</b>}
       <p>{text.slice(0, typed)}</p>
       <button type="button">Continuar</button>
     </div>
