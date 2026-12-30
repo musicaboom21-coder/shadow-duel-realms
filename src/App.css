@@ -2575,3 +2575,16 @@ button.card.original-card { position: relative; }
 
 .special-choice-panel{max-height:90vh;overflow:auto}
 .special-choice-card{width:min(180px,35vw,30vh);margin:12px auto;filter:drop-shadow(0 0 12px #b992ff)}
+
+/* Center the complete selection panel and summon artwork */
+.special-choice-overlay{box-sizing:border-box;padding:16px}
+.special-choice-panel{box-sizing:border-box;width:min(440px,100%);max-height:90vh;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.special-choice-panel p{margin:8px 0;text-align:center;width:100%}
+.special-choice-card{flex:none;margin:12px auto}
+.special-choice-panel button{display:inline-flex;align-items:center;justify-content:center;min-width:130px}
+.special-summon-cinematic{display:grid;place-items:center;grid-template:1fr / 1fr;gap:0}
+.special-summon-card{position:absolute;left:50%;top:50%;width:min(25vw,190px,35vh);transform:translate(-50%,-50%);animation:special-centered-rise 3.5s both}
+.special-summon-cinematic strong{position:absolute;top:calc(50% - min(19vw, 27vh, 145px));left:0;width:100%;text-align:center}
+.special-summon-cinematic b{position:absolute;top:calc(50% + min(19vw, 27vh, 145px));left:0;width:100%;text-align:center}
+@keyframes special-centered-rise{0%{transform:translate(-50%,-35%) scale(.6);opacity:0}25%,80%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-50%) scale(1.12);opacity:0}}
+@media(prefers-reduced-motion:reduce){.special-summon-card{animation:none}}
