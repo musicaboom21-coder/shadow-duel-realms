@@ -1408,6 +1408,11 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     const materials = selectedFusionMaterials
     if (playerField.filter(c => !fusionMaterials.includes(c.boardId)).length >= 5) return
     setFusionAnimation({ materials, target: fusionTarget })
+    const summonedFusion = fusionTarget
+    window.setTimeout(() => {
+      setSpecialSummon(summonedFusion)
+      window.setTimeout(() => setSpecialSummon(current => current?.boardId === summonedFusion.boardId ? null : current), 3500)
+    }, 4400)
     setPlayerHand(current => current.filter(c => !fusionMaterials.includes(c.boardId)))
     setPlayerBackrow(current => current.filter(c => !fusionMaterials.includes(c.boardId)))
     setPlayerField(current => { const remaining = current.filter(c => !fusionMaterials.includes(c.boardId)); return [...remaining, { ...fusionTarget, position, faceDown: position === 'defense', positionTurn: playerTurnNumber, fieldSlot: Array.from({ length: 5 }, (_, i) => i).find(i => !remaining.some(c => c.fieldSlot === i)) ?? 0 }] })
