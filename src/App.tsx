@@ -2634,7 +2634,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
             <div className="duel-rival-profile">
               <img key={rivalHit} className={rivalHit ? "rival-hit" : ""} src={rivalImage(stage)} alt={`Retrato de ${rivals[stage].enemy}`} />
               <span>OPONENTE · IA</span><b>{rivals[stage].enemy}</b>
-              <div className="rival-duel-stats"><strong>{enemyLp.toLocaleString()} LP</strong><div className="life-bar"><i style={{ width: `${enemyLp / 80}%` }} /></div><span>MANO: {enemyHand.length} CARTAS</span><span>MAZO: {enemyDeck.length} CARTAS</span><div className="grave-pile"><b>CEMENTERIO</b><span>{enemyGraveyard.length} cartas</span><small>{enemyGraveyard.slice(-2).map(card => card.name).join(' · ') || 'Vacío'}</small></div></div>
+              <div className="rival-duel-stats"><strong><CountingLp value={enemyLp} /> LP</strong><div className="life-bar"><i style={{ width: `${enemyLp / 80}%` }} /></div><span>MANO: {enemyHand.length} CARTAS</span><span>MAZO: {enemyDeck.length} CARTAS</span><div className="grave-pile"><b>CEMENTERIO</b><span>{enemyGraveyard.length} cartas</span><small>{enemyGraveyard.slice(-2).map(card => card.name).join(' · ') || 'Vacío'}</small></div></div>
             </div>
             <div className="duel-deck-stack enemy-deck-stack" aria-label="Mazo del oponente"><span>MAZO</span><div className="card card-back" /></div>
             <div className="duel-deck-stack" aria-label="Fusión del oponente, privada"><span>FUSIÓN · {enemyFusion.length}</span><div className="card card-back" /></div>
