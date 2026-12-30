@@ -2555,4 +2555,4 @@ button.card.original-card { position: relative; }
 
 /* Retrato del personaje elegido en el perfil del duelo: encuadre hasta los muslos. */
 .duel-screen .player-duel-profile .player-avatar { display:block; overflow:hidden; position:relative; }
-.duel-screen .player-duel-profile .player-avatar img { display:block; width:100%; height:100%; object-fit:cover; object-position:center 24%; }
+.duel-screen .player-duel-profile .player-avatar img { display:block; width:100%; height:100%; object-fit:cover; object-position:center top; transform:scale(1.45); transform-origin:center top; }
