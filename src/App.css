@@ -1500,25 +1500,8 @@ button.card.original-card > img {
 }
 button.card.original-card:hover { filter: none; }
 
-/* Estadísticas temporales visibles sobre la imagen original durante el duelo. */
+/* La ilustración original se conserva; las cifras se sustituyen dentro del propio lienzo solo durante el efecto. */
 button.card.original-card { position: relative; }
-.original-card-live-stats {
-  position: absolute;
-  right: 4.5%;
-  bottom: 3.7%;
-  width: 49%;
-  box-sizing: border-box;
-  padding: 1.1% 1.5%;
-  border: 1px solid rgba(112, 83, 43, .8);
-  background: rgba(244, 231, 199, .98);
-  color: #302719;
-  font: 700 clamp(5px, 1.05vw, 12px)/1.2 Arial, sans-serif;
-  text-align: right;
-  white-space: nowrap;
-  text-shadow: none;
-  pointer-events: none;
-  z-index: 2;
-}
 
 
 /* Card creator workspace */
