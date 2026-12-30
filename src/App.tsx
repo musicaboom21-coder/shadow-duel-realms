@@ -323,7 +323,7 @@ function OriginalCardArtwork({ src, atk, def, active }: { src: string; atk: numb
       context.fillStyle = '#080706'
       context.textAlign = 'right'
       context.textBaseline = 'alphabetic'
-      context.fillText(stats, 946, 1417)
+      context.fillText(stats, 946, 1408)
       context.restore()
       try {
         const result = canvas.toDataURL('image/png')
