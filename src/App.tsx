@@ -1756,7 +1756,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
               }}/></label>
               <button type="button" onClick={()=>changeHero({image:''})}>Quitar imagen</button>
               <button type="button" onClick={()=>{try{if(heroDrafts.some(h=>!h.name.trim())){setIdentityNotice('Todos los duelistas necesitan un nombre.');return}localStorage.setItem('shadow-heroes',JSON.stringify(heroDrafts));setIdentityNotice('Duelistas guardados en este navegador.')}catch{setIdentityNotice('No se pudo guardar: almacenamiento lleno.')}}}>GUARDAR CAMBIOS</button>
-              <button type="button" onClick={()=>setHeroDrafts(DEFAULT_HEROES.map(h=>({...h})))}>Restaurar valores iniciales</button>
+              <button type="button" onClick={()=>{const selected=JSON.parse(localStorage.getItem('shadow-hero')||'null');const playerName=typeof selected?.name==='string'&&selected.name.trim()?selected.name.trim():DEFAULT_HEROES[0].name;setHeroDrafts(DEFAULT_HEROES.map((h,i)=>i===0?{...h,name:playerName}:{...h}))}}>Restaurar valores iniciales</button>
               {identityNotice && <p>{identityNotice}</p>}
               </div>
             </div>}
