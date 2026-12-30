@@ -304,7 +304,7 @@ function OriginalCardArtwork({ src, atk, def, active }: { src: string; atk: numb
       // únicamente los números impresos, sin añadir una caja ni alterar el archivo.
       const sourceX = Math.round(width * 0.08)
       const patchY = Math.round(height * 0.913)
-      const sourceWidth = Math.round(width * 0.45)
+      const sourceWidth = Math.round(width * 0.39)
       const patchHeight = Math.round(height * 0.04)
       const destinationX = Math.round(width * 0.535)
       const destinationWidth = Math.round(width * 0.39)
@@ -345,7 +345,7 @@ function CardView({ card, onClick, compact = false, fullSize = false, faceDown =
   }
 
   if (card.fullCardImage) {
-    const imageSrc = card.fullCardImage.startsWith("data:") || card.fullCardImage.startsWith("https://") ? card.fullCardImage : (card.fullCardImage.startsWith('/') ? `${import.meta.env.BASE_URL}${card.fullCardImage.slice(1)}` : originalCardAssets[`../${card.fullCardImage}`])
+    const imageSrc = card.fullCardImage.startsWith("data:") || card.fullCardImage.startsWith("https://") ? card.fullCardImage : (card.fullCardImage.startsWith('/') ? `${import.meta.env.BASE_URL}${card.fullCardImage.slice(1)}` : (originalCardAssets[`../${card.fullCardImage}`] ?? card.fullCardImage))
     const shownAtk = liveAtk ?? card.atk
     const shownDef = liveDef ?? card.def
     const replacePrintedStats = liveStats && isMonsterType(card.cardType) && (shownAtk !== card.atk || shownDef !== card.def)
