@@ -1651,17 +1651,17 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
           }
           setLog(`${attacker.name} destruyó a ${defender.name}.`)
         } else if (defender.position !== 'defense') {
-          if (attacker.atk === defense) {
+          if (ascendedMageAttack(attacker) === defense) {
             nextPlayerField.splice(best.index, 1)
             nextPlayerGraveyard.push(defender)
             removeAttacker()
           } else {
             removeAttacker()
-            remainingEnemyDamage += defense - attacker.atk
+            remainingEnemyDamage += defense - ascendedMageAttack(attacker)
             setDirectAttack({ card: attacker, damage: defense - attacker.atk, id: Date.now(), direct: false })
           }
-        } else if (defender.def > attacker.atk) {
-          const damage = defender.def - attacker.atk
+        } else if (effectiveDefense(defender) > ascendedMageAttack(attacker)) {
+          const damage = effectiveDefense(defender) - ascendedMageAttack(attacker)
           remainingPlayerLp = Math.max(0, remainingPlayerLp - damage)
           setDirectAttack({ card: attacker, damage, id: Date.now(), direct: false })
           setLog(`${attacker.name} chocó contra la defensa de ${defender.name}. ${rivals[stage].enemy} pierde ${damage} puntos de vida.`)
@@ -2700,7 +2700,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
             </div>
           )}
           {effectTargetMode && (
-            <div className="summon-overlay" role="presentation" onClick={event => { if (event.target === event.currentTarget) setEffectTargetMode(null) }}>
+            <div className="summon-overlay" role="presentation">
               <section className="deck-card-dialog fusion-dialog" role="dialog" aria-modal="true" aria-label="Seleccionar objetivo del efecto">
                 <h2>{effectTargetMode.effect === 'rush' ? 'ELIGE UN MONSTRUO BOCA ARRIBA' : 'ELIGE UN MONSTRUO GUERRERO'}</h2>
                 <p>{effectTargetMode.effect === 'rush' ? 'Ganará 700 ATQ hasta el final de este turno.' : effectTargetMode.effect === 'legendary' ? 'Ganará 300 ATQ y 300 DEF mientras esté equipado.' : 'Ganará 800 ATQ y todos los monstruos de AGUA perderán 500 ATQ mientras esté equipada.'}</p>
@@ -2709,7 +2709,6 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
                   <p>{playerField.some(item => item.boardId === monster.boardId) ? 'Tu campo' : 'Campo rival'}</p>
                   <button type="button" onClick={() => chooseEffectTarget(monster)}>SELECCIONAR</button>
                 </article>)}</div>
-                <button type="button" onClick={() => setEffectTargetMode(null)}>CANCELAR</button>
               </section>
             </div>
           )}
