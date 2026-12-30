@@ -1593,7 +1593,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     })
   }
   function triggerSuperiorMage(destroyed: DuelCard[]) {
-    if (!destroyed.some(c => normalizeCardSearch(c.race || '') === 'lanzadordeconjuros')) return
+    if (!destroyed.some(c => normalizeCardSearch(c.race || '').replace(/\s/g, '') === 'lanzadordeconjuros')) return
     const mage = playerHand.find(c => c.name === 'Maga Oscura Superior')
     if (!mage || playerField.length >= 5) return
     if (!window.confirm('¿Invocar a Maga Oscura Superior desde tu mano?')) return
