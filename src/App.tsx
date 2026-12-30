@@ -1291,7 +1291,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     const waterPenalty = card.element === 'Agua' && activeEquipments.some(item => normalizeCardSearch(item.name).replace(/\s/g, '') === 'hojaderayos') ? 500 : 0
     return Math.max(0, card.atk + (card.atkModifier ?? 0) + (card.temporaryAtkBonus ?? 0) + equipmentBonus - waterPenalty)
   }
-  const effectiveDefense = (card: DuelCard) => card.def + (activeEquipments.some(item => item.equippedTo === card.boardId && normalizeCardSearch(item.name).replace(/\s/g, '') === 'espadalegendaria') ? 300 : 0)
+  const effectiveDefense = (card: DuelCard) => card.def + (card.defModifier ?? 0) + (activeEquipments.some(item => item.equippedTo === card.boardId && normalizeCardSearch(item.name).replace(/\s/g, '') === 'espadalegendaria') ? 300 : 0)
   const ascendedMageAttack = (card: DuelCard) => effectiveAttack(card) + (isAscendedMage(card) ? effectMonsterCount * 100 : 0)
   const ascendedMageCandidates = [...playerDeck, ...playerFusion].filter(card => ['guerrero', 'lanzador de conjuros'].includes(normalizeCardSearch(card.race || '')))
   function summonByAscendedMage(card: DuelCard) {
