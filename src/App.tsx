@@ -68,7 +68,7 @@ type Card = {
   destination?: 'base' | 'library' | 'private'
 }
 
-type DuelCard = Card & { boardId: number; position?: 'attack' | 'defense'; faceDown?: boolean; positionTurn?: number; turnsRemaining?: number }
+type DuelCard = Card & { boardId: number; position?: 'attack' | 'defense'; faceDown?: boolean; positionTurn?: number; turnsRemaining?: number; atkModifier?: number; defModifier?: number; temporaryAtkBonus?: number; equippedTo?: number }
 type SavedCard = Card & { savedKey: string }
 type CardAction = 'attack' | 'defense' | 'activate' | 'set'
 
@@ -652,6 +652,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   const [playerFusion, setPlayerFusion] = useState<DuelCard[]>([])
   const [enemyFusion, setEnemyFusion] = useState<DuelCard[]>([])
   const [effectReveal, setEffectReveal] = useState<DuelCard | null>(null)
+  const [effectTargetMode, setEffectTargetMode] = useState<{ card: DuelCard; effect: 'rush' | 'legendary' | 'lightning' } | null>(null)
   const [raigekiStrike, setRaigekiStrike] = useState(false)
   const raigekiTargets = useRef<number[]>([])
   const effectContinuation = useRef<(() => void) | null>(null)
@@ -1217,7 +1218,9 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   const fusionCandidates = [...playerHand, ...playerField, ...playerBackrow]
   const isAscendedMage = (card: Card) => normalizeCardSearch(card.name) === 'maga luminosa ascendida'
   const effectMonsterCount = playerField.concat(enemyField, playerGraveyard, enemyGraveyard).filter(card => card.cardType === 'effect').length
-  const ascendedMageAttack = (card: DuelCard) => card.atk + (isAscendedMage(card) ? effectMonsterCount * 100 : 0)
+  const effectiveAttack = (card: DuelCard) => Math.max(0, card.atk + (card.atkModifier ?? 0) + (card.temporaryAtkBonus ?? 0) - (card.element === 'Agua' && playerBackrow.concat(enemyBackrow).some(item => normalizeCardSearch(item.name).replace(/\s/g, '') === 'hojaderayos' && !item.faceDown) ? 500 : 0))
+  const effectiveDefense = (card: DuelCard) => card.def + (card.defModifier ?? 0)
+  const ascendedMageAttack = (card: DuelCard) => effectiveAttack(card) + (isAscendedMage(card) ? effectMonsterCount * 100 : 0)
   const ascendedMageCandidates = [...playerDeck, ...playerFusion].filter(card => ['guerrero', 'lanzador de conjuros'].includes(normalizeCardSearch(card.race || '')))
   function summonByAscendedMage(card: DuelCard) {
     if (!ascendedMagePicker || !selectedFieldCard || !isAscendedMage(selectedFieldCard) || turn !== 'player' || phase !== 'Preparación' || playerField.length >= 5) return
@@ -1270,6 +1273,8 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   function canActivateCardEffect(card: DuelCard): boolean {
     const name = normalizeCardSearch(card.name).replace(/\s/g, '')
     if (card.cardType === 'spell' && name === 'polimerizacion') return canActivatePolymerization()
+    if (card.cardType === 'spell' && (name === 'hojaderayos' || name === 'espadalegendaria')) return [...playerField, ...enemyField].some(monster => !monster.faceDown && normalizeCardSearch(monster.race || '') === 'guerrero')
+    if (card.cardType === 'spell' && name === 'arremetidaimprudente') return [...playerField, ...enemyField].some(monster => !monster.faceDown)
     return true
   }
   function canActivateBackrowNow(card: DuelCard): boolean {
@@ -1309,6 +1314,57 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     setLog('Espadas de la Luz Reveladora permanece en el campo y bloquea los ataques del adversario.')
   }
 
+  function activateResolvedSpell(card: DuelCard) {
+    const name = normalizeCardSearch(card.name).replace(/\s/g, '')
+    if (name === 'medicinaroja') {
+      setPlayerBackrow(current => current.filter(item => item.boardId !== card.boardId))
+      setPlayerGraveyard(current => [...current, card])
+      setPlayerLp(value => Math.min(8000, value + 500))
+      setLog('Medicina Roja restauró 500 puntos de vida y fue al cementerio.')
+      return
+    }
+    if (name === 'arremetidaimprudente' || name === 'espadalegendaria' || name === 'hojaderayos') {
+      const kind = name === 'arremetidaimprudente' ? 'rush' : name === 'espadalegendaria' ? 'legendary' : 'lightning'
+      const candidates = [...playerField, ...enemyField].filter(monster => !monster.faceDown && (kind === 'rush' || normalizeCardSearch(monster.race || '') === 'guerrero'))
+      if (!candidates.length) {
+        setPlayerBackrow(current => current.filter(item => item.boardId !== card.boardId))
+        setPlayerGraveyard(current => [...current, card])
+        setLog(card.name + ': no hay un monstruo válido para seleccionar.')
+        return
+      }
+      if (kind === 'rush') {
+        setPlayerBackrow(current => current.filter(item => item.boardId !== card.boardId))
+        setPlayerGraveyard(current => [...current, card])
+      }
+      setEffectTargetMode({ card, effect: kind })
+      setLog(kind === 'rush' ? 'Selecciona 1 monstruo boca arriba para aumentar su ATQ en 700 hasta el final del turno.' : 'Selecciona 1 monstruo Guerrero boca arriba para equiparle esta carta.')
+      return
+    }
+    setPlayerBackrow(current => current.filter(item => item.boardId !== card.boardId))
+    setPlayerGraveyard(current => [...current, card])
+    setLog(card.name + ' se activó: ' + card.effect)
+  }
+
+  function chooseEffectTarget(target: DuelCard) {
+    if (!effectTargetMode) return
+    const { card, effect } = effectTargetMode
+    if (effect === 'rush') {
+      const bonus = (monster: DuelCard) => monster.boardId === target.boardId ? { ...monster, temporaryAtkBonus: (monster.temporaryAtkBonus ?? 0) + 700 } : monster
+      setPlayerField(current => current.map(bonus))
+      setEnemyField(current => current.map(bonus))
+      setLog(target.name + ' gana 700 ATQ hasta el final de este turno.')
+    } else {
+      const atk = effect === 'legendary' ? 300 : 800
+      const def = effect === 'legendary' ? 300 : 0
+      const equip = (monster: DuelCard) => monster.boardId === target.boardId ? { ...monster, atkModifier: (monster.atkModifier ?? 0) + atk, defModifier: (monster.defModifier ?? 0) + def } : monster
+      setPlayerField(current => current.map(equip))
+      setEnemyField(current => current.map(equip))
+      setPlayerBackrow(current => [...current.filter(item => item.boardId !== card.boardId), { ...card, faceDown: false, equippedTo: target.boardId }])
+      setLog(effect === 'legendary' ? 'Espada Legendaria equipa a ' + target.name + ': gana 300 ATQ y 300 DEF.' : 'Hoja de Rayos equipa a ' + target.name + ': gana 800 ATQ. Los monstruos de AGUA pierden 500 ATQ mientras permanezca equipada.')
+    }
+    setEffectTargetMode(null)
+  }
+
   function activateCardFromHand(card: DuelCard) {
     if (turn !== 'player' || phase !== 'Preparación') return
     if (card.cardType === 'spell' && normalizeCardSearch(card.name).replace(/\s/g, '') === 'polimerizacion' && !canActivatePolymerization()) { setLog('No puedes activar Polimerización: no tienes completos los materiales de ninguna carta de Fusión en tu mano o en tu campo.'); return }
@@ -1337,7 +1393,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
           setPlayerLp(value => Math.min(8000, value + 500))
           setLog('Cúpula Solar restauró 500 LP y fue al cementerio.')
         } else {
-          setLog(card.name + ' se activó: ' + card.effect)
+          activateResolvedSpell(card)
         }
       }
       setPendingCardAction(null)
@@ -1394,7 +1450,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
           setEnemyLp(value => Math.max(0, value - 400))
           setLog('Tormenta del Norte infligió 400 puntos y fue al cementerio.')
         } else {
-          setLog(card.name + ' se activó: ' + card.effect)
+          activateResolvedSpell(card)
         }
       }
     })
@@ -1467,6 +1523,8 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     const expiredEnemy = enemyBackrow.filter(c => isRevealingSwords(c) && !c.faceDown && (c.turnsRemaining ?? 3) <= 1)
     setEnemyBackrow(current => current.filter(c => !expiredEnemy.some(e => e.boardId === c.boardId)).map(c => isRevealingSwords(c) && !c.faceDown ? { ...c, turnsRemaining: (c.turnsRemaining ?? 3) - 1 } : c))
     if (expiredEnemy.length) setEnemyGraveyard(current => [...current, ...expiredEnemy])
+    setPlayerField(current => current.map(card => card.temporaryAtkBonus ? { ...card, temporaryAtkBonus: 0 } : card))
+    setEnemyField(current => current.map(card => card.temporaryAtkBonus ? { ...card, temporaryAtkBonus: 0 } : card))
     setTurn('enemy')
     if (enemyDeck.length) {
       setDrawAnimation({ side: 'enemy' })
@@ -2622,6 +2680,20 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
                   && phase === 'Batalla'
                   && !attackedCardIds.includes(selectedFieldCard.boardId)
                   && <button className="primary-button field-card-attack" type="button" onClick={attackSelectedFieldCard}>{enemyField.length === 0 ? 'ATAQUE DIRECTO' : 'ATACAR'}</button>}
+              </section>
+            </div>
+          )}
+          {effectTargetMode && (
+            <div className="summon-overlay" role="presentation" onClick={event => { if (event.target === event.currentTarget) setEffectTargetMode(null) }}>
+              <section className="deck-card-dialog fusion-dialog" role="dialog" aria-modal="true" aria-label="Seleccionar objetivo del efecto">
+                <h2>{effectTargetMode.effect === 'rush' ? 'ELIGE UN MONSTRUO BOCA ARRIBA' : 'ELIGE UN MONSTRUO GUERRERO'}</h2>
+                <p>{effectTargetMode.effect === 'rush' ? 'Ganará 700 ATQ hasta el final de este turno.' : effectTargetMode.effect === 'legendary' ? 'Ganará 300 ATQ y 300 DEF mientras esté equipado.' : 'Ganará 800 ATQ y todos los monstruos de AGUA perderán 500 ATQ mientras esté equipada.'}</p>
+                <div className="deck-card-grid">{[...playerField, ...enemyField].filter(monster => !monster.faceDown && (effectTargetMode.effect === 'rush' || normalizeCardSearch(monster.race || '') === 'guerrero')).map(monster => <article className="deck-card-item" key={monster.boardId}>
+                  <CardView card={monster} compact disabled />
+                  <p>{playerField.some(item => item.boardId === monster.boardId) ? 'Tu campo' : 'Campo rival'}</p>
+                  <button type="button" onClick={() => chooseEffectTarget(monster)}>SELECCIONAR</button>
+                </article>)}</div>
+                <button type="button" onClick={() => setEffectTargetMode(null)}>CANCELAR</button>
               </section>
             </div>
           )}
