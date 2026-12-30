@@ -85,7 +85,7 @@ export default function Intro() {
   if (!open) return null
   const finish = () => {
     if (continuation) { setContinuation(false); setOpen(false); return }
-    try { localStorage.setItem('shadow-hero', JSON.stringify({ name: player, color: hero.color })) } catch { /* sin almacenamiento */ }
+    try { localStorage.setItem('shadow-hero', JSON.stringify({ name: player, color: hero.color, image: hero.image || '' })); const identity = JSON.parse(localStorage.getItem('shadow-player-identity') || '{}'); localStorage.setItem('shadow-player-identity', JSON.stringify({ ...identity, name: player, image: hero.image || identity.image || '' })); window.dispatchEvent(new CustomEvent('shadow-player-name-changed', { detail: { name: player, image: hero.image || '' } })) } catch { /* sin almacenamiento */ }
     window.history.replaceState({}, '', location.pathname)
     setOpen(false)
   }
@@ -100,7 +100,7 @@ export default function Intro() {
     <div className="intro-heroes">{selectableHeroes.map((option, index) => <button type="button" key={index} aria-pressed={option === hero} style={{ '--c': option.color } as CSSProperties} onClick={() => { setHero(option); if (!name.trim() || heroes.some(item => item.name === name)) setName(option.name) }}>
       {option.image ? <img src={option.image} alt={option.name} className="intro-hero-image" /> : <Figure color={option.color} />}<strong>{option.name}</strong><small>{option.trait}</small></button>)}</div>
     <label>Tu nombre <input value={name} maxLength={16} placeholder="Escribe tu nombre" onChange={event => setName(event.target.value)} /></label>
-    <button type="button" className="intro-go" onClick={() => { const chosenName = name.trim() || hero.name; setName(chosenName); try { localStorage.setItem('shadow-hero', JSON.stringify({ name: chosenName, color: hero.color })); const identity = JSON.parse(localStorage.getItem('shadow-player-identity') || '{}'); localStorage.setItem('shadow-player-identity', JSON.stringify({ ...identity, name: chosenName })); window.dispatchEvent(new CustomEvent('shadow-player-name-changed', { detail: { name: chosenName } })); } catch { /* conservar el nombre durante esta sesión */ } setStep(0) }}>Comenzar historia</button>
+    <button type="button" className="intro-go" onClick={() => { const chosenName = name.trim() || hero.name; setName(chosenName); try { localStorage.setItem('shadow-hero', JSON.stringify({ name: chosenName, color: hero.color, image: hero.image || '' })); const identity = JSON.parse(localStorage.getItem('shadow-player-identity') || '{}'); localStorage.setItem('shadow-player-identity', JSON.stringify({ ...identity, name: chosenName, image: hero.image || identity.image || '' })); window.dispatchEvent(new CustomEvent('shadow-player-name-changed', { detail: { name: chosenName, image: hero.image || '' } })); } catch { /* conservar el nombre durante esta sesión */ } setStep(0) }}>Comenzar historia</button>
   </div>
 
   if (!line) return <div className="intro intro-title">
