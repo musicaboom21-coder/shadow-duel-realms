@@ -1304,9 +1304,9 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     const unassigned: DuelCard[] = []
     backrow.forEach(item => {
       if (item.equippedTo !== undefined) {
-        const playerIndex = playerField.findIndex(monster => monster.boardId === item.equippedTo)
-        const enemyIndex = enemyField.findIndex(monster => monster.boardId === item.equippedTo)
-        const targetIndex = playerIndex >= 0 ? playerIndex : enemyIndex
+        const playerTarget = playerField.find(monster => monster.boardId === item.equippedTo)
+        const enemyTarget = enemyField.find(monster => monster.boardId === item.equippedTo)
+        const targetIndex = playerTarget ? (playerTarget.fieldSlot ?? playerField.indexOf(playerTarget)) : enemyTarget ? (enemyTarget.fieldSlot ?? enemyField.indexOf(enemyTarget)) : -1
         if (targetIndex >= 0 && !slots[targetIndex]) slots[targetIndex] = item
         else unassigned.push(item)
       } else unassigned.push(item)
