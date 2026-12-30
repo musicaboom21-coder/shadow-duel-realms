@@ -548,7 +548,8 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       const p = JSON.parse(localStorage.getItem('shadow-player-identity') || '{}')
       const selected = JSON.parse(localStorage.getItem('shadow-hero') || 'null')
       const selectedName = typeof selected?.name === 'string' ? selected.name.trim() : ''
-      return { name: selectedName || (typeof p.name === 'string' ? p.name : ''), title: typeof p.title === 'string' ? p.title : '', image: typeof p.image === 'string' ? p.image : '' }
+      const heroImage = typeof selected?.image === 'string' ? selected.image : (readHeroes()[0]?.image || '');
+      return { name: selectedName || (typeof p.name === 'string' ? p.name : ''), title: typeof p.title === 'string' ? p.title : '', image: heroImage || (typeof p.image === 'string' ? p.image : '') }
     } catch { return { name: '', title: '', image: '' } }
   })
   useEffect(() => {
@@ -558,6 +559,8 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
         try {
           const selected = JSON.parse(localStorage.getItem('shadow-hero') || 'null')
           chosenName = typeof selected?.name === 'string' ? selected.name.trim() : ''
+          const heroImage = typeof selected?.image === 'string' ? selected.image : (readHeroes()[0]?.image || '')
+          if (heroImage) setPlayerIdentity(current => ({ ...current, image: heroImage }))
         } catch { /* se conserva el nombre actual */ }
       }
       if (!chosenName) return
@@ -568,7 +571,15 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       })
     }
     applyName()
-    const updateName = (event: Event) => applyName((event as CustomEvent<{name?: string}>).detail?.name)
+    const updateName = (event: Event) => {
+      const detail = (event as CustomEvent<{name?: string; image?: string}>).detail
+      applyName(detail?.name)
+      if (typeof detail?.image === 'string' && detail.image) setPlayerIdentity(current => {
+        const next = { ...current, image: detail.image! }
+        try { localStorage.setItem('shadow-player-identity', JSON.stringify(next)) } catch { /* imagen disponible en memoria */ }
+        return next
+      })
+    }
     window.addEventListener('shadow-player-name-changed', updateName)
     return () => window.removeEventListener('shadow-player-name-changed', updateName)
   }, [])
@@ -2575,9 +2586,9 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
         <div className="card-lightbox" onClick={event => {
           if (event.target === event.currentTarget) setFaceDownPreview(null)
         }}>
-          <section className="card-lightbox-content face-down-preview" role="dialog" aria-modal="true" aria-label="Vista de tu carta boca abajo">
+          <section className="card-lightbox-content face-down-preview" role="dialog" aria-modal="true" aria-label="Vista de carta boca abajo">
             <div className="card-lightbox-heading">
-              <div><p className="eyebrow">TU CARTA BOCA ABAJO</p><h2>{faceDownPreview.name}</h2></div>
+              <div><p className="eyebrow">CARTA BOCA ABAJO</p><h2>{faceDownPreview.name}</h2></div>
               <button type="button" className="card-lightbox-close" onClick={() => setFaceDownPreview(null)} aria-label="Cerrar vista de carta">×</button>
             </div>
             <div className="inspect-layout">
@@ -2638,8 +2649,12 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
               {Array.from({ length: 5 }, (_, index) => {
                 const card = enemyBackrowSlots[index]
                 return <div className={`board-slot ${card ? 'filled' : ''}`} key={index}
-                  onClick={() => { if (card && !card.faceDown) setSelectedFieldCard(card) }}
-                  style={card && !card.faceDown ? { cursor: 'pointer' } : undefined}>
+                  onClick={() => {
+                     if (!card) return
+                     if (card.faceDown) setFaceDownPreview(card)
+                     else setSelectedFieldCard(card)
+                   }}
+                   style={card ? { cursor: 'pointer' } : undefined}>
                   <SlotFx card={card} graveyard={enemyGraveyard} />
                   {card && <CardView key={card.boardId} card={card} compact faceDown={card.faceDown} />}
                 </div>
