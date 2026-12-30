@@ -1292,6 +1292,26 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     return Math.max(0, card.atk + (card.atkModifier ?? 0) + (card.temporaryAtkBonus ?? 0) + equipmentBonus - waterPenalty)
   }
   const effectiveDefense = (card: DuelCard) => card.def + (card.defModifier ?? 0) + (activeEquipments.some(item => item.equippedTo === card.boardId && normalizeCardSearch(item.name).replace(/\s/g, '') === 'espadalegendaria') ? 300 : 0)
+  const arrangeBackrowSlots = (backrow: DuelCard[], monsters: DuelCard[]) => {
+    const slots: (DuelCard | null)[] = Array(5).fill(null)
+    const unassigned: DuelCard[] = []
+    backrow.forEach(item => {
+      if (item.equippedTo !== undefined) {
+        const targetIndex = monsters.findIndex(monster => monster.boardId === item.equippedTo)
+        if (targetIndex >= 0 && !slots[targetIndex]) slots[targetIndex] = item
+        else unassigned.push(item)
+      } else unassigned.push(item)
+    })
+    unassigned.forEach(item => {
+      const freeIndex = slots.findIndex(slot => slot === null)
+      if (freeIndex >= 0) slots[freeIndex] = item
+    })
+    return slots
+  }
+  const alignedMonsters = playerField.concat(enemyField)
+  const playerBackrowSlots = arrangeBackrowSlots(playerBackrow, alignedMonsters)
+  const enemyBackrowSlots = arrangeBackrowSlots(enemyBackrow, alignedMonsters)
+
   const ascendedMageAttack = (card: DuelCard) => effectiveAttack(card) + (isAscendedMage(card) ? effectMonsterCount * 100 : 0)
   const ascendedMageCandidates = [...playerDeck, ...playerFusion].filter(card => ['guerrero', 'lanzador de conjuros'].includes(normalizeCardSearch(card.race || '')))
   function summonByAscendedMage(card: DuelCard) {
@@ -2591,7 +2611,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
               <div className="life-bar"><i style={{ width: `${enemyLp / 80}%` }}></i></div></div>
             <div className="field backrow-field enemy-backrow" aria-label="Cinco zonas de mágicas y trampas del rival" style={{ gap: (overrides[missions[stage]?.id]?.duelFieldSettings?.zoneGap ?? 12) + 'px', transform: 'translate(' + (overrides[missions[stage]?.id]?.duelFieldSettings?.backrowX ?? 0) + 'px,' + (overrides[missions[stage]?.id]?.duelFieldSettings?.backrowY ?? 0) + 'px) scale(' + ((overrides[missions[stage]?.id]?.duelFieldSettings?.backrowScale ?? 100) / 100) + ')' }}>
               {Array.from({ length: 5 }, (_, index) => {
-                const card = enemyBackrow[index]
+                const card = enemyBackrowSlots[index]
                 return <div className={`board-slot ${card ? 'filled' : ''}`} key={index}>
                   <SlotFx card={card} graveyard={enemyGraveyard} />
                   {card && <CardView key={card.boardId} card={card} compact faceDown={card.faceDown} />}
@@ -2630,7 +2650,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
             </div>
             <div className="field backrow-field player-backrow" aria-label="Cinco zonas de mágicas y trampas del jugador" style={{ gap: (overrides[missions[stage]?.id]?.duelFieldSettings?.zoneGap ?? 12) + 'px', transform: 'translate(' + (overrides[missions[stage]?.id]?.duelFieldSettings?.backrowX ?? 0) + 'px,' + (overrides[missions[stage]?.id]?.duelFieldSettings?.backrowY ?? 0) + 'px) scale(' + ((overrides[missions[stage]?.id]?.duelFieldSettings?.backrowScale ?? 100) / 100) + ')' }}>
               {Array.from({ length: 5 }, (_, index) => {
-                const card = playerBackrow[index]
+                const card = playerBackrowSlots[index]
                 return <div className={`board-slot ${card ? 'filled' : ''}`} key={index} onClick={() => {
                   if (card?.faceDown) setFaceDownPreview(card)
                 }}>
