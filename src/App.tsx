@@ -712,6 +712,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   const [playerFusion, setPlayerFusion] = useState<DuelCard[]>([])
   const [enemyFusion, setEnemyFusion] = useState<DuelCard[]>([])
   const [effectReveal, setEffectReveal] = useState<DuelCard | null>(null)
+  const [potDrawAnimation, setPotDrawAnimation] = useState<DuelCard[] | null>(null)
   const [effectTargetMode, setEffectTargetMode] = useState<{ card: DuelCard; effect: 'rush' | 'legendary' | 'lightning' } | null>(null)
   const [raigekiStrike, setRaigekiStrike] = useState(false)
   const raigekiTargets = useRef<number[]>([])
@@ -1254,6 +1255,12 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     return () => window.clearTimeout(timer)
   }, [shuffleEffect])
 
+  useEffect(() => {
+    if (!potDrawAnimation) return
+    const timer = window.setTimeout(() => setPotDrawAnimation(null), 3600)
+    return () => window.clearTimeout(timer)
+  }, [potDrawAnimation])
+
   function completeSummon(position: 'attack' | 'defense') {
     const pending = pendingCardAction?.card
     if (!pending || pending.cardType === 'fusion' || !isMonsterType(pending.cardType) || turn !== 'player' || phase !== 'Preparación' || summonedThisTurn || playerField.length >= 5) return
@@ -1366,6 +1373,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   function canActivateCardEffect(card: DuelCard): boolean {
     const name = normalizeCardSearch(card.name).replace(/\s/g, '')
     if (card.cardType === 'spell' && name === 'polimerizacion') return canActivatePolymerization()
+    if (card.cardType === 'spell' && name === 'olladelacodicia') return playerDeck.length >= 2
     if (card.cardType === 'spell' && (name === 'hojaderayos' || name === 'espadalegendaria')) return [...playerField, ...enemyField].some(monster => !monster.faceDown && normalizeCardSearch(monster.race || '') === 'guerrero')
     if (card.cardType === 'spell' && name === 'arremetidaimprudente') return [...playerField, ...enemyField].some(monster => !monster.faceDown)
     return true
@@ -1421,12 +1429,22 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     }
   }, [playerField, enemyField, playerBackrow, enemyBackrow])
 
+  function resolvePotOfGreed(card: DuelCard) {
+    const drawn = playerDeck.slice(0, 2)
+    if (drawn.length < 2) { setLog('Olla de la Codicia necesita al menos 2 cartas en tu Deck para activarse.'); return }
+    setPlayerDeck(current => current.slice(2))
+    setPlayerHand(current => [...current, ...drawn])
+    setPotDrawAnimation(drawn)
+    setLog('Olla de la Codicia: robaste 2 cartas.')
+  }
+
   function activateResolvedSpell(card: DuelCard) {
     const name = normalizeCardSearch(card.name).replace(/\s/g, '')
+    if (name === 'olladelacodicia') { resolvePotOfGreed(card); return }
     if (name === 'medicinaroja') {
       setPlayerBackrow(current => current.filter(item => item.boardId !== card.boardId))
       setPlayerGraveyard(current => [...current, card])
-      setPlayerLp(value => Math.min(8000, value + 500))
+      setPlayerLp(value => value + 500)
       setLog('Medicina Roja restauró 500 puntos de vida y fue al cementerio.')
       return
     }
@@ -1491,6 +1509,8 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
               setRaigekiStrike(true)
             } else setLog('Raigeki no pudo destruir a Maga Luminosa-Ascendida.')
           }
+        } else if (normalizeCardSearch(card.name).replace(/\s/g, '') === 'olladelacodicia') {
+          resolvePotOfGreed(card)
         } else if (card.name === 'Cupula Solar') {
           setPlayerLp(value => Math.min(8000, value + 500))
           setLog('Cúpula Solar restauró 500 LP y fue al cementerio.')
@@ -2828,6 +2848,12 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
           {fusionAnimation && <div className="fusion-cinematic" role="status" aria-live="polite"><strong>¡FUSIÓN!</strong><div className="fusion-cinematic-materials">{fusionAnimation.materials.map(c => <div key={c.boardId} className="fusion-cinematic-material"><CardView card={c} fullSize disabled /></div>)}</div><div className="fusion-cinematic-result"><CardView card={fusionAnimation.target} fullSize disabled /></div></div>}
           {effectReveal && <div className="effect-reveal-overlay" role="status" aria-live="polite">
             <div className="effect-reveal-content"><strong>¡EFECTO ACTIVADO!</strong><CardView card={effectReveal} fullSize disabled /><div className="effect-reveal-description"><b>{effectReveal.name}</b><p>{effectReveal.effect}</p></div></div>
+          </div>}
+          {potDrawAnimation && <div className="pot-greed-cinematic" role="status" aria-live="polite">
+            <div className="pot-greed-aura" />
+            <div className="pot-greed-title"><span>¡OLLA DE LA CODICIA!</span><strong>¡DOS CARTAS ROBADAS!</strong></div>
+            <div className="pot-greed-cards">{potDrawAnimation.map((card, index) => <div className={`pot-greed-card pot-greed-card-${index + 1}`} key={card.boardId}><CardView card={card} disabled /></div>)}</div>
+            <div className="pot-greed-sparks" />
           </div>}
           {shuffleEffect && <div className="shuffle-effect-overlay" role="status" aria-live="polite">
             <div className="shuffle-effect-content">
