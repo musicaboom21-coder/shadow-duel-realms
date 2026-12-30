@@ -2556,3 +2556,19 @@ button.card.original-card { position: relative; }
 /* Retrato del personaje elegido en el perfil del duelo: encuadre hasta los muslos. */
 .duel-screen .player-duel-profile .player-avatar { display:block; overflow:hidden; position:relative; }
 .duel-screen .player-duel-profile .player-avatar img { display:block; width:100%; height:100%; object-fit:cover; object-position:center top; transform:scale(1.45); transform-origin:center top; }
+
+/* Special summon: luminous arcane portal */
+.special-choice-overlay,.special-summon-cinematic{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center}
+.special-choice-overlay{background:#08051bc9}
+.special-choice-panel{padding:28px;border:1px solid #d7aaff;border-radius:18px;background:linear-gradient(145deg,#26104b,#080e2b);color:white;text-align:center;box-shadow:0 0 45px #a66bff}
+.special-choice-panel button{margin:5px;padding:10px 20px;border:1px solid #cfb2ff;border-radius:9px;background:#452078;color:white;cursor:pointer}
+.special-summon-cinematic{pointer-events:none;overflow:hidden;flex-direction:column;gap:12px;background:radial-gradient(ellipse at center,#ba8cff66 0%,#171038d9 42%,#08051be8 75%);color:#fff;text-shadow:0 0 15px #e3baff;animation:special-arrive 3.5s both}
+.special-summon-cinematic strong{z-index:2;font-size:clamp(22px,4vw,48px);letter-spacing:.12em;color:#f9e6ff}
+.special-summon-cinematic b{z-index:2;font-size:22px}
+.special-summon-card{z-index:2;width:min(25vw,190px);filter:drop-shadow(0 0 20px #d3a1ff);animation:special-card-rise 3.5s both}
+.special-summon-ring{position:absolute;width:min(65vw,65vh);aspect-ratio:1;border:4px solid #e1b9ff;border-radius:50%;box-shadow:0 0 25px #b36aff,inset 0 0 30px #b36aff;animation:special-ring 2s linear infinite}
+.special-summon-ring.second{width:min(85vw,85vh);border:2px dashed #8edfff;animation-direction:reverse}
+@keyframes special-ring{to{transform:rotate(360deg) scale(1.08)}}
+@keyframes special-arrive{0%,100%{opacity:0}12%,85%{opacity:1}}
+@keyframes special-card-rise{0%{transform:translateY(65px) scale(.6);opacity:0}25%,80%{transform:translateY(0) scale(1);opacity:1}100%{transform:scale(1.12);opacity:0}}
+@media(prefers-reduced-motion:reduce){.special-summon-ring,.special-summon-card,.special-summon-cinematic{animation:none}}
