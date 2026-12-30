@@ -223,8 +223,12 @@ export async function registerGamePlayer(username: string, email: string, passwo
   if (!session.access_token || !session.user?.id) throw new Error('La cuenta fue creada. Revisa tu correo para confirmar el registro y después inicia sesión.')
   session.expires_at = Date.now() / 1000 + (session.expires_in ?? 3600)
   localStorage.setItem(SESSION_KEY, JSON.stringify(session))
-  localStorage.removeItem('shadow-player-identity')
-  localStorage.setItem('shadow-player-identity', JSON.stringify({ name: cleanName, title: '', image: '' }))
+  let selectedName = ''
+  try {
+    const selected = JSON.parse(localStorage.getItem('shadow-hero') || 'null')
+    selectedName = typeof selected?.name === 'string' ? selected.name.trim() : ''
+  } catch { /* se usa el nombre de la cuenta */ }
+  localStorage.setItem('shadow-player-identity', JSON.stringify({ name: selectedName || cleanName, title: '', image: '' }))
 }
 
 export async function signInGamePlayer(email: string, password: string): Promise<void> {
@@ -247,7 +251,13 @@ export async function signInGamePlayer(email: string, password: string): Promise
   const username = typeof (session.user as CloudSession['user'] & { user_metadata?: { username?: string; display_name?: string } }).user_metadata?.username === 'string'
     ? (session.user as CloudSession['user'] & { user_metadata?: { username?: string; display_name?: string } }).user_metadata!.username!
     : ''
-  if (username) localStorage.setItem('shadow-player-identity', JSON.stringify({ name: username, title: '', image: '' }))
+  let selectedName = ''
+  try {
+    const selected = JSON.parse(localStorage.getItem('shadow-hero') || 'null')
+    selectedName = typeof selected?.name === 'string' ? selected.name.trim() : ''
+  } catch { /* se usa el nombre de la cuenta */ }
+  const displayName = selectedName || username
+  if (displayName) localStorage.setItem('shadow-player-identity', JSON.stringify({ name: displayName, title: '', image: '' }))
 }
 
 export function signOutGamePlayer(): void {
