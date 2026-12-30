@@ -753,6 +753,23 @@
     "glyph": "魔",
     "fullCardImage": "/cards/Medicina%20Roja%20%E2%80%94%20JHA1-00615.jpeg",
     "spellSubtype": "normal"
+  },
+  {
+    "id": 1046,
+    "name": "Maga Oscura Superior",
+    "cardType": "effect",
+    "element": "Oscuridad",
+    "race": "Lanzador De Conjuros",
+    "level": 7,
+    "atk": 2500,
+    "def": 2000,
+    "effect": "Si un monstruo tipo “Lanzador De Conjuros” es destruido en el campo, invoca esta carta desde tu mano al campo. Durante tu Main Phase: puedes robar una carta mágica desde tu deck.",
+    "rarity": "",
+    "cardCode": "JHA1-01106",
+    "codePrefix": "JHA1",
+    "serial": "S/C",
+    "edition": "Edición Exclusiva",
+    "glyph": "✦",
+    "fullCardImage": "/cards/Maga%20Oscura%20Superior.jpeg"
   }
 ]
-
