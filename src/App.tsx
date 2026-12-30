@@ -2802,6 +2802,18 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
                     </>}
                     <p className="inspector-description-title"><b>{selectedFieldCard.cardType === 'fusion' ? 'Materiales' : 'Descripción / Efecto'}:</b></p>
                     <p className="inspector-description">{selectedFieldCard.effect}</p>
+                    {selectedFieldCard.name === 'Maga Oscura Superior' && playerField.some(c => c.boardId === selectedFieldCard.boardId) && !selectedFieldCard.faceDown && <button type="button" disabled={turn !== 'player' || phase !== 'Preparación' || !playerDeck.some(c => c.cardType === 'spell')} onClick={() => {
+                      const spell = playerDeck.find(c => c.cardType === 'spell')
+                      if (!spell) return
+                      const source = selectedFieldCard
+                      setSelectedFieldCard(null)
+                      revealEffect(source, () => {
+                        setPlayerDeck(current => current.filter(c => c.boardId !== spell.boardId))
+                        setPlayerHand(current => [...current, spell])
+                        setDrawAnimation({ side: 'player', card: spell })
+                        setLog(source.name + ' robó ' + spell.name + ' del Deck.')
+                      })
+                    }}>ACTIVAR EFECTO</button>}
                     {isAscendedMage(selectedFieldCard) && <button type="button" disabled={turn !== 'player' || phase !== 'Preparación' || playerField.length >= 5 || ascendedMageCandidates.length === 0} onClick={() => setAscendedMagePicker(true)}>ACTIVAR EFECTO</button>}
                     {selectedFieldCard.cardCode && <p><b>Código impreso en la imagen:</b> {selectedFieldCard.cardCode}</p>}
                     <p className="inspector-serial"><b>Serial:</b> {selectedFieldCard.serial || 'Sin registrar'}</p>
