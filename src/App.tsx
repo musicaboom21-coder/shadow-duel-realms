@@ -2910,7 +2910,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
               </section>
             </div>
           )}
-          {superiorChoice && <div className="special-choice-overlay" role="dialog" aria-label="Invocación especial"><div className="special-choice-panel"><strong>¡INVOCACIÓN ESPECIAL!</strong><p>Maga Oscura Superior</p><div className="special-choice-card"><CardView card={superiorChoice} fullSize disabled /></div><button onClick={() => confirmSuperiorSummon('attack')}>ATAQUE</button><button onClick={() => confirmSuperiorSummon('defense')}>DEFENSA</button><button onClick={() => setSuperiorChoice(null)}>CANCELAR</button></div></div>}
+          {superiorChoice && <div className="special-choice-overlay" role="dialog" aria-label="Invocación especial"><div className="special-choice-panel"><strong>¡INVOCACIÓN ESPECIAL!</strong><div className="special-choice-card"><CardView card={superiorChoice} fullSize disabled /></div><p>Maga Oscura Superior</p><button onClick={() => confirmSuperiorSummon('attack')}>ATAQUE</button><button onClick={() => confirmSuperiorSummon('defense')}>DEFENSA</button><button onClick={() => setSuperiorChoice(null)}>CANCELAR</button></div></div>}
           {specialSummon && <div className="special-summon-cinematic" role="status"><div className="special-summon-ring"/><div className="special-summon-ring second"/><strong>¡INVOCACIÓN ESPECIAL!</strong><div className="special-summon-card"><CardView card={specialSummon} fullSize disabled /></div><b>{specialSummon.name}</b></div>}
           {fusionAnimation && <DuelCinema kind="fusion"/>}
           {effectReveal && <DuelCinema kind="magic"/>}
