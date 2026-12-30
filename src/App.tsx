@@ -1592,6 +1592,17 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       }
     })
   }
+  function triggerSuperiorMage(destroyed: DuelCard[]) {
+    if (!destroyed.some(c => normalizeCardSearch(c.race || '') === 'lanzadordeconjuros')) return
+    const mage = playerHand.find(c => c.name === 'Maga Oscura Superior')
+    if (!mage || playerField.length >= 5) return
+    if (!window.confirm('¿Invocar a Maga Oscura Superior desde tu mano?')) return
+    const slot = Array.from({ length: 5 }, (_, i) => i).find(i => !playerField.some(c => c.fieldSlot === i)) ?? 0
+    setPlayerHand(current => current.filter(c => c.boardId !== mage.boardId))
+    setPlayerField(current => [...current, { ...mage, position: 'attack', faceDown: false, positionTurn: playerTurnNumber, fieldSlot: slot }])
+    setLog('Maga Oscura Superior fue invocada por su efecto.')
+  }
+
   function playerAttack(attacker: DuelCard, targetId?: number) {
     if (turn !== 'player' || phase !== 'Batalla' || attacker.position !== 'attack' || attackedCardIds.includes(attacker.boardId)) return
     if (!playerField.some(card => card.boardId === attacker.boardId)) return
@@ -1613,11 +1624,13 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     const defenderPosition = defender.position ?? 'attack'
     const defense = defenderPosition === 'attack' ? ascendedMageAttack(defender) : effectiveDefense(defender)
     if (attack > defense) {
+      triggerSuperiorMage([defender])
       setEnemyField(current => current.filter(card => card.boardId !== defender.boardId))
       setEnemyGraveyard(current => [...current, defender])
       if (defenderPosition === 'attack') setEnemyLp(value => Math.max(0, value - (attack - defense)))
       setLog(`${attacker.name} destruyó a ${defender.name}.`)
     } else if (attack < defense && defenderPosition === 'attack') {
+      triggerSuperiorMage([attacker])
       setPlayerField(current => current.filter(card => card.boardId !== attacker.boardId))
       setPlayerGraveyard(current => [...current, attacker])
       setPlayerLp(value => Math.max(0, value - (defense - attack)))
@@ -1627,6 +1640,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       setPlayerLp(value => Math.max(0, value - damage))
       setLog(`${attacker.name} no pudo superar la defensa de ${defender.name}. Pierdes ${damage} puntos de vida.`)
     } else if (attack === defense && defenderPosition === 'attack') {
+      triggerSuperiorMage([attacker, defender])
       setPlayerField(current => current.filter(card => card.boardId !== attacker.boardId))
       setEnemyField(current => current.filter(card => card.boardId !== defender.boardId))
       setPlayerGraveyard(current => [...current, attacker])
