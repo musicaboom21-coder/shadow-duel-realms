@@ -739,6 +739,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   const [fusionInspect, setFusionInspect] = useState<DuelCard | null>(null)
   const [fusionOffset, setFusionOffset] = useState(0)
   const [ascendedMagePicker, setAscendedMagePicker] = useState(false)
+  const [ascendedMageChoice, setAscendedMageChoice] = useState<DuelCard | null>(null)
   const fusionDrag = useRef<{ y: number; offset: number } | null>(null)
   const [playerTurnNumber, setPlayerTurnNumber] = useState(1)
   const [totalTurnCount, setTotalTurnCount] = useState(1)
@@ -1337,14 +1338,23 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   const ascendedMageCandidates = [...playerDeck, ...playerFusion].filter(card => ['guerrero', 'lanzador de conjuros'].includes(normalizeCardSearch(card.race || '')))
   function summonByAscendedMage(card: DuelCard) {
     if (!ascendedMagePicker || !selectedFieldCard || !isAscendedMage(selectedFieldCard) || turn !== 'player' || phase !== 'Preparación' || playerField.length >= 5) return
+    setAscendedMageChoice(card)
+  }
+  function confirmAscendedMageSummon(position: 'attack' | 'defense') {
+    const card = ascendedMageChoice
+    if (!card || !ascendedMagePicker || !selectedFieldCard || !isAscendedMage(selectedFieldCard) || turn !== 'player' || phase !== 'Preparación' || playerField.length >= 5) return
+    const fromExtraDeck = playerFusion.some(item => item.boardId === card.boardId)
+    const stillAvailable = fromExtraDeck ? playerFusion.some(item => item.boardId === card.boardId) : playerDeck.some(item => item.boardId === card.boardId)
+    if (!stillAvailable) { setAscendedMageChoice(null); return }
     setPlayerDeck(current => current.filter(item => item.boardId !== card.boardId))
     setPlayerFusion(current => current.filter(item => item.boardId !== card.boardId))
-    setPlayerField(current => [...current, { ...card, position: 'attack', faceDown: false, positionTurn: playerTurnNumber, fieldSlot: Array.from({ length: 5 }, (_, i) => i).find(i => !current.some(c => c.fieldSlot === i)) ?? 0 }])
+    setPlayerField(current => [...current, { ...card, position, faceDown: false, positionTurn: playerTurnNumber, fieldSlot: Array.from({ length: 5 }, (_, i) => i).find(i => !current.some(c => c.fieldSlot === i)) ?? 0 }])
     setSpecialSummon(card)
     window.setTimeout(() => setSpecialSummon(current => current?.boardId === card.boardId ? null : current), 3500)
     setAscendedMagePicker(false)
+    setAscendedMageChoice(null)
     setSelectedFieldCard(null)
-    setLog(`Maga Luminosa-Ascendida invocó especialmente a ${card.name} desde el ${playerFusion.some(item => item.boardId === card.boardId) ? 'Deck Extra' : 'Deck'}, ignorando sus condiciones de Invocación.`)
+    setLog(`Maga Luminosa-Ascendida invocó especialmente a ${card.name} desde el ${fromExtraDeck ? 'Deck Extra' : 'Deck'} en posición de ${position === 'attack' ? 'ataque' : 'defensa'}, ignorando sus condiciones de Invocación.`)
   }
   function fusionMaterialRequirements(card: DuelCard): string[] {
     return (card.effect || '').split('.')[0].split('+').map(part => part.trim().replace(/^["“”'«»]|["“”'«»]$/g, '')).filter(Boolean)
@@ -2808,7 +2818,8 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
               onClick={() => chooseHandCard(card)} />)}</div>
             <div className="battle-log"><span>REGISTRO</span><p>{log}</p></div>
           </section>
-          {ascendedMagePicker && selectedFieldCard && isAscendedMage(selectedFieldCard) && <div className="summon-overlay" onClick={event => { if (event.target === event.currentTarget) setAscendedMagePicker(false) }}><section className="deck-card-dialog fusion-dialog mage-effect-dialog" role="dialog" aria-modal="true" aria-label="Invocar monstruo con Maga Luminosa-Ascendida"><h2>ELIGE UN MONSTRUO PARA INVOCAR</h2><p>Desde tu Deck o Deck Extra. Solo Guerrero o Lanzador De Conjuros.</p><div className="deck-card-grid">{ascendedMageCandidates.map(card => <article className="deck-card-item" key={card.boardId}><CardView card={card} compact onClick={() => setFusionInspect(card)} /><p>{playerFusion.some(item => item.boardId === card.boardId) ? 'Deck Extra' : 'Deck'}</p><button type="button" onClick={() => summonByAscendedMage(card)}>INVOCAR</button></article>)}</div><button type="button" onClick={() => setAscendedMagePicker(false)}>ATRÁS</button></section></div>}
+          {ascendedMagePicker && selectedFieldCard && isAscendedMage(selectedFieldCard) && !ascendedMageChoice && <div className="summon-overlay" onClick={event => { if (event.target === event.currentTarget) setAscendedMagePicker(false) }}><section className="deck-card-dialog fusion-dialog mage-effect-dialog" role="dialog" aria-modal="true" aria-label="Invocar monstruo con Maga Luminosa-Ascendida"><h2>ELIGE UN MONSTRUO PARA INVOCAR</h2><p>Desde tu Deck o Deck Extra. Solo Guerrero o Lanzador De Conjuros.</p><div className="deck-card-grid">{ascendedMageCandidates.map(card => <article className="deck-card-item" key={card.boardId}><CardView card={card} compact onClick={() => setFusionInspect(card)} /><p>{playerFusion.some(item => item.boardId === card.boardId) ? 'Deck Extra' : 'Deck'}</p><button type="button" onClick={() => summonByAscendedMage(card)}>INVOCAR</button></article>)}</div><button type="button" onClick={() => setAscendedMagePicker(false)}>ATRÁS</button></section></div>}
+          {ascendedMageChoice && <div className="special-choice-overlay" role="dialog" aria-label="Posición de invocación especial"><div className="special-choice-panel"><strong>¡INVOCACIÓN ESPECIAL!</strong><div className="special-choice-card"><CardView card={ascendedMageChoice} fullSize disabled /></div><p>{ascendedMageChoice.name}</p><button onClick={() => confirmAscendedMageSummon('attack')}>ATAQUE</button><button onClick={() => confirmAscendedMageSummon('defense')}>DEFENSA</button><button onClick={() => setAscendedMageChoice(null)}>ATRÁS</button></div></div>}
           {selectedFieldCard && (
             <div className="card-lightbox" onClick={event => {
               if (event.target === event.currentTarget) setSelectedFieldCard(null)
