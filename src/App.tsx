@@ -729,6 +729,8 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   const raigekiTargets = useRef<number[]>([])
   const effectContinuation = useRef<(() => void) | null>(null)
   const [shuffleEffect, setShuffleEffect] = useState<{ side: 'player' | 'enemy'; source: string } | null>(null)
+  const [superiorChoice, setSuperiorChoice] = useState<DuelCard | null>(null)
+  const [specialSummon, setSpecialSummon] = useState<DuelCard | null>(null)
   const [fusionView, setFusionView] = useState(false)
   const [fusionChoice, setFusionChoice] = useState(false)
   const [fusionTarget, setFusionTarget] = useState<DuelCard | null>(null)
@@ -1338,6 +1340,8 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     setPlayerDeck(current => current.filter(item => item.boardId !== card.boardId))
     setPlayerFusion(current => current.filter(item => item.boardId !== card.boardId))
     setPlayerField(current => [...current, { ...card, position: 'attack', faceDown: false, positionTurn: playerTurnNumber, fieldSlot: Array.from({ length: 5 }, (_, i) => i).find(i => !current.some(c => c.fieldSlot === i)) ?? 0 }])
+    setSpecialSummon(card)
+    window.setTimeout(() => setSpecialSummon(current => current?.boardId === card.boardId ? null : current), 3500)
     setAscendedMagePicker(false)
     setSelectedFieldCard(null)
     setLog(`Maga Luminosa-Ascendida invocó especialmente a ${card.name} desde el ${playerFusion.some(item => item.boardId === card.boardId) ? 'Deck Extra' : 'Deck'}, ignorando sus condiciones de Invocación.`)
@@ -1596,11 +1600,18 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     if (!destroyed.some(c => normalizeCardSearch(c.race || '').replace(/\s/g, '') === 'lanzadordeconjuros')) return
     const mage = playerHand.find(c => c.name === 'Maga Oscura Superior')
     if (!mage || playerField.length >= 5) return
-    if (!window.confirm('¿Invocar a Maga Oscura Superior desde tu mano?')) return
+    setSuperiorChoice(mage)
+  }
+  function confirmSuperiorSummon(position: 'attack' | 'defense') {
+    const mage = superiorChoice
+    if (!mage || playerField.length >= 5 || !playerHand.some(c => c.boardId === mage.boardId)) { setSuperiorChoice(null); return }
     const slot = Array.from({ length: 5 }, (_, i) => i).find(i => !playerField.some(c => c.fieldSlot === i)) ?? 0
     setPlayerHand(current => current.filter(c => c.boardId !== mage.boardId))
-    setPlayerField(current => [...current, { ...mage, position: 'attack', faceDown: false, positionTurn: playerTurnNumber, fieldSlot: slot }])
-    setLog('Maga Oscura Superior fue invocada por su efecto.')
+    setPlayerField(current => [...current, { ...mage, position, faceDown: false, positionTurn: playerTurnNumber, fieldSlot: slot }])
+    setSuperiorChoice(null)
+    setSpecialSummon(mage)
+    window.setTimeout(() => setSpecialSummon(current => current?.boardId === mage.boardId ? null : current), 3500)
+    setLog('Maga Oscura Superior fue invocada especialmente por su efecto.')
   }
 
   function playerAttack(attacker: DuelCard, targetId?: number) {
@@ -2894,6 +2905,8 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
               </section>
             </div>
           )}
+          {superiorChoice && <div className="special-choice-overlay" role="dialog" aria-label="Invocación especial"><div className="special-choice-panel"><strong>¡INVOCACIÓN ESPECIAL!</strong><p>Maga Oscura Superior</p><button onClick={() => confirmSuperiorSummon('attack')}>ATAQUE</button><button onClick={() => confirmSuperiorSummon('defense')}>DEFENSA</button><button onClick={() => setSuperiorChoice(null)}>CANCELAR</button></div></div>}
+          {specialSummon && <div className="special-summon-cinematic" role="status"><div className="special-summon-ring"/><div className="special-summon-ring second"/><strong>¡INVOCACIÓN ESPECIAL!</strong><div className="special-summon-card"><CardView card={specialSummon} fullSize disabled /></div><b>{specialSummon.name}</b></div>}
           {fusionAnimation && <DuelCinema kind="fusion"/>}
           {effectReveal && <DuelCinema kind="magic"/>}
           {directAttack && <DuelCinema key={directAttack.id} kind="attack"/>}
