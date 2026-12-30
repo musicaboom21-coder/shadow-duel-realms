@@ -2664,7 +2664,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
                     {isMonsterType(selectedFieldCard.cardType) && <>
                       <p><b>Tipo de criatura:</b> {selectedFieldCard.race || 'Sin especificar'}</p>
                       <p><b>Nivel:</b> {selectedFieldCard.level ?? Math.max(1, Math.ceil(selectedFieldCard.atk / 700))} estrellas</p>
-                      <p className="inspector-stats"><b>ATQ:</b> {(selectedFieldCard.atk + (isAscendedMage(selectedFieldCard) ? effectMonsterCount * 100 : 0)).toLocaleString()} <b>DEF:</b> {selectedFieldCard.def.toLocaleString()}</p>
+                      <p className="inspector-stats"><b>ATQ:</b> {ascendedMageAttack(selectedFieldCard).toLocaleString()} <b>DEF:</b> {effectiveDefense(selectedFieldCard).toLocaleString()}</p>
                     </>}
                     <p className="inspector-description-title"><b>{selectedFieldCard.cardType === 'fusion' ? 'Materiales' : 'Descripción / Efecto'}:</b></p>
                     <p className="inspector-description">{selectedFieldCard.effect}</p>
