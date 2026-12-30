@@ -68,7 +68,7 @@ type Card = {
   destination?: 'base' | 'library' | 'private'
 }
 
-type DuelCard = Card & { boardId: number; position?: 'attack' | 'defense'; faceDown?: boolean; positionTurn?: number; turnsRemaining?: number; atkModifier?: number; defModifier?: number; temporaryAtkBonus?: number; equippedTo?: number }
+type DuelCard = Card & { boardId: number; position?: 'attack' | 'defense'; faceDown?: boolean; positionTurn?: number; turnsRemaining?: number; atkModifier?: number; defModifier?: number; temporaryAtkBonus?: number; equippedTo?: number; fieldSlot?: number }
 type SavedCard = Card & { savedKey: string }
 type CardAction = 'attack' | 'defense' | 'activate' | 'set'
 
@@ -712,7 +712,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   const [playerFusion, setPlayerFusion] = useState<DuelCard[]>([])
   const [enemyFusion, setEnemyFusion] = useState<DuelCard[]>([])
   const [effectReveal, setEffectReveal] = useState<DuelCard | null>(null)
-  const [potDrawAnimation, setPotDrawAnimation] = useState<DuelCard[] | null>(null)
+  const [potDrawAnimation, setPotDrawAnimation] = useState<{ side: 'player' | 'enemy'; cards: DuelCard[] } | null>(null)
   const [effectTargetMode, setEffectTargetMode] = useState<{ card: DuelCard; effect: 'rush' | 'legendary' | 'lightning' } | null>(null)
   const [raigekiStrike, setRaigekiStrike] = useState(false)
   const raigekiTargets = useRef<number[]>([])
@@ -1264,7 +1264,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   function completeSummon(position: 'attack' | 'defense') {
     const pending = pendingCardAction?.card
     if (!pending || pending.cardType === 'fusion' || !isMonsterType(pending.cardType) || turn !== 'player' || phase !== 'Preparación' || summonedThisTurn || playerField.length >= 5) return
-    const card = { ...pending, position, faceDown: position === 'defense', positionTurn: playerTurnNumber }
+    const card = { ...pending, position, faceDown: position === 'defense', positionTurn: playerTurnNumber, fieldSlot: Array.from({ length: 5 }, (_, i) => i).find(i => !playerField.some(c => c.fieldSlot === i)) ?? 0 }
     setPlayerField(current => [...current, card])
     setPlayerHand(current => current.filter(item => item.boardId !== card.boardId))
     setSummonedThisTurn(true)
@@ -1326,7 +1326,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     if (!ascendedMagePicker || !selectedFieldCard || !isAscendedMage(selectedFieldCard) || turn !== 'player' || phase !== 'Preparación' || playerField.length >= 5) return
     setPlayerDeck(current => current.filter(item => item.boardId !== card.boardId))
     setPlayerFusion(current => current.filter(item => item.boardId !== card.boardId))
-    setPlayerField(current => [...current, { ...card, position: 'attack', faceDown: false, positionTurn: playerTurnNumber }])
+    setPlayerField(current => [...current, { ...card, position: 'attack', faceDown: false, positionTurn: playerTurnNumber, fieldSlot: Array.from({ length: 5 }, (_, i) => i).find(i => !current.some(c => c.fieldSlot === i)) ?? 0 }])
     setAscendedMagePicker(false)
     setSelectedFieldCard(null)
     setLog(`Maga Luminosa-Ascendida invocó especialmente a ${card.name} desde el ${playerFusion.some(item => item.boardId === card.boardId) ? 'Deck Extra' : 'Deck'}, ignorando sus condiciones de Invocación.`)
@@ -1395,7 +1395,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     setFusionAnimation({ materials, target: fusionTarget })
     setPlayerHand(current => current.filter(c => !fusionMaterials.includes(c.boardId)))
     setPlayerBackrow(current => current.filter(c => !fusionMaterials.includes(c.boardId)))
-    setPlayerField(current => [...current.filter(c => !fusionMaterials.includes(c.boardId)), { ...fusionTarget, position, faceDown: position === 'defense', positionTurn: playerTurnNumber }])
+    setPlayerField(current => { const remaining = current.filter(c => !fusionMaterials.includes(c.boardId)); return [...remaining, { ...fusionTarget, position, faceDown: position === 'defense', positionTurn: playerTurnNumber, fieldSlot: Array.from({ length: 5 }, (_, i) => i).find(i => !remaining.some(c => c.fieldSlot === i)) ?? 0 }] })
     setPlayerGraveyard(current => [...current, ...materials])
     setPlayerFusion(current => current.filter(c => c.boardId !== fusionTarget.boardId))
     setLog('Polimerización invocó por Fusión a ' + fusionTarget.name + '.')
@@ -1434,7 +1434,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     if (drawn.length < 2) { setLog('Olla de la Codicia necesita al menos 2 cartas en tu Deck para activarse.'); return }
     setPlayerDeck(current => current.slice(2))
     setPlayerHand(current => [...current, ...drawn])
-    setPotDrawAnimation(drawn)
+    setPotDrawAnimation({ side: 'player', cards: drawn })
     setLog('Olla de la Codicia: robaste 2 cartas.')
   }
 
@@ -1685,7 +1685,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
         ? candidates.sort((a, b) => summonScore(b) - summonScore(a))[0] : undefined
       if (summoned) {
         const defend = nextPlayerField.length > 0 && summoned.atk <= strongest && summoned.def > summoned.atk
-        nextEnemyField.push({ ...summoned, position: defend ? 'defense' : 'attack', faceDown: defend })
+        nextEnemyField.push({ ...summoned, position: defend ? 'defense' : 'attack', faceDown: defend, fieldSlot: Array.from({ length: 5 }, (_, i) => i).find(i => !nextEnemyField.some(c => c.fieldSlot === i)) ?? 0 })
         nextEnemyHand.splice(nextEnemyHand.findIndex(card => card.boardId === summoned.boardId), 1)
       }
 
@@ -2646,7 +2646,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
             <div className="field monster-field enemy-field" aria-label="Cinco zonas de monstruos del rival" style={{ gap: (overrides[missions[stage]?.id]?.duelFieldSettings?.zoneGap ?? 12) + 'px', transform: 'translate(' + (overrides[missions[stage]?.id]?.duelFieldSettings?.monsterX ?? 0) + 'px,' + (overrides[missions[stage]?.id]?.duelFieldSettings?.monsterY ?? 0) + 'px) scale(' + ((overrides[missions[stage]?.id]?.duelFieldSettings?.monsterScale ?? 100) / 100) + ')' }}>
               {playerBackrow.some(c => isRevealingSwords(c) && !c.faceDown) && <div className="revealing-swords-effect" aria-hidden="true">{Array.from({ length: 5 }, (_, i) => <span className="light-sword" key={i} style={{ animationDelay: (i * -0.22) + "s" }}><svg viewBox="0 0 120 620" role="presentation"><defs><linearGradient id={"swordBlade"+i} x1="0" x2="1"><stop stopColor="#7a4c18"/><stop offset=".18" stopColor="#fff1a0"/><stop offset=".42" stopColor="#fff"/><stop offset=".58" stopColor="#d9faff"/><stop offset=".82" stopColor="#fff0a0"/><stop offset="1" stopColor="#81521b"/></linearGradient><linearGradient id={"swordGold"+i} x1="0" x2="1"><stop stopColor="#71400c"/><stop offset=".25" stopColor="#f4c65c"/><stop offset=".5" stopColor="#fff2b0"/><stop offset=".72" stopColor="#d99b35"/><stop offset="1" stopColor="#63380d"/></linearGradient><linearGradient id={"swordGlow"+i} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#fff"/><stop offset=".45" stopColor="#c9f7ff"/><stop offset="1" stopColor="#75bfff"/></linearGradient></defs><path className="sword-aura" d="M60 8 L91 435 L60 594 L29 435Z"/><path className="sword-blade" d="M60 10 L78 425 L60 570 L42 425Z" fill={"url(#swordBlade"+i+")"}/><path d="M60 35 L65 422 L60 526 L55 422Z" fill={"url(#swordGlow"+i+")"} opacity=".8"/><path className="sword-rune" d="M60 130l-8 15 8 15 8-15z M60 220l-6 12 6 12 6-12z M60 310l-5 10 5 10 5-10z" fill="#fff" opacity=".9"/><path d="M47 414 Q60 430 73 414 L82 448 Q60 467 38 448Z" fill={"url(#swordGold"+i+")"} stroke="#fff0a4" strokeWidth="3"/><path d="M15 430 Q60 451 105 430 L99 458 Q60 481 21 458Z" fill={"url(#swordGold"+i+")"} stroke="#fff1a4" strokeWidth="4"/><path d="M60 448 L60 550" stroke="#fff0b2" strokeWidth="13"/><path d="M60 448 L60 550" stroke="#805018" strokeWidth="4"/><path d="M60 542 Q91 565 60 606 Q29 565 60 542Z" fill={"url(#swordGold"+i+")"} stroke="#fff4c0" strokeWidth="4"/><circle cx="60" cy="458" r="11" fill="#8beaff" stroke="#fff" strokeWidth="4"/></svg><i className="sword-sparkle"/><i className="sword-sparkle second"/></span>)}</div>}
               {Array.from({ length: 5 }, (_, index) => {
-                const card = enemyField[index]
+                const card = enemyField.find(item => (item.fieldSlot ?? enemyField.indexOf(item)) === index)
                 return <div className={`board-slot ${card?.position === 'defense' ? 'defense-slot' : ''} ${card ? 'filled' : ''}`} key={index}>
                   <SlotFx card={card} graveyard={enemyGraveyard} />
                   {card && <CardView key={card.boardId} card={card} liveAtk={ascendedMageAttack(card)} liveDef={effectiveDefense(card)} compact liveStats faceDown={card.faceDown} onClick={attackTargeting ? () => selectAttackTarget(card) : card.faceDown ? undefined : () => setSelectedFieldCard(card)} />}
@@ -2663,7 +2663,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
             <div className="field monster-field player-field" aria-label="Cinco zonas de monstruos del jugador" style={{ gap: (overrides[missions[stage]?.id]?.duelFieldSettings?.zoneGap ?? 12) + 'px', transform: 'translate(' + (overrides[missions[stage]?.id]?.duelFieldSettings?.monsterX ?? 0) + 'px,' + (overrides[missions[stage]?.id]?.duelFieldSettings?.monsterY ?? 0) + 'px) scale(' + ((overrides[missions[stage]?.id]?.duelFieldSettings?.monsterScale ?? 100) / 100) + ')' }}>
               {enemyBackrow.some(c => isRevealingSwords(c) && !c.faceDown) && <div className="revealing-swords-effect" aria-hidden="true">{Array.from({ length: 5 }, (_, i) => <span className="light-sword" key={i} style={{ animationDelay: (i * -0.22) + "s" }}><svg viewBox="0 0 120 620" role="presentation"><defs><linearGradient id={"swordBlade"+i} x1="0" x2="1"><stop stopColor="#7a4c18"/><stop offset=".18" stopColor="#fff1a0"/><stop offset=".42" stopColor="#fff"/><stop offset=".58" stopColor="#d9faff"/><stop offset=".82" stopColor="#fff0a0"/><stop offset="1" stopColor="#81521b"/></linearGradient><linearGradient id={"swordGold"+i} x1="0" x2="1"><stop stopColor="#71400c"/><stop offset=".25" stopColor="#f4c65c"/><stop offset=".5" stopColor="#fff2b0"/><stop offset=".72" stopColor="#d99b35"/><stop offset="1" stopColor="#63380d"/></linearGradient><linearGradient id={"swordGlow"+i} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#fff"/><stop offset=".45" stopColor="#c9f7ff"/><stop offset="1" stopColor="#75bfff"/></linearGradient></defs><path className="sword-aura" d="M60 8 L91 435 L60 594 L29 435Z"/><path className="sword-blade" d="M60 10 L78 425 L60 570 L42 425Z" fill={"url(#swordBlade"+i+")"}/><path d="M60 35 L65 422 L60 526 L55 422Z" fill={"url(#swordGlow"+i+")"} opacity=".8"/><path className="sword-rune" d="M60 130l-8 15 8 15 8-15z M60 220l-6 12 6 12 6-12z M60 310l-5 10 5 10 5-10z" fill="#fff" opacity=".9"/><path d="M47 414 Q60 430 73 414 L82 448 Q60 467 38 448Z" fill={"url(#swordGold"+i+")"} stroke="#fff0a4" strokeWidth="3"/><path d="M15 430 Q60 451 105 430 L99 458 Q60 481 21 458Z" fill={"url(#swordGold"+i+")"} stroke="#fff1a4" strokeWidth="4"/><path d="M60 448 L60 550" stroke="#fff0b2" strokeWidth="13"/><path d="M60 448 L60 550" stroke="#805018" strokeWidth="4"/><path d="M60 542 Q91 565 60 606 Q29 565 60 542Z" fill={"url(#swordGold"+i+")"} stroke="#fff4c0" strokeWidth="4"/><circle cx="60" cy="458" r="11" fill="#8beaff" stroke="#fff" strokeWidth="4"/></svg><i className="sword-sparkle"/><i className="sword-sparkle second"/></span>)}</div>}
               {Array.from({ length: 5 }, (_, index) => {
-                const card = playerField[index]
+                const card = playerField.find(item => (item.fieldSlot ?? playerField.indexOf(item)) === index)
                 const hasAttacked = card ? attackedCardIds.includes(card.boardId) : false
                 return <div className={`board-slot ${card?.position === 'defense' ? 'defense-slot' : ''} ${card ? 'filled' : ''} ${hasAttacked ? 'has-attacked' : ''}`} key={index} onClick={() => {
                   if (card?.faceDown) setFaceDownPreview(card)
@@ -2856,7 +2856,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
           {potDrawAnimation && <div className="pot-greed-cinematic" role="status" aria-live="polite">
             <div className="pot-greed-aura" />
             <div className="pot-greed-title"><span>¡OLLA DE LA CODICIA!</span><strong>¡DOS CARTAS ROBADAS!</strong></div>
-            <div className="pot-greed-cards">{potDrawAnimation.map((card, index) => <div className={`pot-greed-card pot-greed-card-${index + 1}`} key={card.boardId}><CardView card={card} disabled /></div>)}</div>
+            <div className="pot-greed-cards">{potDrawAnimation.cards.map((card, index) => <div className={`pot-greed-card pot-greed-card-${index + 1}`} key={card.boardId}>{potDrawAnimation.side === 'player' ? <CardView card={card} disabled /> : <div className="card card-back" />}</div>)}</div>
             <div className="pot-greed-sparks" />
           </div>}
           {shuffleEffect && <div className="shuffle-effect-overlay" role="status" aria-live="polite">
