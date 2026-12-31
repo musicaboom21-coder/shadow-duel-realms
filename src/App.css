@@ -2650,3 +2650,19 @@ button.card.original-card { position: relative; }
 .opponent-editor .opponent-deck-list .admin-deck-row {grid-template-columns:minmax(0,1fr) 36px 28px 36px;align-items:center}
 .opponent-editor .opponent-deck-list .admin-card-preview {display:block;width:100%;padding:0;background:transparent;border:0;max-width:130px;justify-self:start}
 .opponent-editor .opponent-deck-list .admin-card-preview > .card {width:100%;min-width:0;max-width:130px;height:auto;aspect-ratio:1388 / 2026;pointer-events:none}
+
+/* Perfil: únicamente los tres controles solicitados, en una fila. */
+.opponent-editor .opponent-profile-compact {
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:start;max-width:780px;
+}
+.opponent-editor .opponent-image-control {display:flex;flex-direction:column;gap:3px;min-width:0}
+.opponent-editor .opponent-image-control > button {font-size:11px;padding:3px 6px;min-height:24px}
+.opponent-editor .opponent-image-control input {font-size:10px}
+.opponent-editor .opponent-deck-list {display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:10px;align-items:start}
+.opponent-editor .opponent-deck-list > :not(.admin-deck-row) {grid-column:1/-1}
+.opponent-editor .opponent-deck-list .admin-deck-row {display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px;border:0}
+.opponent-editor .opponent-deck-list .admin-card-preview {width:100%;max-width:130px}
+.opponent-editor .opponent-card-quantity {display:flex;align-items:center;justify-content:center;gap:5px}
+.opponent-editor .opponent-card-quantity button {padding:2px 7px;min-width:25px;min-height:25px}
+.opponent-editor .opponent-card-quantity span {min-width:16px;text-align:center}
+@media(max-width:540px){.opponent-editor .opponent-profile-compact{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.opponent-editor .opponent-deck-list{grid-template-columns:repeat(auto-fill,minmax(85px,1fr))}}
