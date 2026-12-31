@@ -2034,7 +2034,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
                   <button type="button" className="admin-card-preview" onClick={() => { setSelectedCard(card) }}><CardView card={card} fullSize disabled /></button>
                   <button type="button" aria-label={`Quitar ${card.name}`} disabled={!starterDraft.includes(key)} onClick={() => { const d = [...starterDraft]; const i = d.indexOf(key); if (i >= 0) d.splice(i, 1); setStarterDraft(d) }}>−</button>
                   <span>{starterDraft.filter(k => k === key).length}</span>
-                  <button type="button" aria-label={`Agregar ${card.name}`} disabled={card.cardType === 'fusion' && starterDraft.filter(k => cardCatalog.find(e => e.key === k)?.card.cardType === 'fusion').length >= 10} onClick={() => setStarterDraft([...starterDraft, key])}>+</button></div>
+                  <button type="button" aria-label={`Agregar ${card.name}`} disabled={card.cardType === 'fusion' && starterDraft.filter(k => cardCatalog.find(e => e.key === k)?.card.cardType === 'fusion').length >= 10} onClick={() => setStarterDraft([...starterDraft, key])}>+</button>
                 </div>)}
               </div>}
                 <button type="button" onClick={() => {
@@ -2130,6 +2130,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
                   <button type="button" aria-label={`Quitar ${card.name}`} disabled={!adminDraft.deck!.includes(key)} onClick={() => { const d = [...adminDraft.deck!]; const i = d.indexOf(key); if (i >= 0) d.splice(i, 1); setAdminDraft({ ...adminDraft, deck: d }) }}>−</button>
                   <span>{adminDraft.deck!.filter(k => k === key).length}</span>
                   <button type="button" aria-label={`Agregar ${card.name}`} disabled={card.cardType === 'fusion' && adminDraft.deck!.filter(k => cardCatalog.find(e => e.key === k)?.card.cardType === 'fusion').length >= 10} onClick={() => setAdminDraft({ ...adminDraft, deck: [...adminDraft.deck!, key] })}>+</button>
+                  </div>
                 </div>)}
               </div>}
               <div className="admin-actions"><button className="primary-button" type="button" onClick={() => saveAdminRival()}>GUARDAR CAMBIOS</button>
