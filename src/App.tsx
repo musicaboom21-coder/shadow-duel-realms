@@ -2125,7 +2125,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
                   if (opponentCardSort === 'spell' || opponentCardSort === 'trap') return Number(b.card.cardType === opponentCardSort) - Number(a.card.cardType === opponentCardSort) || byName
                   return byName
                 }).map(({ key, card }) => <div className="admin-deck-row" key={key}>
-                  <button type="button" className="admin-card-preview" aria-label={`Ver carta ${card.name}`} onClick={() => { setSelectedCard(card) }}><CardView card={card} fullSize disabled /></button>
+                  <div className="admin-card-preview"><CardView card={card} fullSize onClick={() => setSelectedCard(card)} /></div>
                   <div className="opponent-card-quantity">
                   <button type="button" aria-label={`Quitar ${card.name}`} disabled={!adminDraft.deck!.includes(key)} onClick={() => { const d = [...adminDraft.deck!]; const i = d.indexOf(key); if (i >= 0) d.splice(i, 1); setAdminDraft({ ...adminDraft, deck: d }) }}>−</button>
                   <span>{adminDraft.deck!.filter(k => k === key).length}</span>
