@@ -763,6 +763,8 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   const [starterNotice, setStarterNotice] = useState('')
   const [activeDeckKeys, setActiveDeckKeys] = useState(() => (playerTestMode ? [] : loadStoredList<string>(DECK_STORAGE_KEY, [], 'string')).filter(key => key !== 'base:10' && key !== 'base:1014' && key !== 'base:1022' && key !== 'base-created:71878cc9-d1f9-4a93-af69-277800dd03e2'))
   const [blockedCardKeys, setBlockedCardKeys] = useState<string[]>(() => loadStoredList('shadow-blocked-cards', [], 'string'))
+  const [libraryFilter, setLibraryFilter] = useState('')
+  const [librarySort, setLibrarySort] = useState('name')
   const [libraryTab, setLibraryTab] = useState<'collection' | 'deck' | 'search'>('collection')
   const [cardSearchOpen, setCardSearchOpen] = useState(false)
   const [cardSearchMode, setCardSearchMode] = useState<'name' | 'serial'>('name')
@@ -2403,8 +2405,8 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
             </div>
           </div>
           <div className="store-tabs">
-            <button type="button" className={libraryTab === 'collection' ? 'active' : ''} onClick={() => setLibraryTab('collection')}>MIS CARTAS</button>
-            <button type="button" className={libraryTab === 'deck' ? 'active' : ''} onClick={() => setLibraryTab('deck')}>DECK</button>
+            <button type="button" className={libraryTab === 'collection' ? 'active' : ''} onClick={() => setLibraryTab('collection')}>MIS CARTAS · {availableCatalog.reduce((n, e) => n + ownedCardCount(e.card, e.key), 0)}</button>
+            <button type="button" className={libraryTab === 'deck' ? 'active' : ''} onClick={() => setLibraryTab('deck')}>DECK DE DUELISTA · {activeDeckKeys.length}</button>
             <button type="button" className={libraryTab === 'search' ? 'active' : ''} onClick={() => { setLibraryTab('search'); setCardSearchText('') }}>BÚSQUEDA DE CARTAS</button>
           </div>
           {libraryTab === 'search' && (
@@ -2424,6 +2426,12 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
               </div>
             </section>
           )}
+          {libraryTab !== 'search' && <div className="library-filter-row">
+            <label>Buscar por nombre o serial<input type="search" value={libraryFilter} onChange={e => setLibraryFilter(e.target.value)} placeholder="Nombre o serial" /></label>
+            <label>Ordenar cartas<select value={librarySort} onChange={e => setLibrarySort(e.target.value)}>
+              <option value="name">Nombre: A–Z</option><option value="attack">Ataque: mayor a menor</option><option value="defense">Defensa: mayor a menor</option>
+            </select></label>
+          </div>}
           {deckNotice && <p className="deck-notice" role="status">{deckNotice}</p>}
           <div className="inspect-layout">
             <div className="deck-columns">
@@ -2462,11 +2470,15 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
                   {adminAuthenticated && <p>Cartas recibidas del administrador o compradas por el jugador.</p>}
                   {availableCatalog.length === 0 ? <p className="empty-collection">No tienes cartas disponibles en tu biblioteca.</p> : (
                     <div className="deck-card-grid">
-                      {availableCatalog.map(({ key, card }) => (
+                      {availableCatalog.filter(({key, card}) => { const q = normalizeCardSearch(libraryFilter).replace(/\s/g, ''); return !q || [card.name, card.cardCode || key].some(v => normalizeCardSearch(v).replace(/\s/g, '').includes(q)) }).sort((a, b) => librarySort === 'attack' ? b.card.atk - a.card.atk : librarySort === 'defense' ? b.card.def - a.card.def : a.card.name.localeCompare(b.card.name, 'es')).map(({ key, card }) => (
                         <article className="deck-card-item" key={key}>
                           <CardView card={card} compact onClick={() => inspectCard(card, key)} />
                           <small>Posees: {ownedCardCount(card, key)} · En tu Deck: {activeDeckKeys.filter(deckKey => deckKey === key).length}</small>
-                          <button type="button" onClick={() => setDeckCardPrompt({ card, key, add: true })}>GESTIONAR CARTA</button>
+                          <div className="library-quantity">
+                            <button type="button" aria-label="Quitar del deck" disabled={!activeDeckKeys.includes(key)} onClick={() => setActiveDeckKeys(current => current.filter((k, i) => k !== key || i !== current.indexOf(key)))}>−</button>
+                            <span>{activeDeckKeys.filter(k => k === key).length}</span>
+                            <button type="button" aria-label="Agregar al deck" disabled={activeDeckKeys.filter(k => k === key).length >= Math.min(3, ownedCardCount(card, key)) || activeDeckEntries.filter(e => (e.card.cardType === 'fusion') === (card.cardType === 'fusion')).length >= (card.cardType === 'fusion' ? 10 : 40)} onClick={() => setActiveDeckKeys(current => [...current, key])}>+</button>
+                          </div>
                         </article>
                       ))}
                     </div>
