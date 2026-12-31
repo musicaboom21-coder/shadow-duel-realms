@@ -2627,3 +2627,26 @@ button.card.original-card { position: relative; }
   .special-summon-card{width:min(155px,35vw,38vh);max-height:42vh}
   .special-summon-cinematic{gap:7px}
 }
+
+/* Solo los cuatro controles del perfil del oponente: 25% del tamaño anterior. */
+.opponent-editor .opponent-profile-compact {
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+ align-items:start;max-width:520px;margin:0 0 12px;
+}
+.opponent-editor .opponent-profile-compact > img.admin-portrait {
+ width:55px;height:55px;margin:0;object-fit:contain;
+}
+.opponent-editor .opponent-profile-compact > label {
+ display:flex;flex-direction:column;gap:3px;margin:0;padding:4px 6px;
+ font-size:11px;min-width:0;border:1px solid #49402f;border-radius:6px;
+}
+.opponent-editor .opponent-profile-compact input,
+.opponent-editor .opponent-profile-compact select {
+ width:100%;min-width:0;min-height:24px;padding:2px 4px;box-sizing:border-box;
+ background:#191a23;color:#eee4ce;border:1px solid #756344;border-radius:4px;
+}
+.opponent-editor .opponent-profile-compact > button {min-height:24px;padding:3px 6px;font-size:11px;margin:0}
+.opponent-editor .opponent-profile-compact .admin-best-card-preview {width:55px;margin:0}
+.opponent-editor .opponent-deck-list .admin-deck-row {grid-template-columns:minmax(0,1fr) 36px 28px 36px;align-items:center}
+.opponent-editor .opponent-deck-list .admin-card-preview {display:block;width:100%;padding:0;background:transparent;border:0;max-width:130px;justify-self:start}
+.opponent-editor .opponent-deck-list .admin-card-preview > .card {width:100%;min-width:0;max-width:130px;height:auto;aspect-ratio:1388 / 2026;pointer-events:none}
