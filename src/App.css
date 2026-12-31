@@ -2666,3 +2666,11 @@ button.card.original-card { position: relative; }
 .opponent-editor .opponent-card-quantity button {padding:2px 7px;min-width:25px;min-height:25px}
 .opponent-editor .opponent-card-quantity span {min-width:16px;text-align:center}
 @media(max-width:540px){.opponent-editor .opponent-profile-compact{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.opponent-editor .opponent-deck-list{grid-template-columns:repeat(auto-fill,minmax(85px,1fr))}}
+
+.library-filter-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin: 16px 0; }
+.library-filter-row label { display: flex; flex-direction: column; gap: 6px; flex: 1 1 180px; }
+.library-filter-row input, .library-filter-row select { width: 100%; }
+.library-quantity { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.library-quantity button { min-width: 34px; min-height: 30px; cursor: pointer; }
+.library-quantity button:disabled { opacity: .4; cursor: default; }
+.library-quantity span { min-width: 20px; text-align: center; }
