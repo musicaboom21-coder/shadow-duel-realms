@@ -5,6 +5,7 @@ import { readHeroes, DEFAULT_HEROES, type Hero } from './Intro'
 import { CountingLp, DuelReactions, SlotFx } from './DuelFx'
 import cardCatalogData from '../public/card-catalog.json'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { removeOwnCloudCard, updateOwnCloudCard, awardCloudCoins, buyCloudCard, cloudCardImageUrl, cloudConfigured as cloudAvailable, fetchMarketplace, fetchPlayerDeck, fetchPlayerInventory, initializeCloudPlayer, publishCloudCard, saveCloudDeck, loadSharedGameSettings, saveSharedGameSettings, uploadSharedPresentationImage, signInGameAdministrator, signInGamePlayer, registerGamePlayer, signOutGamePlayer, getGameAdministratorEmail, type CloudCard } from './cloud'
 import './App.css'
 import DuelCinema from './DuelCinema'
@@ -353,7 +354,7 @@ function CardView({ card, onClick, compact = false, fullSize = false, faceDown =
     const shownAtk = liveAtk ?? card.atk
     const shownDef = liveDef ?? card.def
     const replacePrintedStats = liveStats && isMonsterType(card.cardType) && (shownAtk !== card.atk || shownDef !== card.def)
-    return <button className={`card original-card ${compact ? 'compact' : ''} ${fullSize ? 'full-size' : ''}`} style={{ padding: 0, overflow: 'hidden', background: 'transparent', border: 0 }} disabled={disabled} onClick={onClick} type="button" aria-label={card.name}>
+    return <button className={`card original-card ${compact ? 'compact' : ''} ${fullSize ? 'full-size' : ''}`} style={{ padding: 0, overflow: 'hidden', background: 'transparent', border: 0 }} disabled={interactionDisabled} onClick={previewClick} type="button" aria-label={card.name}>
       <OriginalCardArtwork src={imageSrc} atk={shownAtk} def={shownDef} active={replacePrintedStats} />
     </button>
   }
@@ -372,7 +373,7 @@ function CardView({ card, onClick, compact = false, fullSize = false, faceDown =
       : CARD_TYPE_LABELS[card.cardType]
 
   return (
-    <button className={`card card-${card.cardType} ${card.name.toLocaleLowerCase().includes('obelisk') ? 'card-divine-god' : ''} ${card.cardType === 'spell' ? `spell-${spellSubtype}` : ''} ${card.cardType === 'trap' ? `trap-${trapSubtype}` : ''} ${compact ? 'compact' : ''} ${fullSize ? 'full-size' : ''} element-${card.element.toLowerCase()}`} disabled={disabled} onClick={onClick} type="button">
+    <button className={`card card-${card.cardType} ${card.name.toLocaleLowerCase().includes('obelisk') ? 'card-divine-god' : ''} ${card.cardType === 'spell' ? `spell-${spellSubtype}` : ''} ${card.cardType === 'trap' ? `trap-${trapSubtype}` : ''} ${compact ? 'compact' : ''} ${fullSize ? 'full-size' : ''} element-${card.element.toLowerCase()}`} disabled={interactionDisabled} onClick={previewClick} type="button">
       <span className="card-heading">
         <span className="card-name">{card.name}</span>
         {isMonster && <span className="card-element" aria-label={card.element} title={card.element}>{elementSymbols[card.element]}</span>}
@@ -2628,7 +2629,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
         </div>
       )}
 
-      {selectedCard && (
+      {selectedCard && createPortal(
         <div
           className="card-lightbox"
           onClick={event => {
@@ -2643,7 +2644,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
             <div className="inspect-layout"><CardView card={selectedCard} fullSize />{cardInspector(selectedCard)}</div>
           </section>
         </div>
-      )}
+      , document.body)}
 
       {screen === 'duel' && (
         <section className="duel-screen" style={overrides[missions[stage]?.id]?.duelFieldImage ? { backgroundImage: 'url(' + overrides[missions[stage].id].duelFieldImage + '), radial-gradient(circle at 50% 45%,#24273a 0,#10131c 48%,#080a10 100%)', backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}>
