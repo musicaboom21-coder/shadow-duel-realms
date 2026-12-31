@@ -2083,8 +2083,8 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
             {adminDraft && <div className="admin-editor admin-subscreen opponent-editor" style={{display:adminSection === "rival" ? "block" : "none"}}>
               <button type="button" onClick={() => { setAdminDraft(null); setAdminSection("home") }}>← VOLVER A OPONENTES</button>
               <h3>EDITAR OPONENTE</h3>
-              <img className="admin-portrait" src={adminDraft.image || defaultRivalImage(adminIndex)} alt="Retrato del duelista" />
-              <div className="opponent-compact-fields"><label>Nombre<input value={adminDraft.enemy} onChange={e => setAdminDraft({ ...adminDraft, enemy: e.target.value })} /></label>
+              <div className="opponent-profile-compact"><img className="admin-portrait" src={adminDraft.image || defaultRivalImage(adminIndex)} alt="Retrato del duelista" />
+              <label>Nombre<input value={adminDraft.enemy} onChange={e => setAdminDraft({ ...adminDraft, enemy: e.target.value })} /></label>
               <label>Imagen del personaje<input type="file" accept="image/*" onChange={e => uploadRival(e.target.files?.[0])} /></label>
               <button type="button" onClick={() => setAdminDraft({ ...adminDraft, image: '' })}>Restaurar imagen original</button>
               <label>Mejor carta del duelista<select value={adminDraft.bestCardKey || ""} onChange={e => setAdminDraft({ ...adminDraft, bestCardKey: e.target.value })}>
