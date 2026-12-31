@@ -2034,7 +2034,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
                   <button type="button" className="admin-card-preview" onClick={() => { setSelectedCard(card) }}><CardView card={card} fullSize disabled /></button>
                   <button type="button" aria-label={`Quitar ${card.name}`} disabled={!starterDraft.includes(key)} onClick={() => { const d = [...starterDraft]; const i = d.indexOf(key); if (i >= 0) d.splice(i, 1); setStarterDraft(d) }}>−</button>
                   <span>{starterDraft.filter(k => k === key).length}</span>
-                  <button type="button" aria-label={`Agregar ${card.name}`} disabled={card.cardType === 'fusion' && starterDraft.filter(k => cardCatalog.find(e => e.key === k)?.card.cardType === 'fusion').length >= 10} onClick={() => setStarterDraft([...starterDraft, key])}>+</button>
+                  <button type="button" aria-label={`Agregar ${card.name}`} disabled={card.cardType === 'fusion' && starterDraft.filter(k => cardCatalog.find(e => e.key === k)?.card.cardType === 'fusion').length >= 10} onClick={() => setStarterDraft([...starterDraft, key])}>+</button></div>
                 </div>)}
               </div>}
                 <button type="button" onClick={() => {
@@ -2085,8 +2085,8 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
               <h3>EDITAR OPONENTE</h3>
               <div className="opponent-profile-compact"><img className="admin-portrait" src={adminDraft.image || defaultRivalImage(adminIndex)} alt="Retrato del duelista" />
               <label>Nombre<input value={adminDraft.enemy} onChange={e => setAdminDraft({ ...adminDraft, enemy: e.target.value })} /></label>
-              <label>Imagen del personaje<input type="file" accept="image/*" onChange={e => uploadRival(e.target.files?.[0])} /></label>
-              <button type="button" onClick={() => setAdminDraft({ ...adminDraft, image: '' })}>Restaurar imagen original</button>
+              <div className="opponent-image-control"><label>Imagen del personaje<input type="file" accept="image/*" onChange={e => uploadRival(e.target.files?.[0])} /></label>
+              <button type="button" onClick={() => setAdminDraft({ ...adminDraft, image: '' })}>Restaurar imagen original</button></div>
               <label>Mejor carta del duelista<select value={adminDraft.bestCardKey || ""} onChange={e => setAdminDraft({ ...adminDraft, bestCardKey: e.target.value })}>
                 <option value="">Carta predeterminada</option>
                 {cardCatalog.map(({ key, card }) => <option key={key} value={key}>{card.name}</option>)}
@@ -2125,7 +2125,8 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
                   if (opponentCardSort === 'spell' || opponentCardSort === 'trap') return Number(b.card.cardType === opponentCardSort) - Number(a.card.cardType === opponentCardSort) || byName
                   return byName
                 }).map(({ key, card }) => <div className="admin-deck-row" key={key}>
-                  <button type="button" className="admin-card-preview" onClick={() => { setSelectedCard(card) }}>{card.name} · {card.cardCode || key} · Ver carta</button>
+                  <button type="button" className="admin-card-preview" aria-label={`Ver carta ${card.name}`} onClick={() => { setSelectedCard(card) }}><CardView card={card} fullSize disabled /></button>
+                  <div className="opponent-card-quantity">
                   <button type="button" aria-label={`Quitar ${card.name}`} disabled={!adminDraft.deck!.includes(key)} onClick={() => { const d = [...adminDraft.deck!]; const i = d.indexOf(key); if (i >= 0) d.splice(i, 1); setAdminDraft({ ...adminDraft, deck: d }) }}>−</button>
                   <span>{adminDraft.deck!.filter(k => k === key).length}</span>
                   <button type="button" aria-label={`Agregar ${card.name}`} disabled={card.cardType === 'fusion' && adminDraft.deck!.filter(k => cardCatalog.find(e => e.key === k)?.card.cardType === 'fusion').length >= 10} onClick={() => setAdminDraft({ ...adminDraft, deck: [...adminDraft.deck!, key] })}>+</button>
