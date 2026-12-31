@@ -339,9 +339,13 @@ function OriginalCardArtwork({ src, atk, def, active }: { src: string; atk: numb
   return <img src={renderedSrc || src} alt="" aria-hidden="true" style={{ display: 'block', width: '100%', height: '100%', objectFit: 'contain' }} />
 }
 
+let openCardPreview: ((card: Card) => void) | null = null
+
 function CardView({ card, onClick, compact = false, fullSize = false, faceDown = false, disabled = false, liveStats = false, liveAtk, liveDef }: { card: DuelCard | Card; onClick?: () => void; compact?: boolean; fullSize?: boolean; faceDown?: boolean; disabled?: boolean; liveStats?: boolean; liveAtk?: number; liveDef?: number }) {
+  const previewClick = onClick ?? (() => openCardPreview?.(card))
+  const interactionDisabled = disabled && !previewClick
   if (faceDown) {
-    return <button aria-label="Carta boca abajo" className={`card card-back ${compact ? 'compact' : ''}`} disabled={disabled} onClick={onClick} type="button" />
+    return <button aria-label="Carta boca abajo" className={`card card-back ${compact ? 'compact' : ''}`} disabled={interactionDisabled} onClick={previewClick} type="button" />
   }
 
   if (card.fullCardImage) {
@@ -796,6 +800,10 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   const [cardLibrary, setCardLibrary] = useState<CardLibrary>(loadCardLibrary)
   const savedCards = cardLibrary.cards
   const [selectedCard, setSelectedCard] = useState<Card | null>(null)
+  useEffect(() => {
+    openCardPreview = setSelectedCard
+    return () => { openCardPreview = null }
+  }, [])
   const [editorNotice, setEditorNotice] = useState(cardLibrary.error || '')
 
   const baseCards = useMemo(() => [
