@@ -2031,7 +2031,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
                   if (starterCardSort === 'spell' || starterCardSort === 'trap') return Number(b.card.cardType === starterCardSort) - Number(a.card.cardType === starterCardSort) || byName
                   return byName
                 }).map(({ key, card }) => <div className="admin-deck-row" key={key}>
-                  <button type="button" className="admin-card-preview" onClick={() => { setSelectedCard(card) }}>{card.name} · {card.cardCode || key} · Ver carta</button>
+                  <button type="button" className="admin-card-preview" onClick={() => { setSelectedCard(card) }}><CardView card={card} fullSize disabled /></button>
                   <button type="button" aria-label={`Quitar ${card.name}`} disabled={!starterDraft.includes(key)} onClick={() => { const d = [...starterDraft]; const i = d.indexOf(key); if (i >= 0) d.splice(i, 1); setStarterDraft(d) }}>−</button>
                   <span>{starterDraft.filter(k => k === key).length}</span>
                   <button type="button" aria-label={`Agregar ${card.name}`} disabled={card.cardType === 'fusion' && starterDraft.filter(k => cardCatalog.find(e => e.key === k)?.card.cardType === 'fusion').length >= 10} onClick={() => setStarterDraft([...starterDraft, key])}>+</button>
@@ -2084,7 +2084,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
               <button type="button" onClick={() => { setAdminDraft(null); setAdminSection("home") }}>← VOLVER A OPONENTES</button>
               <h3>EDITAR OPONENTE</h3>
               <img className="admin-portrait" src={adminDraft.image || defaultRivalImage(adminIndex)} alt="Retrato del duelista" />
-              <label>Nombre<input value={adminDraft.enemy} onChange={e => setAdminDraft({ ...adminDraft, enemy: e.target.value })} /></label>
+              <div className="opponent-compact-fields"><label>Nombre<input value={adminDraft.enemy} onChange={e => setAdminDraft({ ...adminDraft, enemy: e.target.value })} /></label>
               <label>Imagen del personaje<input type="file" accept="image/*" onChange={e => uploadRival(e.target.files?.[0])} /></label>
               <button type="button" onClick={() => setAdminDraft({ ...adminDraft, image: '' })}>Restaurar imagen original</button>
               <label>Mejor carta del duelista<select value={adminDraft.bestCardKey || ""} onChange={e => setAdminDraft({ ...adminDraft, bestCardKey: e.target.value })}>
@@ -2092,50 +2092,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
                 {cardCatalog.map(({ key, card }) => <option key={key} value={key}>{card.name}</option>)}
               </select></label>
               {adminDraft.bestCardKey && cardCatalog.find(e => e.key === adminDraft.bestCardKey) && <div className="admin-best-card-preview"><CardView card={cardCatalog.find(e => e.key === adminDraft.bestCardKey)!.card} fullSize onClick={() => setSelectedCard(cardCatalog.find(e => e.key === adminDraft.bestCardKey)!.card)} /></div>}
-              <label className="opponent-story-editor">Historia / descripción<textarea value={adminDraft.story} onChange={e => setAdminDraft({ ...adminDraft, story: e.target.value })} /></label>
-              <section className="opponent-field-editor">
-                <h3>CAMPO DE DUELO</h3>
-                <p>Diseña el escenario que acompañará a este oponente. La imagen no modifica las zonas ni las reglas del duelo.</p>
-                <label>Nombre del campo<input value={adminDraft.duelFieldName || ''} onChange={e => setAdminDraft({ ...adminDraft, duelFieldName: e.target.value })} placeholder="Ej. Templo de Ceniza" /></label>
-                <label>Imagen de fondo<input type="file" accept="image/*" onChange={e => uploadDuelField(e.target.files?.[0])} /></label>
-                {adminDraft.duelFieldImage ? <div className="duel-field-preview" style={{ backgroundImage: 'url(' + adminDraft.duelFieldImage + ')' }}><div className={'duel-field-atmosphere ' + (adminDraft.duelFieldSettings?.effects ?? []).map(effect => 'effect-' + effect).join(' ')} aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /><i /></div>
-                  <div className="duel-field-preview-zones" aria-hidden="true">
-                    <div className="preview-zone-row preview-backrow" style={{ gap: (adminDraft.duelFieldSettings?.zoneGap ?? 12) + 'px', transform: 'translate(' + (adminDraft.duelFieldSettings?.backrowX ?? 0) + 'px,' + (adminDraft.duelFieldSettings?.backrowY ?? 0) + 'px) scale(' + ((adminDraft.duelFieldSettings?.backrowScale ?? 100) / 100) + ')' }}>{Array.from({length:5},(_,i)=><i key={i}/>)}</div>
-                    <div className="preview-zone-row preview-monsters" style={{ gap: (adminDraft.duelFieldSettings?.zoneGap ?? 12) + 'px', transform: 'translate(' + (adminDraft.duelFieldSettings?.monsterX ?? 0) + 'px,' + (adminDraft.duelFieldSettings?.monsterY ?? 0) + 'px) scale(' + ((adminDraft.duelFieldSettings?.monsterScale ?? 100) / 100) + ')' }}>{Array.from({length:5},(_,i)=><i key={i}/>)}</div>
-                    <div className="preview-zone-row preview-monsters" style={{ gap: (adminDraft.duelFieldSettings?.zoneGap ?? 12) + 'px', transform: 'translate(' + (adminDraft.duelFieldSettings?.monsterX ?? 0) + 'px,' + (adminDraft.duelFieldSettings?.monsterY ?? 0) + 'px) scale(' + ((adminDraft.duelFieldSettings?.monsterScale ?? 100) / 100) + ')' }}>{Array.from({length:5},(_,i)=><i key={i}/>)}</div>
-                    <div className="preview-zone-row preview-backrow" style={{ gap: (adminDraft.duelFieldSettings?.zoneGap ?? 12) + 'px', transform: 'translate(' + (adminDraft.duelFieldSettings?.backrowX ?? 0) + 'px,' + (adminDraft.duelFieldSettings?.backrowY ?? 0) + 'px) scale(' + ((adminDraft.duelFieldSettings?.backrowScale ?? 100) / 100) + ')' }}>{Array.from({length:5},(_,i)=><i key={i}/>)}</div>
-                  </div>
-                  <span>VISTA PREVIA DEL CAMPO</span></div> : <div className="duel-field-preview duel-field-empty"><span>Sube una imagen para previsualizar el campo</span></div>}
-                <button type="button" onClick={() => setAdminDraft({ ...adminDraft, duelFieldName: '', duelFieldImage: '' })}>Quitar campo personalizado</button>
-                <h4>Distribución de las zonas</h4>
-                <label>Tamaño de las zonas de monstruos · {adminDraft.duelFieldSettings?.monsterScale ?? 100}%
-                  <input type="range" min="70" max="125" step="5" value={adminDraft.duelFieldSettings?.monsterScale ?? 100} onChange={e => updateDuelFieldSettings({ monsterScale: Number(e.target.value) })} />
-                </label>
-                <label>Posición horizontal de monstruos · {adminDraft.duelFieldSettings?.monsterX ?? 0}px
-                  <input type="range" min="-80" max="80" step="2" value={adminDraft.duelFieldSettings?.monsterX ?? 0} onChange={e => updateDuelFieldSettings({ monsterX: Number(e.target.value) })} />
-                </label>
-                <label>Posición vertical de monstruos · {adminDraft.duelFieldSettings?.monsterY ?? 0}px
-                  <input type="range" min="-50" max="50" step="2" value={adminDraft.duelFieldSettings?.monsterY ?? 0} onChange={e => updateDuelFieldSettings({ monsterY: Number(e.target.value) })} />
-                </label>
-                <label>Tamaño de las zonas mágicas y trampas · {adminDraft.duelFieldSettings?.backrowScale ?? 100}%
-                  <input type="range" min="70" max="125" step="5" value={adminDraft.duelFieldSettings?.backrowScale ?? 100} onChange={e => updateDuelFieldSettings({ backrowScale: Number(e.target.value) })} />
-                </label>
-                <label>Posición horizontal de mágicas y trampas · {adminDraft.duelFieldSettings?.backrowX ?? 0}px
-                  <input type="range" min="-80" max="80" step="2" value={adminDraft.duelFieldSettings?.backrowX ?? 0} onChange={e => updateDuelFieldSettings({ backrowX: Number(e.target.value) })} />
-                </label>
-                <label>Posición vertical de mágicas y trampas · {adminDraft.duelFieldSettings?.backrowY ?? 0}px
-                  <input type="range" min="-50" max="50" step="2" value={adminDraft.duelFieldSettings?.backrowY ?? 0} onChange={e => updateDuelFieldSettings({ backrowY: Number(e.target.value) })} />
-                </label>
-                <label>Separación entre zonas · {adminDraft.duelFieldSettings?.zoneGap ?? 12}px
-                  <input type="range" min="0" max="28" step="1" value={adminDraft.duelFieldSettings?.zoneGap ?? 12} onChange={e => updateDuelFieldSettings({ zoneGap: Number(e.target.value) })} />
-                </label>
-                <label>Desplazamiento vertical de todo el tablero · {adminDraft.duelFieldSettings?.verticalOffset ?? 0}px
-                  <input type="range" min="-35" max="35" step="1" value={adminDraft.duelFieldSettings?.verticalOffset ?? 0} onChange={e => updateDuelFieldSettings({ verticalOffset: Number(e.target.value) })} />
-                </label>
-                <h4>Efectos visuales y ambientales</h4>
-                {([{id:'lights',label:'Luces y resplandores'},{id:'particles',label:'Partículas flotantes'},{id:'fog',label:'Niebla en movimiento'},{id:'fire',label:'Llamas ambientales'},{id:'energy',label:'Energía y descargas'}] as const).map(effect => <label className="duel-effect-option" key={effect.id}><input type="checkbox" checked={(adminDraft.duelFieldSettings?.effects ?? []).includes(effect.id)} onChange={e => { const current = adminDraft.duelFieldSettings?.effects ?? []; const effects = e.target.checked ? [...current, effect.id] : current.filter(item => item !== effect.id); updateDuelFieldSettings({ effects }) }} />{effect.label}</label>)}
-                <p>Los ajustes se aplicarán al duelo de este oponente cuando guardes los cambios.</p>
-              </section>
+              </div><label className="opponent-story-editor">Historia / descripción<textarea value={adminDraft.story} onChange={e => setAdminDraft({ ...adminDraft, story: e.target.value })} /></label>
               <h3 className="opponent-deck-heading">DECK DEL OPONENTE</h3>
               <p>Selecciona las cartas que tendrá este oponente.</p>
               <label className="opponent-base-toggle"><input type="checkbox" checked={adminDraft.deck === null} onChange={e => setAdminDraft({ ...adminDraft, deck: e.target.checked ? null : baseCards.map(c => c.savedKey ?? `base:${c.id}`) })} /> Usar deck base</label>
