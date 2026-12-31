@@ -377,7 +377,7 @@
 .saved-card-actions { display:flex;gap:8px; }
 .saved-card-actions button { padding:8px 10px;border:1px solid #716143;background:transparent;color:#dbc998;font-size:9px;letter-spacing:.8px; }
 .saved-card-actions button:last-child { color:#d5a39a;border-color:#80534d; }
-.card-lightbox { position:fixed;inset:0;z-index:60;display:grid;place-items:center;overflow:auto;padding:28px 16px;background:rgba(3,4,8,.88);backdrop-filter:blur(8px); }
+.card-lightbox { position:fixed;inset:0;z-index:2000;display:grid;place-items:center;overflow:auto;padding:28px 16px;background:rgba(3,4,8,.88);backdrop-filter:blur(8px); }
 .card-lightbox-content { display:flex;flex-direction:column;align-items:stretch;gap:16px;width:min(100%,940px);padding:20px;border:1px solid rgba(196,166,108,.42);background:linear-gradient(145deg,#191b24,#0b0d13);box-shadow:0 30px 100px #000; }
 .card-lightbox-heading { display:flex;justify-content:space-between;align-items:center;width:100%;gap:12px; }
 .card-lightbox-content .inspect-layout { display:grid;grid-template-columns:minmax(260px,360px) minmax(0,1fr);align-items:start;gap:26px;width:100%; }
