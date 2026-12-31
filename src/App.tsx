@@ -345,7 +345,7 @@ function CardView({ card, onClick, compact = false, fullSize = false, faceDown =
   const previewClick = onClick ?? (() => openCardPreview?.(card))
   const interactionDisabled = disabled && !previewClick
   if (faceDown) {
-    return <button aria-label="Carta boca abajo" className={`card card-back ${compact ? 'compact' : ''}`} disabled={interactionDisabled} onClick={previewClick} type="button" />
+    return <button aria-label="Carta boca abajo" className={`card card-back ${compact ? 'compact' : ''}`} disabled={disabled} onClick={onClick} type="button" />
   }
 
   if (card.fullCardImage) {
