@@ -2104,18 +2104,20 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
                   <p>DECK FUSIONES: {adminDraft.deck.filter(k => cardCatalog.find(e => e.key === k)?.card.cardType === 'fusion').length}/10</p>
                 </div>
                 <button type="button" onClick={() => setAdminDraft({ ...adminDraft, deck: [] })}>Vaciar deck</button>
-                <label className="opponent-deck-search">Buscar por nombre o serial
-                  <input type="search" placeholder="Nombre o serial de la carta" value={opponentCardSearch} onChange={e => setOpponentCardSearch(e.target.value)} />
-                </label>
-                <label className="opponent-deck-sort">Ordenar cartas
-                  <select value={opponentCardSort} onChange={e => setOpponentCardSort(e.target.value)}>
-                    <option value="name">Nombre: A–Z</option>
-                    <option value="attack">Ataque: mayor a menor</option>
-                    <option value="defense">Defensa: mayor a menor</option>
-                    <option value="spell">Cartas mágicas primero</option>
-                    <option value="trap">Cartas de trampa primero</option>
-                  </select>
-                </label>
+                <div className="library-filter-row opponent-library-filter-row">
+                  <label className="opponent-deck-search">Buscar por nombre o serial
+                    <input type="search" placeholder="Nombre o serial de la carta" value={opponentCardSearch} onChange={e => setOpponentCardSearch(e.target.value)} />
+                  </label>
+                  <label className="opponent-deck-sort">Ordenar cartas
+                    <select value={opponentCardSort} onChange={e => setOpponentCardSort(e.target.value)}>
+                      <option value="name">Nombre: A–Z</option>
+                      <option value="attack">Ataque: mayor a menor</option>
+                      <option value="defense">Defensa: mayor a menor</option>
+                      <option value="spell">Cartas mágicas primero</option>
+                      <option value="trap">Cartas de trampa primero</option>
+                    </select>
+                  </label>
+                </div>
                 {cardCatalog.filter(({ key, card }) => {
                   const normalize = (v: string) => normalizeCardSearch(v).replace(/\s/g, '')
                   const query = normalize(opponentCardSearch)
