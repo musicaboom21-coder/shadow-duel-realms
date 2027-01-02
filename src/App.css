@@ -2721,3 +2721,11 @@ button.card.original-card { position: relative; }
 .card-search-filters { display:flex; flex-wrap:wrap; align-items:end; gap:12px; margin:0 0 18px; }
 .card-search-filters label { display:flex; flex-direction:column; gap:6px; min-width:180px; color:#d8c49b; font-size:.88rem; font-weight:700; }
 .card-search-filters select { min-width:180px; padding:10px 12px; background:#10121a; color:#eee; border:1px solid #8c734b; }
+
+
+/* Filtros desplegables de búsqueda de cartas */
+.card-search-filters { display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px; margin:14px 0 18px; }
+.card-search-filters label { display:flex; flex-direction:column; gap:6px; min-width:180px; color:#e8d7b4; font-size:.9rem; }
+.card-search-filters select { min-width:180px; padding:10px 12px; color:#f4ead5; background:#10121a; border:1px solid #8c734b; border-radius:4px; }
+.card-search-filters select:focus { outline:2px solid #d6b56f; outline-offset:2px; }
+@media(max-width:600px) { .card-search-filters label,.card-search-filters select { width:100%; min-width:0; } }
