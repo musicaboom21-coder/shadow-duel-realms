@@ -756,6 +756,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   const [ascendedMageChoice, setAscendedMageChoice] = useState<DuelCard | null>(null)
   const fusionDrag = useRef<{ y: number; offset: number } | null>(null)
   const [playerTurnNumber, setPlayerTurnNumber] = useState(1)
+  const superiorMageDrawUsedTurn = useRef(-1)
   const [totalTurnCount, setTotalTurnCount] = useState(1)
   const [summonedThisTurn, setSummonedThisTurn] = useState(false)
   const [enemySummonedThisTurn, setEnemySummonedThisTurn] = useState(false)
@@ -1743,17 +1744,17 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       return
     }
     if (name === 'exorcismo') {
-      const targets = [...playerBackrow, ...enemyBackrow].filter(item => (!item.faceDown && item.cardType === 'spell') || item.faceDown)
+      const targets = enemyBackrow.filter(item => item.faceDown)
       if (!targets.length) {
         setPlayerBackrow(current => current.filter(item => item.boardId !== card.boardId))
         setPlayerGraveyard(current => [...current, card])
-        setLog('Exorcismo no encontró una carta Mágica/Trampa colocada o una Mágica boca arriba.')
+        setLog('Exorcismo no encontró cartas boca abajo en la zona de Mágicas y Trampas del oponente.')
         return
       }
       setPlayerBackrow(current => current.filter(item => item.boardId !== card.boardId))
       setPlayerGraveyard(current => [...current, card])
       setEffectTargetMode({ card, effect: 'exorcism' })
-      setLog('Selecciona una Mágica boca arriba o una carta Mágica/Trampa colocada. Si es una Mágica, será destruida; si está colocada, se revelará.')
+      setLog('Elige una carta boca abajo de la zona de Mágicas y Trampas del oponente. Si es Mágica, será destruida; si no, permanecerá.')
       return
     }
     if (name === 'olladelacodicia') { resolvePotOfGreed(card); return }
@@ -1790,23 +1791,15 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     if (!effectTargetMode) return
     const { card, effect } = effectTargetMode
     if (effect === 'exorcism') {
-      const targetIsPlayer = playerBackrow.some(item => item.boardId === target.boardId)
-      const backrow = targetIsPlayer ? playerBackrow : enemyBackrow
-      const selected = backrow.find(item => item.boardId === target.boardId)
-      if (!selected || !((!selected.faceDown && selected.cardType === 'spell') || selected.faceDown)) return
+      const selected = enemyBackrow.find(item => item.boardId === target.boardId && item.faceDown)
+      if (!selected) return
       if (selected.cardType === 'spell') {
-        if (targetIsPlayer) {
-          setPlayerBackrow(current => current.filter(item => item.boardId !== target.boardId))
-          setPlayerGraveyard(current => [...current, { ...selected, faceDown: false }])
-        } else {
-          setEnemyBackrow(current => current.filter(item => item.boardId !== target.boardId))
-          setEnemyGraveyard(current => [...current, { ...selected, faceDown: false }])
-        }
-        setLog('Exorcismo reveló y destruyó la carta Mágica seleccionada.')
+        setEnemyBackrow(current => current.filter(item => item.boardId !== target.boardId))
+        setEnemyGraveyard(current => [...current, { ...selected, faceDown: false }])
+        setLog('¡Adivinaste! Exorcismo reveló y destruyó la carta Mágica del oponente.')
       } else {
-        if (targetIsPlayer) setPlayerBackrow(current => current.map(item => item.boardId === target.boardId ? { ...item, faceDown: false } : item))
-        else setEnemyBackrow(current => current.map(item => item.boardId === target.boardId ? { ...item, faceDown: false } : item))
-        setLog('Exorcismo reveló la Trampa seleccionada, pero no la destruyó.')
+        setEnemyBackrow(current => current.map(item => item.boardId === target.boardId ? { ...item, faceDown: false } : item))
+        setLog('No era una Mágica. Exorcismo reveló la carta, pero no la destruyó.')
       }
       setEffectTargetMode(null)
       return
@@ -3392,16 +3385,18 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
                     </>}
                     <p className="inspector-description-title"><b>{selectedFieldCard.cardType === 'fusion' ? 'Materiales' : 'Descripción / Efecto'}:</b></p>
                     <p className="inspector-description">{selectedFieldCard.effect}</p>
-                    {selectedFieldCard.name === 'Maga Oscura Superior' && playerField.some(c => c.boardId === selectedFieldCard.boardId) && !selectedFieldCard.faceDown && <button type="button" disabled={turn !== 'player' || phase !== 'Preparación' || !playerDeck.some(c => c.cardType === 'spell')} onClick={() => {
+                    {selectedFieldCard.name === 'Maga Oscura Superior' && playerField.some(c => c.boardId === selectedFieldCard.boardId) && !selectedFieldCard.faceDown && <button type="button" disabled={turn !== 'player' || phase !== 'Preparación' || !playerDeck.some(c => c.cardType === 'spell') || superiorMageDrawUsedTurn.current === playerTurnNumber} onClick={() => {
+                      if (superiorMageDrawUsedTurn.current === playerTurnNumber) { setLog('Maga Oscura Superior solo puede activar este efecto una vez por turno.'); return }
                       const spell = playerDeck.find(c => c.cardType === 'spell')
                       if (!spell) return
+                      superiorMageDrawUsedTurn.current = playerTurnNumber
                       const source = selectedFieldCard
                       setSelectedFieldCard(null)
                       revealEffect(source, () => {
                         setPlayerDeck(current => current.filter(c => c.boardId !== spell.boardId))
                         setPlayerHand(current => [...current, spell])
                         setDrawAnimation({ side: 'player', card: spell })
-                        setLog(source.name + ' robó ' + spell.name + ' del Deck.')
+                        setLog(source.name + ' robó ' + spell.name + ' del Deck. No puede volver a activar este efecto hasta tu próximo turno.')
                       })
                     }}>ACTIVAR EFECTO</button>}
                     {isAscendedMage(selectedFieldCard) && <button type="button" disabled={turn !== 'player' || phase !== 'Preparación' || playerField.length >= 5 || ascendedMageCandidates.length === 0} onClick={() => setAscendedMagePicker(true)}>ACTIVAR EFECTO</button>}
@@ -3440,9 +3435,9 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
               <section className="deck-card-dialog fusion-dialog" role="dialog" aria-modal="true" aria-label="Seleccionar objetivo del efecto">
                 <h2>{effectTargetMode.effect === 'exorcism' ? 'ELIGE UNA MÁGICA O TRAMPA' : effectTargetMode.effect === 'rush' ? 'ELIGE UN MONSTRUO BOCA ARRIBA' : 'ELIGE UN MONSTRUO GUERRERO'}</h2>
                 <p>{effectTargetMode.effect === 'exorcism' ? 'Si seleccionas una Mágica, será destruida. Si seleccionas una carta colocada, primero se revelará.' : effectTargetMode.effect === 'rush' ? 'Ganará 700 ATQ hasta el final de este turno.' : effectTargetMode.effect === 'legendary' ? 'Ganará 300 ATQ y 300 DEF mientras esté equipado.' : 'Ganará 800 ATQ y todos los monstruos de AGUA perderán 500 ATQ mientras esté equipada.'}</p>
-                <div className="deck-card-grid">{(effectTargetMode.effect === 'exorcism' ? [...playerBackrow, ...enemyBackrow].filter(item => (!item.faceDown && item.cardType === 'spell') || item.faceDown) : [...playerField, ...enemyField].filter(monster => !monster.faceDown && (effectTargetMode.effect === 'rush' || normalizeCardSearch(monster.race || '') === 'guerrero'))).map(monster => <article className="deck-card-item" key={monster.boardId}>
-                  <CardView card={monster} compact disabled />
-                  <p>{playerField.some(item => item.boardId === monster.boardId) || playerBackrow.some(item => item.boardId === monster.boardId) ? 'Tu campo' : 'Campo rival'}</p>
+                <div className="deck-card-grid">{(effectTargetMode.effect === 'exorcism' ? enemyBackrow.filter(item => item.faceDown) : [...playerField, ...enemyField].filter(monster => !monster.faceDown && (effectTargetMode.effect === 'rush' || normalizeCardSearch(monster.race || '') === 'guerrero'))).map(monster => <article className="deck-card-item" key={monster.boardId}>
+                  <CardView card={monster} compact disabled={effectTargetMode.effect !== 'exorcism'} faceDown={effectTargetMode.effect === 'exorcism'} />
+                  <p>{effectTargetMode.effect === 'exorcism' ? 'Carta del oponente · Boca abajo' : playerField.some(item => item.boardId === monster.boardId) || playerBackrow.some(item => item.boardId === monster.boardId) ? 'Tu campo' : 'Campo rival'}</p>
                   <button type="button" onClick={() => chooseEffectTarget(monster)}>SELECCIONAR</button>
                 </article>)}</div>
               </section>
