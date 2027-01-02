@@ -1256,12 +1256,12 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   useEffect(() => {
     const previous = previousWitchFields.current
     const removedPlayerWitches = previous.player.filter(old =>
-      normalizeCardSearch(old.name).replace(/\\s/g, '') === 'brujadelbosquenegro' &&
+      normalizeCardSearch(old.name).replace(/\s/g, '') === 'brujadelbosquenegro' &&
       !playerField.some(card => card.boardId === old.boardId) &&
       playerGraveyard.some(card => card.boardId === old.boardId)
     )
     const removedEnemyWitches = previous.enemy.filter(old =>
-      normalizeCardSearch(old.name).replace(/\\s/g, '') === 'brujadelbosquenegro' &&
+      normalizeCardSearch(old.name).replace(/\s/g, '') === 'brujadelbosquenegro' &&
       !enemyField.some(card => card.boardId === old.boardId) &&
       enemyGraveyard.some(card => card.boardId === old.boardId)
     )
