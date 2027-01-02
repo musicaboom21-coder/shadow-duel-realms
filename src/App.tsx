@@ -2486,7 +2486,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
                 </div>
                 <div className="starter-deck-card-grid">
                   {cardCatalog.filter(({ key, card }) => {
-                    const normalize = (v: string) => normalizeCardSearch(v).replace(/\\s/g, '')
+                    const normalize = (v: string) => normalizeCardSearch(v).replace(/\s/g, '')
                     const query = normalize(starterCardSearch)
                     const textMatches = !query || [card.name, card.cardCode || '', key].some(v => normalize(v).includes(query))
                     const typeMatches = !starterCardFilter || (starterCardFilter.kind === 'type'
