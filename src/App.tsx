@@ -3233,15 +3233,13 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
                 const card = enemyBackrowSlots[index]
                 return <div className={`board-slot ${card ? 'filled' : ''}`} key={index}
                   onClick={() => {
-                     if (!card) return
-                     if (card.faceDown) setFaceDownPreview(card)
-                     else setSelectedFieldCard(card)
+                     if (!card || card.faceDown) return
+                     setSelectedFieldCard(card)
                    }}
-                   style={card ? { cursor: 'pointer' } : undefined}>
+                   style={card && !card.faceDown ? { cursor: 'pointer' } : undefined}>
                   <SlotFx card={card} graveyard={enemyGraveyard} />
                   {card && <CardView key={card.boardId} card={card} compact faceDown={card.faceDown} onClick={() => {
-                    if (card.faceDown) setFaceDownPreview(card)
-                    else setSelectedFieldCard(card)
+                    if (!card.faceDown) setSelectedFieldCard(card)
                   }} />}
                 </div>
               })}
