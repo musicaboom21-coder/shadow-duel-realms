@@ -69,7 +69,7 @@ type Card = {
   destination?: 'base' | 'library' | 'private'
 }
 
-type DuelCard = Card & { boardId: number; position?: 'attack' | 'defense'; faceDown?: boolean; positionTurn?: number; turnsRemaining?: number; atkModifier?: number; defModifier?: number; temporaryAtkBonus?: number; equippedTo?: number; fieldSlot?: number; specialSummoned?: boolean; positionLocked?: boolean; sliferReduced?: boolean }
+type DuelCard = Card & { boardId: number; position?: 'attack' | 'defense'; faceDown?: boolean; positionTurn?: number; turnsRemaining?: number; atkModifier?: number; defModifier?: number; temporaryAtkBonus?: number; equippedTo?: number; fieldSlot?: number; specialSummoned?: boolean; positionLocked?: boolean; sliferReduced?: boolean; summonCannotBeNegated?: boolean }
 type SavedCard = Card & { savedKey: string }
 type CardAction = 'attack' | 'defense' | 'activate' | 'set' | 'special'
 
@@ -1374,7 +1374,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     if (isSlifer && (position !== 'attack' || playerField.length < 3)) { setLog('Slifer requiere 3 Sacrificios y debe ser Invocado en posición de Ataque.'); return }
     const tributes = isSlifer ? playerField.slice(0, 3) : []
     const remainingField = playerField.filter(monster => !tributes.some(tribute => tribute.boardId === monster.boardId))
-    const baseCard = { ...pending, position, faceDown: position === 'defense', positionTurn: playerTurnNumber, fieldSlot: Array.from({ length: 5 }, (_, i) => i).find(i => !remainingField.some(c => c.fieldSlot === i)) ?? 0 }
+    const baseCard = { ...pending, position, faceDown: position === 'defense', positionTurn: playerTurnNumber, summonCannotBeNegated: isSlifer, fieldSlot: Array.from({ length: 5 }, (_, i) => i).find(i => !remainingField.some(c => c.fieldSlot === i)) ?? 0 }
     const card = baseCard
     setPlayerField(current => [...current.filter(monster => !tributes.some(tribute => tribute.boardId === monster.boardId)), card])
     if (tributes.length) setPlayerGraveyard(current => [...current, ...tributes])
@@ -1935,7 +1935,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
         }
         const defend = !isEnemySlifer && nextPlayerField.length > 0 && summoned.atk <= strongest && summoned.def > summoned.atk
         const enemySummonPosition = isEnemySlifer ? 'attack' : defend ? 'defense' : 'attack'
-        nextEnemyField.push({ ...summoned, position: enemySummonPosition, faceDown: defend, fieldSlot: Array.from({ length: 5 }, (_, i) => i).find(i => !nextEnemyField.some(c => c.fieldSlot === i)) ?? 0 })
+        nextEnemyField.push({ ...summoned, position: enemySummonPosition, faceDown: defend, summonCannotBeNegated: isEnemySlifer, fieldSlot: Array.from({ length: 5 }, (_, i) => i).find(i => !nextEnemyField.some(c => c.fieldSlot === i)) ?? 0 })
         nextEnemyHand.splice(nextEnemyHand.findIndex(card => card.boardId === summoned.boardId), 1)
       }
 
@@ -1943,9 +1943,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       const enemyMaliciousInHand = nextEnemyHand.find(card => normalizeCardSearch(card.name).replace(/\s/g, '') === 'maliciosodragonblancodeojosazules')
       const enemyBlueEyesIndex = nextEnemyDeck.findIndex(card => normalizeCardSearch(card.name).replace(/\s/g, '') === 'dragonblancodeojosazules')
       const anyMaliciousOnField = [...nextEnemyField, ...nextPlayerField].some(card => normalizeCardSearch(card.name).includes('malicioso'))
-      const enemyHasFieldSpell = nextEnemyBackrow.some(card => card.cardType === 'spell' && card.spellSubtype === 'field' && !card.faceDown)
-        || playerBackrow.some(card => card.cardType === 'spell' && card.spellSubtype === 'field' && !card.faceDown)
-      if (enemyMaliciousInHand && enemyBlueEyesIndex >= 0 && !anyMaliciousOnField && nextEnemyField.length < 5 && enemyHasFieldSpell) {
+      if (enemyMaliciousInHand && enemyBlueEyesIndex >= 0 && !anyMaliciousOnField && nextEnemyField.length < 5) {
         const banishedBlueEyes = nextEnemyDeck.splice(enemyBlueEyesIndex, 1)[0]
         const enemySpecial = { ...enemyMaliciousInHand, position: 'attack' as const, faceDown: false, specialSummoned: true, fieldSlot: Array.from({ length: 5 }, (_, i) => i).find(i => !nextEnemyField.some(c => c.fieldSlot === i)) ?? 0 }
         nextEnemyField.push(enemySpecial)
