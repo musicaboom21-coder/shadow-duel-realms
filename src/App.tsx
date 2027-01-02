@@ -1978,7 +1978,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     const attack = attacker.element === 'Luz' && defender.element === 'Oscuridad' ? attackerPower + 300 : attackerPower
     const defenderPosition = defender.position ?? 'attack'
     const defense = defenderPosition === 'attack' ? ascendedMageAttack(defender) : effectiveDefense(defender)
-    const spiralPiercing = hasSpiralSpearFor('player') && isSpiralSpearGaia(attacker) && defenderPosition === 'defense' && !defender.faceDown
+    const spiralPiercing = hasSpiralSpearFor('player') && isSpiralSpearGaia(attacker) && defenderPosition === 'defense'
     if (attack > defense) {
       triggerSuperiorMage([defender])
       setEnemyField(current => current.filter(card => card.boardId !== defender.boardId))
@@ -2194,7 +2194,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
         if (!best || best.score < 0) continue
         const defender = best.card
         const defense = defender.position === 'defense' ? effectiveDefense(defender) : ascendedMageAttack(defender)
-        const enemySpiralPiercing = nextEnemyBackrow.some(card => normalizeCardSearch(card.name) === 'golpe de lanza en espiral' && !card.faceDown) && isSpiralSpearGaia(attacker) && defender.position === 'defense' && !defender.faceDown
+        const enemySpiralPiercing = nextEnemyBackrow.some(card => normalizeCardSearch(card.name) === 'golpe de lanza en espiral' && !card.faceDown) && isSpiralSpearGaia(attacker) && defender.position === 'defense'
         const removeAttacker = () => {
           const i = nextEnemyField.findIndex(card => card.boardId === attacker.boardId)
           if (i >= 0) nextEnemyField.splice(i, 1)
