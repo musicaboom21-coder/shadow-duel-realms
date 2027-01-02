@@ -71,7 +71,7 @@ type Card = {
 
 type DuelCard = Card & { boardId: number; position?: 'attack' | 'defense'; faceDown?: boolean; positionTurn?: number; turnsRemaining?: number; atkModifier?: number; defModifier?: number; temporaryAtkBonus?: number; equippedTo?: number; fieldSlot?: number; specialSummoned?: boolean; positionLocked?: boolean }
 type SavedCard = Card & { savedKey: string }
-type CardAction = 'attack' | 'defense' | 'activate' | 'set'
+type CardAction = 'attack' | 'defense' | 'activate' | 'set' | 'special'
 
 type CardLibrary = {
   cards: SavedCard[]
@@ -615,6 +615,8 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     const [opponentCardSearch, setOpponentCardSearch] = useState('')
   const [opponentCardSort, setOpponentCardSort] = useState('name')
   const [enemyDeck, setEnemyDeck] = useState<DuelCard[]>([])
+  const [playerBanished, setPlayerBanished] = useState<DuelCard[]>([])
+  const [enemyBanished, setEnemyBanished] = useState<DuelCard[]>([])
   const [missions, setMissions] = useState(loadCampaign)
   const [campaignAdmin, setCampaignAdmin] = useState(false)
   const [missionDraft, setMissionDraft] = useState<Mission[]>([])
@@ -1136,6 +1138,21 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     return () => window.clearInterval(interval)
   }, [])
 
+  useEffect(() => {
+    const hasFaceUpFieldSpell = [...playerBackrow, ...enemyBackrow].some(card =>
+      card.cardType === 'spell' && card.spellSubtype === 'field' && !card.faceDown
+    )
+    if (hasFaceUpFieldSpell) return
+    const playerMalicious = playerField.filter(card => !card.faceDown && normalizeCardSearch(card.name).includes('malicioso'))
+    const enemyMalicious = enemyField.filter(card => !card.faceDown && normalizeCardSearch(card.name).includes('malicioso'))
+    if (!playerMalicious.length && !enemyMalicious.length) return
+    setPlayerField(current => current.filter(card => !playerMalicious.some(target => target.boardId === card.boardId)))
+    setEnemyField(current => current.filter(card => !enemyMalicious.some(target => target.boardId === card.boardId)))
+    if (playerMalicious.length) setPlayerGraveyard(current => [...current, ...playerMalicious])
+    if (enemyMalicious.length) setEnemyGraveyard(current => [...current, ...enemyMalicious])
+    setLog('Malicioso Dragón Blanco fue destruido porque no hay una Mágica de Campo boca arriba.')
+  }, [playerBackrow, enemyBackrow, playerField, enemyField])
+
   function persistSavedCards(nextCards: SavedCard[]) {
     try {
       gameStorage.setItem(CARD_STORAGE_KEY, JSON.stringify(nextCards))
@@ -1172,6 +1189,8 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     setPlayerFusion(makeDeck(3, activeDeckCards.filter(card => card.cardType === 'fusion').slice(0, 10)))
     setFusionView(false); setFusionChoice(false); setFusionInspect(null)
     setPlayerDeck(deck.slice(5))
+    setPlayerBanished([])
+    setEnemyBanished([])
     setPlayerHand(deck.slice(0, 5))
     setDrawAnimation(deck[4] ? { side: 'player', card: deck[4] } : null)
     setPlayerTurnNumber(1)
@@ -1211,7 +1230,17 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     }
     if (card.cardType === 'fusion') { setLog('Un monstruo de fusión solo puede invocarse mediante un efecto.'); return }
     const normalizedName = normalizeCardSearch(card.name).replace(/\s/g, '')
-    if (normalizedName === 'maliciosodragonblancodeojosazules') { setLog('Malicioso Dragón Blanco no puede Invocarse de Modo Normal ni Colocarse. Su efecto requiere desterrar Dragón Blanco de Ojos Azules desde tu Deck.'); return }
+    if (normalizedName === 'maliciosodragonblancodeojosazules') {
+      const hasBlueEyes = playerDeck.some(item => normalizeCardSearch(item.name).replace(/\s/g, '') === 'dragonblancodeojosazules')
+      const hasMalicious = [...playerField, ...enemyField].some(item => normalizeCardSearch(item.name).includes('malicioso'))
+      const hasFieldSpell = [...playerBackrow, ...enemyBackrow].some(item => item.cardType === 'spell' && item.spellSubtype === 'field' && !item.faceDown)
+      if (!hasBlueEyes) { setLog('No puedes Invocar a Malicioso: no hay un Dragón Blanco de Ojos Azules en tu Deck para desterrar.'); return }
+      if (hasMalicious) { setLog('Solo puede haber 1 monstruo «Malicioso/a» en el Campo.'); return }
+      if (!hasFieldSpell) { setLog('Malicioso necesita una Mágica de Campo boca arriba en el Campo o será destruido.'); return }
+      if (playerField.length >= 5) { setLog('Tus cinco espacios de monstruos están ocupados.'); return }
+      setPendingCardAction({ card, actions: ['special'], source: 'hand' })
+      return
+    }
     if (normalizedName === 'slifereldragondelcielo') {
       if (playerField.length < 3) { setLog('Slifer requiere Sacrificar 3 monstruos para su Invocación Normal.'); return }
       if (summonedThisTurn) { setLog('Ya invocaste un monstruo este turno.'); return }
@@ -1298,7 +1327,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     const pending = pendingCardAction?.card
     const isSlifer = !!pending && normalizeCardSearch(pending.name).replace(/\s/g, '') === 'slifereldragondelcielo'
     if (!pending || pending.cardType === 'fusion' || !isMonsterType(pending.cardType) || turn !== 'player' || phase !== 'Preparación' || summonedThisTurn || (playerField.length >= 5 && !isSlifer)) return
-    if (normalizeCardSearch(pending.name).replace(/\s/g, '') === 'maliciosodragonblancodeojosazules') { setLog('Malicioso Dragón Blanco no puede ser Invocado de Modo Normal ni Colocado.'); return }
+    if (normalizeCardSearch(pending.name).replace(/\s/g, '') === 'maliciosodragonblancodeojosazules') { setLog('Malicioso Dragón Blanco solo puede ser Invocado de Modo Especial mediante su efecto.'); return }
     if (isSlifer && (position !== 'attack' || playerField.length < 3)) { setLog('Slifer requiere 3 Sacrificios y debe ser Invocado en posición de Ataque.'); return }
     const tributes = isSlifer ? playerField.slice(0, 3) : []
     const remainingField = playerField.filter(monster => !tributes.some(tribute => tribute.boardId === monster.boardId))
@@ -1652,6 +1681,27 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   function resolvePendingCardAction(action: CardAction) {
     const card = pendingCardAction?.card
     if (!card || !pendingCardAction.actions.includes(action)) return
+    if (action === 'special' && normalizeCardSearch(card.name).replace(/\s/g, '') === 'maliciosodragonblancodeojosazules') {
+      const target = playerDeck.find(item => normalizeCardSearch(item.name).replace(/\s/g, '') === 'dragonblancodeojosazules')
+      const hasMalicious = [...playerField, ...enemyField].some(item => normalizeCardSearch(item.name).includes('malicioso'))
+      const hasFieldSpell = [...playerBackrow, ...enemyBackrow].some(item => item.cardType === 'spell' && item.spellSubtype === 'field' && !item.faceDown)
+      if (!target || hasMalicious || !hasFieldSpell || playerField.length >= 5) {
+        setPendingCardAction(null)
+        setLog(!target ? 'No hay un Dragón Blanco de Ojos Azules en tu Deck para desterrar.' : hasMalicious ? 'Solo puede haber 1 monstruo «Malicioso/a» en el Campo.' : !hasFieldSpell ? 'Malicioso necesita una Mágica de Campo boca arriba en el Campo.' : 'Tus cinco espacios de monstruos están ocupados.')
+        return
+      }
+      const summoned = { ...card, position: 'attack' as const, faceDown: false, specialSummoned: true, positionTurn: playerTurnNumber, fieldSlot: Array.from({ length: 5 }, (_, i) => i).find(i => !playerField.some(c => c.fieldSlot === i)) ?? 0 }
+      setPlayerDeck(current => current.filter(item => item.boardId !== target.boardId))
+      setPlayerBanished(current => [...current, target])
+      setPlayerHand(current => current.filter(item => item.boardId !== card.boardId))
+      setPlayerField(current => [...current, summoned])
+      setSummonedThisTurn(true)
+      setPendingCardAction(null)
+      setSpecialSummon(summoned)
+      window.setTimeout(() => setSpecialSummon(current => current?.boardId === summoned.boardId ? null : current), 3500)
+      setLog('Malicioso Dragón Blanco fue Invocado de Modo Especial desde tu mano. Dragón Blanco de Ojos Azules fue desterrado de tu Deck.')
+      return
+    }
     if (action === 'attack' || action === 'defense') {
       completeSummon(action)
       return
@@ -1734,6 +1784,8 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   function playerAttack(attacker: DuelCard, targetId?: number) {
     if (turn !== 'player' || phase !== 'Batalla' || attacker.position !== 'attack' || attackedCardIds.includes(attacker.boardId)) return
     if (!playerField.some(card => card.boardId === attacker.boardId)) return
+    const playerControlsMalicious = playerField.some(card => !card.faceDown && normalizeCardSearch(card.name).includes('malicioso'))
+    if (playerControlsMalicious && !normalizeCardSearch(attacker.name).includes('malicioso')) { setLog('Malicioso Dragón Blanco impide que tus otros monstruos declaren ataques.'); return }
     if (enemyBackrow.some(c => isRevealingSwords(c) && !c.faceDown)) { setLog('Espadas de la Luz Reveladora impide declarar ataques.'); return }
     const target = enemyField.find(card => card.boardId === targetId)
     if (enemyField.length > 0 && !target) return
@@ -1885,7 +1937,8 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
 
       let remainingPlayerLp = playerLp
       let remainingEnemyDamage = 0
-      const attackers = nextEnemyField.filter(card => card.position !== 'defense' && !card.faceDown && !playerBackrow.some(c => isRevealingSwords(c) && !c.faceDown))
+      const enemyControlsMalicious = nextEnemyField.some(card => !card.faceDown && normalizeCardSearch(card.name).includes('malicioso'))
+      const attackers = nextEnemyField.filter(card => card.position !== 'defense' && !card.faceDown && (!enemyControlsMalicious || normalizeCardSearch(card.name).includes('malicioso')) && !playerBackrow.some(c => isRevealingSwords(c) && !c.faceDown))
         .sort((a, b) => ascendedMageAttack(b) - ascendedMageAttack(a))
       for (const attacker of attackers) {
         if (remainingPlayerLp <= 0) break
@@ -2995,7 +3048,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
                   <div className="card-action-buttons">
                     {pendingCardAction.actions.map(action => (
                       <button key={action} type="button" onClick={() => resolvePendingCardAction(action)}>
-                        {{ attack: 'ATAQUE', defense: 'DEFENSA', activate: 'ACTIVAR', set: 'COLOCAR' }[action]}
+                        {{ attack: 'ATAQUE', defense: 'DEFENSA', activate: 'ACTIVAR', set: 'COLOCAR', special: 'INVOCAR ESPECIAL' }[action]}
                       </button>
                     ))}
                     {!pendingCardAction.actions.includes('activate') && pendingCardAction.source === 'backrow' && <p className="card-action-effect">Todavía no se cumplen las condiciones para activar esta carta. Podrás activarla cuando se cumplan.</p>}
