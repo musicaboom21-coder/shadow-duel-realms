@@ -1316,12 +1316,6 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     }
     setPlayerField(current => [...current.filter(monster => !tributes.some(tribute => tribute.boardId === monster.boardId)), card])
     if (tributes.length) setPlayerGraveyard(current => [...current, ...tributes])
-    if (isSlifer) {
-      const weakened = enemyField.filter(monster => monster.position === 'attack' && !monster.faceDown).map(monster => ({ ...monster, atkModifier: (monster.atkModifier ?? 0) - 2000 }))
-      const destroyed = weakened.filter(monster => monster.atk + (monster.atkModifier ?? 0) <= 0)
-      setEnemyField(current => current.map(monster => weakened.find(item => item.boardId === monster.boardId) ?? monster).filter(monster => !destroyed.some(item => item.boardId === monster.boardId)))
-      if (destroyed.length) setEnemyGraveyard(current => [...current, ...destroyed])
-    }
     setPlayerHand(current => current.filter(item => item.boardId !== card.boardId))
     setSummonedThisTurn(true)
     setPendingCardAction(null)
@@ -1810,12 +1804,6 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     if (expiredEnemy.length) setEnemyGraveyard(current => [...current, ...expiredEnemy])
     setPlayerField(current => current.map(card => card.temporaryAtkBonus ? { ...card, temporaryAtkBonus: 0 } : card))
     setEnemyField(current => current.map(card => card.temporaryAtkBonus ? { ...card, temporaryAtkBonus: 0 } : card))
-    const expiredSlifer = playerField.filter(card => card.specialSummoned && normalizeCardSearch(card.name).replace(/\s/g, '') === 'slifereldragondelcielo')
-    if (expiredSlifer.length) {
-      setPlayerField(current => current.filter(card => !expiredSlifer.some(expired => expired.boardId === card.boardId)))
-      setPlayerGraveyard(current => [...current, ...expiredSlifer])
-      setLog('Slifer, invocado especialmente, fue enviado al Cementerio durante la Fase Final.')
-    }
     setTurn('enemy')
     if (enemyDeck.length) {
       setDrawAnimation({ side: 'enemy' })
@@ -1853,14 +1841,6 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
         if (isEnemySlifer) {
           const tributes = nextEnemyField.splice(0, 3)
           nextEnemyGraveyard.push(...tributes)
-          for (let i = nextPlayerField.length - 1; i >= 0; i--) {
-            const monster = nextPlayerField[i]
-            if (monster.position === 'attack' && !monster.faceDown) {
-              const weakened = { ...monster, atkModifier: (monster.atkModifier ?? 0) - 2000 }
-              if (weakened.atk + (weakened.atkModifier ?? 0) <= 0) { nextPlayerField.splice(i, 1); nextPlayerGraveyard.push(weakened) }
-              else nextPlayerField[i] = weakened
-            }
-          }
         }
         const defend = !isEnemySlifer && nextPlayerField.length > 0 && summoned.atk <= strongest && summoned.def > summoned.atk
         const enemySummonPosition = isEnemySlifer ? 'attack' : defend ? 'defense' : 'attack'
