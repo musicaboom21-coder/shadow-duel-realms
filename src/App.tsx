@@ -2444,7 +2444,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
                   if (starterCardSort === 'spell' || starterCardSort === 'trap') return Number(b.card.cardType === starterCardSort) - Number(a.card.cardType === starterCardSort) || byName
                   return byName
                 }).map(({ key, card }) => <div className="admin-deck-row" key={key}>
-                  <button type="button" className="admin-card-preview" onClick={() => { setSelectedCard(card) }}><CardView card={card} fullSize disabled /></button>
+                  <div className="admin-card-preview" role="button" tabIndex={0} aria-label={`Ampliar ${card.name}`} onClick={() => setSelectedCard(card)} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelectedCard(card) } }}><CardView card={card} compact onClick={() => setSelectedCard(card)} /></div>
                   <button type="button" aria-label={`Quitar ${card.name}`} disabled={!starterDraft.includes(key)} onClick={() => { const d = [...starterDraft]; const i = d.indexOf(key); if (i >= 0) d.splice(i, 1); setStarterDraft(d) }}>−</button>
                   <span>{starterDraft.filter(k => k === key).length}</span>
                   <button type="button" aria-label={`Agregar ${card.name}`} disabled={card.cardType === 'fusion' && starterDraft.filter(k => cardCatalog.find(e => e.key === k)?.card.cardType === 'fusion').length >= 10} onClick={() => setStarterDraft([...starterDraft, key])}>+</button>
