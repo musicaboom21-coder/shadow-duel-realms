@@ -355,7 +355,7 @@ function CardView({ card, onClick, compact = false, fullSize = false, faceDown =
     const shownAtk = liveAtk ?? card.atk
     const shownDef = liveDef ?? card.def
     const replacePrintedStats = liveStats && isMonsterType(card.cardType) && (shownAtk !== card.atk || shownDef !== card.def)
-    return <button className={`card original-card ${card.cardRarity ? `card-rarity-${card.cardRarity}` : ''} ${compact ? 'compact' : ''} ${fullSize ? 'full-size' : ''}`} style={{ padding: 0, overflow: 'visible', background: 'transparent', border: 0 }} disabled={interactionDisabled} onClick={previewClick} type="button" aria-label={card.name}>
+    return <button className={`card original-card ${card.cardRarity ? `card-rarity-${card.cardRarity}` : ''} ${compact ? 'compact' : ''} ${fullSize ? 'full-size' : ''}`} style={{ padding: 0, overflow: 'hidden', background: 'transparent', border: 0 }} disabled={interactionDisabled} onClick={previewClick} type="button" aria-label={card.name}>
       <OriginalCardArtwork src={imageSrc} atk={shownAtk} def={shownDef} active={replacePrintedStats} />
     </button>
   }
