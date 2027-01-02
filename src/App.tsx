@@ -1674,7 +1674,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   }
   function canActivateMonsterEffect(card: DuelCard, side: 'player' | 'enemy'): boolean {
     if (!isMonsterType(card.cardType) || card.faceDown) return false
-    const name = normalizeCardSearch(card.name).replace(/\\s/g, '')
+    const name = normalizeCardSearch(card.name).replace(/\s/g, '')
     if (name === 'magodeltiempo') {
       const onField = (side === 'player' ? playerField : enemyField).some(item => item.boardId === card.boardId && !item.faceDown)
       return onField && turn === side && (side === 'player' ? phase === 'Preparación' : true)
