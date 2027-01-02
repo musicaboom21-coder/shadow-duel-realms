@@ -770,7 +770,6 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   const [timeWizardChoice, setTimeWizardChoice] = useState<DuelCard | null>(null)
   const [timeCinema, setTimeCinema] = useState<{ guess: 'cara' | 'cruz'; result: 'cara' | 'cruz'; success: boolean; targets: DuelCard[]; side: 'player' | 'enemy'; stage: number } | null>(null)
   const [graveView, setGraveView] = useState<'player' | 'enemy' | null>(null)
-  const [graveInspect, setGraveInspect] = useState<DuelCard | null>(null)
   const [enemyCinematics, setEnemyCinematics] = useState<DuelCard[]>([])
   const superiorMageDrawUsedTurn = useRef(-1)
   const [totalTurnCount, setTotalTurnCount] = useState(1)
@@ -1395,7 +1394,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     setPlayerTurnNumber(1)
     timeWizardUsedTurn.current = { player: -1, enemy: -1 }
     setTimeWizardChoice(null)
-    setTimeCinema(null); setGraveView(null); setGraveInspect(null); setEnemyCinematics([])
+    setTimeCinema(null); setGraveView(null); setEnemyCinematics([])
     superiorMageDrawUsedTurn.current = -1
     setTotalTurnCount(1)
     const rivalCards = overrides[missions[index].id]?.deck
@@ -3458,7 +3457,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
           </section>
           {ascendedMagePicker && selectedFieldCard && isAscendedMage(selectedFieldCard) && !ascendedMageChoice && <div className="summon-overlay" onClick={event => { if (event.target === event.currentTarget) setAscendedMagePicker(false) }}><section className="deck-card-dialog fusion-dialog mage-effect-dialog" role="dialog" aria-modal="true" aria-label="Invocar monstruo con Maga Luminosa-Ascendida"><h2>ELIGE UN MONSTRUO PARA INVOCAR</h2><p>Desde tu Deck o Deck Extra. Solo Guerrero o Lanzador De Conjuros.</p><div className="deck-card-grid">{ascendedMageCandidates.map(card => <article className="deck-card-item" key={card.boardId}><CardView card={card} compact onClick={() => setFusionInspect(card)} /><p>{playerFusion.some(item => item.boardId === card.boardId) ? 'Deck Extra' : 'Deck'}</p><button type="button" onClick={() => summonByAscendedMage(card)}>INVOCAR</button></article>)}</div><button type="button" onClick={() => setAscendedMagePicker(false)}>ATRÁS</button></section></div>}
           {ascendedMageChoice && <div className="special-choice-overlay" role="dialog" aria-label="Posición de invocación especial"><div className="special-choice-panel"><strong>¡INVOCACIÓN ESPECIAL!</strong><div className="special-choice-card"><CardView card={ascendedMageChoice} fullSize disabled /></div><p>{ascendedMageChoice.name}</p><button onClick={() => confirmAscendedMageSummon('attack')}>ATAQUE</button><button onClick={() => confirmAscendedMageSummon('defense')}>DEFENSA</button><button onClick={() => setAscendedMageChoice(null)}>ATRÁS</button></div></div>}
-          {graveView && <div className="summon-overlay" onClick={e => { if (e.target === e.currentTarget) { setGraveView(null); setGraveInspect(null) } }}><section className="deck-card-dialog" role="dialog" aria-modal="true" aria-label="Cementerio"><h2>CEMENTERIO · {graveView === 'player' ? 'TUYO' : 'OPONENTE'}</h2>
+          {graveView && <div className="summon-overlay" onClick={e => { if (e.target === e.currentTarget) { setGraveView(null);  } }}><section className="deck-card-dialog graveyard-dialog" role="dialog" aria-modal="true" aria-label="Cementerio"><h2>CEMENTERIO · {graveView === 'player' ? 'TUYO' : 'OPONENTE'}</h2>
             {(graveView === 'player' ? playerGraveyard : enemyGraveyard).length === 0 && <p>Vacío</p>}
             <div className="deck-card-grid graveyard-card-grid">{(graveView === 'player' ? playerGraveyard : enemyGraveyard).map(card => <article className="deck-card-item" key={card.boardId}><CardView card={card} compact onClick={() => { setGraveView(null); setSelectedFieldCard(card) }} /></article>)}</div>
             <button type="button" onClick={() => { setGraveView(null); setGraveInspect(null) }}>CERRAR</button></section></div>}
