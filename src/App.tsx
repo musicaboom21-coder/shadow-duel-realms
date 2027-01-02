@@ -1383,10 +1383,11 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   function chooseHandCard(card: DuelCard) {
     if (turn !== 'player' || phase !== 'Preparación') return
     if (!isMonsterType(card.cardType)) {
-      const nameLock = witchNameLocks.current.player
-      if (nameLock && nameLock.turnId === totalTurnCount && nameLock.name === normalizeCardSearch(card.name)) { setLog('No puedes activar cartas o efectos de ' + card.name + ' durante el resto de este turno por el efecto de Bruja del Bosque Negro.'); return }
       if (turn !== 'player' || phase !== 'Preparación') return
-      const canActivate = canActivateCardEffect(card)
+      const nameLock = witchNameLocks.current.player
+      const nameIsLocked = !!nameLock && nameLock.turnId === totalTurnCount && nameLock.name === normalizeCardSearch(card.name)
+      if (nameIsLocked) setLog('No puedes activar cartas o efectos de ' + card.name + ' durante el resto de este turno por el efecto de Bruja del Bosque Negro.')
+      const canActivate = !nameIsLocked && canActivateCardEffect(card)
       const actions: CardAction[] = card.cardType === 'trap'
         ? (canActivate ? ['activate', 'set'] : ['set'])
         : (canActivate ? ['activate', 'set'] : ['set'])
@@ -2087,7 +2088,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
         setLog(destroyed.length ? 'Raigeki del adversario destruyó tus monstruos.' : 'Raigeki no pudo destruir a Maga Luminosa-Ascendida.')
       }
       // The rival can activate the same continuous spell from hand or a set card.
-      const swords = [...nextEnemyHand, ...nextEnemyBackrow].find(c => isRevealingSwords(c) && !(!c.faceDown && nextEnemyBackrow.some(b => b.boardId === c.boardId)) && (nextEnemyBackrow.some(b => b.boardId === c.boardId) || nextEnemyBackrow.length < 5))
+      const swords = [...nextEnemyHand, ...nextEnemyBackrow].find(c => isRevealingSwords(c) && !(enemyNameLock && enemyNameLock.turnId === totalTurnCount && enemyNameLock.name === normalizeCardSearch(c.name)) && !(!c.faceDown && nextEnemyBackrow.some(b => b.boardId === c.boardId)) && (nextEnemyBackrow.some(b => b.boardId === c.boardId) || nextEnemyBackrow.length < 5))
       if (swords) {
         const handIndex = nextEnemyHand.findIndex(c => c.boardId === swords.boardId)
         if (handIndex >= 0) nextEnemyHand.splice(handIndex, 1)
