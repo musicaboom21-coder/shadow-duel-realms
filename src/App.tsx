@@ -69,7 +69,7 @@ type Card = {
   destination?: 'base' | 'library' | 'private'
 }
 
-type DuelCard = Card & { boardId: number; position?: 'attack' | 'defense'; faceDown?: boolean; positionTurn?: number; turnsRemaining?: number; atkModifier?: number; defModifier?: number; temporaryAtkBonus?: number; equippedTo?: number; fieldSlot?: number; specialSummoned?: boolean; positionLocked?: boolean }
+type DuelCard = Card & { boardId: number; position?: 'attack' | 'defense'; faceDown?: boolean; positionTurn?: number; turnsRemaining?: number; atkModifier?: number; defModifier?: number; temporaryAtkBonus?: number; equippedTo?: number; fieldSlot?: number; specialSummoned?: boolean; positionLocked?: boolean; sliferReduced?: boolean }
 type SavedCard = Card & { savedKey: string }
 type CardAction = 'attack' | 'defense' | 'activate' | 'set' | 'special'
 
@@ -734,6 +734,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   const [effectTargetMode, setEffectTargetMode] = useState<{ card: DuelCard; effect: 'rush' | 'legendary' | 'lightning' | 'exorcism' } | null>(null)
   const [raigekiStrike, setRaigekiStrike] = useState(false)
   const raigekiTargets = useRef<number[]>([])
+  const previousDuelFields = useRef<{ player: DuelCard[]; enemy: DuelCard[] }>({ player: [], enemy: [] })
   const effectContinuation = useRef<(() => void) | null>(null)
   const [shuffleEffect, setShuffleEffect] = useState<{ side: 'player' | 'enemy'; source: string } | null>(null)
   const [superiorChoice, setSuperiorChoice] = useState<DuelCard | null>(null)
@@ -1138,6 +1139,53 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     return () => window.clearInterval(interval)
   }, [])
 
+  // Slifer applies its ATK reduction to every newly summoned opposing monster,
+  // regardless of whether the summon came from a normal, special, or fusion effect.
+  useEffect(() => {
+    const previous = previousDuelFields.current
+    const newPlayerCards = playerField.filter(card => !previous.player.some(old => old.boardId === card.boardId))
+    const newEnemyCards = enemyField.filter(card => !previous.enemy.some(old => old.boardId === card.boardId))
+    const enemySliferActive = enemyField.some(card => !card.faceDown && normalizeCardSearch(card.name).replace(/\\s/g, '') === 'slifereldragondelcielo')
+    const playerSliferActive = playerField.some(card => !card.faceDown && normalizeCardSearch(card.name).replace(/\\s/g, '') === 'slifereldragondelcielo')
+    const reduceBySlifer = (card: DuelCard) => {
+      if (card.sliferReduced) return { card, destroyed: false }
+      const reduced = { ...card, atkModifier: (card.atkModifier ?? 0) - 2000, sliferReduced: true }
+      return { card: reduced, destroyed: reduced.atk + (reduced.atkModifier ?? 0) <= 0 }
+    }
+
+    if (enemySliferActive && newPlayerCards.some(card => card.position === 'attack' && !card.faceDown && !card.sliferReduced)) {
+      const targets = new Set(newPlayerCards.filter(card => card.position === 'attack' && !card.faceDown && !card.sliferReduced).map(card => card.boardId))
+      const destroyed: DuelCard[] = []
+      setPlayerField(current => current.flatMap(card => {
+        if (!targets.has(card.boardId)) return [card]
+        const result = reduceBySlifer(card)
+        if (result.destroyed) { destroyed.push(result.card); return [] }
+        return [result.card]
+      }))
+      if (destroyed.length) setPlayerGraveyard(current => [...current, ...destroyed])
+      setLog(destroyed.length
+        ? 'Slifer redujo 2000 ATQ y destruyó los monstruos cuya fuerza llegó a 0 o menos.'
+        : 'Slifer redujo 2000 ATQ a los monstruos del adversario recién invocados en Ataque.')
+    }
+
+    if (playerSliferActive && newEnemyCards.some(card => card.position === 'attack' && !card.faceDown && !card.sliferReduced)) {
+      const targets = new Set(newEnemyCards.filter(card => card.position === 'attack' && !card.faceDown && !card.sliferReduced).map(card => card.boardId))
+      const destroyed: DuelCard[] = []
+      setEnemyField(current => current.flatMap(card => {
+        if (!targets.has(card.boardId)) return [card]
+        const result = reduceBySlifer(card)
+        if (result.destroyed) { destroyed.push(result.card); return [] }
+        return [result.card]
+      }))
+      if (destroyed.length) setEnemyGraveyard(current => [...current, ...destroyed])
+      setLog(destroyed.length
+        ? 'Slifer redujo 2000 ATQ y destruyó los monstruos cuya fuerza llegó a 0 o menos.'
+        : 'Slifer redujo 2000 ATQ a los monstruos del adversario recién invocados en Ataque.')
+    }
+
+    previousDuelFields.current = { player: playerField, enemy: enemyField }
+  }, [playerField, enemyField])
+
   useEffect(() => {
     const hasFaceUpFieldSpell = [...playerBackrow, ...enemyBackrow].some(card =>
       card.cardType === 'spell' && card.spellSubtype === 'field' && !card.faceDown
@@ -1203,6 +1251,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     setEnemyHand(rivalDeck.slice(0, 5))
     setEnemyDeck(rivalDeck.slice(5))
     setEnemyDeck(rivalDeck.slice(5))
+    previousDuelFields.current = { player: [], enemy: [] }
     setPlayerField([])
     setEnemyField([])
     setPlayerBackrow([])
@@ -1330,17 +1379,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     const tributes = isSlifer ? playerField.slice(0, 3) : []
     const remainingField = playerField.filter(monster => !tributes.some(tribute => tribute.boardId === monster.boardId))
     const baseCard = { ...pending, position, faceDown: position === 'defense', positionTurn: playerTurnNumber, fieldSlot: Array.from({ length: 5 }, (_, i) => i).find(i => !remainingField.some(c => c.fieldSlot === i)) ?? 0 }
-    const opposingSlifer = enemyField.some(monster => !monster.faceDown && normalizeCardSearch(monster.name).replace(/\s/g, '') === 'slifereldragondelcielo')
-    const card = position === 'attack' && opposingSlifer ? { ...baseCard, atkModifier: (baseCard.atkModifier ?? 0) - 2000 } : baseCard
-    if (position === 'attack' && opposingSlifer && card.atk + (card.atkModifier ?? 0) <= 0) {
-      setPlayerHand(current => current.filter(item => item.boardId !== card.boardId))
-      setPlayerGraveyard(current => [...current, card])
-      if (tributes.length) setPlayerGraveyard(current => [...current, ...tributes])
-      setSummonedThisTurn(true)
-      setPendingCardAction(null)
-      setLog(`${card.name} fue destruido por el efecto de Slifer al ser Invocado en posición de Ataque.`)
-      return
-    }
+    const card = baseCard
     setPlayerField(current => [...current.filter(monster => !tributes.some(tribute => tribute.boardId === monster.boardId)), card])
     if (tributes.length) setPlayerGraveyard(current => [...current, ...tributes])
     setPlayerHand(current => current.filter(item => item.boardId !== card.boardId))
@@ -1900,10 +1939,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
         }
         const defend = !isEnemySlifer && nextPlayerField.length > 0 && summoned.atk <= strongest && summoned.def > summoned.atk
         const enemySummonPosition = isEnemySlifer ? 'attack' : defend ? 'defense' : 'attack'
-        const playerSliferActive = nextPlayerField.some(monster => !monster.faceDown && normalizeCardSearch(monster.name).replace(/\s/g, '') === 'slifereldragondelcielo')
-        const enemySummonedCard = enemySummonPosition === 'attack' && playerSliferActive ? { ...summoned, atkModifier: (summoned.atkModifier ?? 0) - 2000 } : summoned
-        if (enemySummonPosition === 'attack' && playerSliferActive && enemySummonedCard.atk + (enemySummonedCard.atkModifier ?? 0) <= 0) nextEnemyGraveyard.push(enemySummonedCard)
-        else nextEnemyField.push({ ...enemySummonedCard, position: enemySummonPosition, faceDown: defend, fieldSlot: Array.from({ length: 5 }, (_, i) => i).find(i => !nextEnemyField.some(c => c.fieldSlot === i)) ?? 0 })
+        nextEnemyField.push({ ...summoned, position: enemySummonPosition, faceDown: defend, fieldSlot: Array.from({ length: 5 }, (_, i) => i).find(i => !nextEnemyField.some(c => c.fieldSlot === i)) ?? 0 })
         nextEnemyHand.splice(nextEnemyHand.findIndex(card => card.boardId === summoned.boardId), 1)
       }
 
