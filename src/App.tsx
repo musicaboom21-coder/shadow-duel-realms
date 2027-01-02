@@ -2711,6 +2711,27 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
               <option value="name">Nombre: A–Z</option><option value="attack">Ataque: mayor a menor</option><option value="defense">Defensa: mayor a menor</option>
             </select></label>
           </div>}
+          {libraryTab === 'collection' && <div className="card-search-filters library-collection-filters">
+            <label>Tipo De Criatura
+              <select value={cardSearchRace} onChange={e => setCardSearchRace(e.target.value)}>
+                <option value="">Todos</option>
+                {creatureTypeOptions.map(option => <option key={option} value={option}>{option}</option>)}
+              </select>
+            </label>
+            <label>Atributo
+              <select value={cardSearchAttribute} onChange={e => setCardSearchAttribute(e.target.value)}>
+                <option value="">Todos</option>
+                {searchAttributeOptions.map(option => <option key={option} value={option}>{normalizeCardSearch(option) === 'divinidad' ? 'DIVINIDAD' : option.toLocaleUpperCase('es')}</option>)}
+              </select>
+            </label>
+            <label>Nivel
+              <select value={cardSearchLevel} onChange={e => setCardSearchLevel(e.target.value)}>
+                <option value="">Todos</option>
+                {searchLevelOptions.map(option => <option key={option} value={String(option)}>{option}</option>)}
+              </select>
+            </label>
+            {(cardSearchRace || cardSearchAttribute || cardSearchLevel || libraryFilter) && <button type="button" className="secondary-button" onClick={() => { setLibraryFilter(''); setCardSearchRace(''); setCardSearchAttribute(''); setCardSearchLevel('') }}>LIMPIAR FILTROS</button>}
+          </div>}
           {deckNotice && <p className="deck-notice" role="status">{deckNotice}</p>}
           <div className="inspect-layout">
             <div className="deck-columns">
@@ -2749,7 +2770,15 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
                   {adminAuthenticated && <p>Cartas recibidas del administrador o compradas por el jugador.</p>}
                   {availableCatalog.length === 0 ? <p className="empty-collection">No tienes cartas disponibles en tu biblioteca.</p> : (
                     <div className="deck-card-grid">
-                      {availableCatalog.filter(({key, card}) => { const q = normalizeCardSearch(libraryFilter).replace(/\s/g, ''); return !q || [card.name, card.cardCode || key].some(v => normalizeCardSearch(v).replace(/\s/g, '').includes(q)) }).sort((a, b) => librarySort === 'attack' ? b.card.atk - a.card.atk : librarySort === 'defense' ? b.card.def - a.card.def : a.card.name.localeCompare(b.card.name, 'es')).map(({ key, card }) => (
+                      {availableCatalog.filter(({key, card}) => {
+                        const q = normalizeCardSearch(libraryFilter).replace(/\s/g, '')
+                        const textMatches = !q || [card.name, card.cardCode || key].some(v => normalizeCardSearch(v).replace(/\s/g, '').includes(q))
+                        const raceMatches = !cardSearchRace || normalizeCardSearch(card.race || '') === normalizeCardSearch(cardSearchRace)
+                        const attributeMatches = !cardSearchAttribute || normalizeCardSearch(card.element) === normalizeCardSearch(cardSearchAttribute)
+                        const level = card.level ?? Math.max(1, Math.ceil(card.atk / 700))
+                        const levelMatches = !cardSearchLevel || String(level) === cardSearchLevel
+                        return textMatches && raceMatches && attributeMatches && levelMatches
+                      }).sort((a, b) => librarySort === 'attack' ? b.card.atk - a.card.atk : librarySort === 'defense' ? b.card.def - a.card.def : a.card.name.localeCompare(b.card.name, 'es')).map(({ key, card }) => (
                         <article className="deck-card-item" key={key}>
                           <CardView card={card} compact onClick={() => inspectCard(card, key)} />
                           <small>Posees: {ownedCardCount(card, key)} · En tu Deck: {activeDeckKeys.filter(deckKey => deckKey === key).length}</small>
