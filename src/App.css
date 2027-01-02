@@ -1514,11 +1514,11 @@ button.card.original-card.card-rarity-gold::after {
 }
 button.card.original-card.card-rarity-silver::after {
   border-color: #c9ced6;
-  box-shadow: inset 0 0 8px rgba(225,232,242,.75), 0 0 9px rgba(205,215,230,.8);
+  box-shadow: inset 0 0 10px rgba(225,232,242,.8), 0 0 12px rgba(205,215,230,.8);
 }
 button.card.original-card.card-rarity-gold::after {
   border-color: #e4b83f;
-  box-shadow: inset 0 0 8px rgba(255,220,105,.8), 0 0 10px rgba(244,190,45,.85);
+  box-shadow: inset 0 0 12px rgba(255,220,105,.96), 0 0 14.4px rgba(244,190,45,.96);
 }
 .card-rarity-silver .card-name { color: #c9ced6 !important; }
 .card-rarity-gold .card-name { color: #e4b83f !important; }
