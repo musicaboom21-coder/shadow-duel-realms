@@ -826,7 +826,16 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     pendulum: baseCards.filter(card => card.cardType === 'pendulum').length,
     spell: baseCards.filter(card => card.cardType === 'spell').length,
     trap: baseCards.filter(card => card.cardType === 'trap').length,
+    common: baseCards.filter(card => !card.cardRarity || card.cardRarity === 'common').length,
+    silver: baseCards.filter(card => card.cardRarity === 'silver').length,
+    gold: baseCards.filter(card => card.cardRarity === 'gold').length,
   }), [baseCards])
+  const [baseCardFilter, setBaseCardFilter] = useState<{ kind: 'type' | 'rarity'; value: string } | null>(null)
+  const visibleBaseCards = useMemo(() => baseCardFilter
+    ? baseCards.filter(card => baseCardFilter.kind === 'type'
+      ? card.cardType === baseCardFilter.value
+      : (card.cardRarity ?? 'common') === baseCardFilter.value)
+    : baseCards, [baseCards, baseCardFilter])
   const customCards = savedCards.filter(card => !isRetiredCard(card) && card.destination !== 'private' && (card.savedKey !== 'base:10' && card.destination === 'library' || (!card.savedKey.startsWith('base:') && !card.savedKey.startsWith('base-created:'))))
   const cardCatalog = useMemo(() => [
     ...baseCards.map(card => ({ key: card.savedKey ?? `base:${card.id}`, card })),
@@ -2769,20 +2778,20 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
           </section>}
           {editorNotice && <p role="status">{editorNotice}</p>}
           <div className="inspect-layout"><div><section className="saved-cards">
-            <div className="saved-heading base-cards-heading"><div><p className="eyebrow">ADMINISTRACIÓN</p><h3>Cartas base <span>{baseCards.length}</span></h3></div><div className="base-card-type-counts" aria-label="Cantidad de cartas por categoría">
-              <span>Normal <b>{baseCardCounts.normal}</b></span>
-              <span>Efecto <b>{baseCardCounts.effect}</b></span>
-              <span>Fusión <b>{baseCardCounts.fusion}</b></span>
-              <span>Ritual <b>{baseCardCounts.ritual}</b></span>
-              <span>Sincronía <b>{baseCardCounts.synchro}</b></span>
-              <span>Xyz <b>{baseCardCounts.xyz}</b></span>
-              <span>Enlace <b>{baseCardCounts.link}</b></span>
-              <span>Péndulo <b>{baseCardCounts.pendulum}</b></span>
-              <span>Mágicas <b>{baseCardCounts.spell}</b></span>
-              <span>Trampas <b>{baseCardCounts.trap}</b></span>
+            <div className="saved-heading base-cards-heading"><div><p className="eyebrow">ADMINISTRACIÓN</p><h3>Cartas base <span>{baseCards.length}</span></h3></div><div className="base-card-type-counts" aria-label="Filtrar cartas por categoría o rareza">
+              {([
+                ['normal', 'Normal'], ['effect', 'Efecto'], ['fusion', 'Fusión'], ['ritual', 'Ritual'],
+                ['synchro', 'Sincronía'], ['xyz', 'Xyz'], ['link', 'Enlace'], ['pendulum', 'Péndulo'],
+                ['spell', 'Mágicas'], ['trap', 'Trampas'],
+              ] as const).map(([value, label]) => <button type="button" key={value} className={`base-card-filter ${baseCardFilter?.kind === 'type' && baseCardFilter.value === value ? 'active' : ''}`} aria-pressed={baseCardFilter?.kind === 'type' && baseCardFilter.value === value} onClick={() => setBaseCardFilter(current => current?.kind === 'type' && current.value === value ? null : { kind: 'type', value })}>{label} <b>{baseCardCounts[value]}</b></button>)}
+              <span className="base-card-rarity-label">Rareza:</span>
+              {([
+                ['common', 'Común'], ['silver', 'Plata'], ['gold', 'Oro'],
+              ] as const).map(([value, label]) => <button type="button" key={value} className={`base-card-filter rarity-filter rarity-${value} ${baseCardFilter?.kind === 'rarity' && baseCardFilter.value === value ? 'active' : ''}`} aria-pressed={baseCardFilter?.kind === 'rarity' && baseCardFilter.value === value} onClick={() => setBaseCardFilter(current => current?.kind === 'rarity' && current.value === value ? null : { kind: 'rarity', value })}>{label} <b>{baseCardCounts[value]}</b></button>)}
             </div></div>
+            {baseCardFilter && <p className="base-card-filter-status">Mostrando {visibleBaseCards.length} cartas: {baseCardFilter.kind === 'type' ? ({ normal: 'Normal', effect: 'Efecto', fusion: 'Fusión', ritual: 'Ritual', synchro: 'Sincronía', xyz: 'Xyz', link: 'Enlace', pendulum: 'Péndulo', spell: 'Mágicas', trap: 'Trampas' } as Record<string, string>)[baseCardFilter.value] : ({ common: 'Común', silver: 'Plata', gold: 'Oro' } as Record<string, string>)[baseCardFilter.value]} <button type="button" onClick={() => setBaseCardFilter(null)}>Mostrar todas</button></p>}
             <div className="saved-grid base-cards-grid">
-              {[...baseCards].reverse().map(card => {
+              {[...visibleBaseCards].reverse().map(card => {
                 const key = card.savedKey ?? `base:${card.id}`
                 const modified = key.startsWith('base:') && savedCards.some(saved => saved.savedKey === key)
                 return <article className="saved-card" key={key}>
