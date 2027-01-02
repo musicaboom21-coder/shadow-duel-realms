@@ -897,5 +897,23 @@
     "edition": "1ª Edición",
     "glyph": "✦",
     "fullCardImage": "/cards/Drag%C3%B3n%20Blanco%20de%20Ojos%20Azules%20%E2%80%94%20JHA1-01508.jpeg"
+  },
+  {
+    "id": 1023,
+    "name": "Yasushi el Caballero del Cráneo",
+    "cardType": "fusion",
+    "element": "Oscuridad",
+    "race": "Lanzador De Conjuros",
+    "level": 7,
+    "atk": 2650,
+    "def": 2250,
+    "effect": "\"Ofrenda Final\" + \"Bruja del Bosque Negro\"\n¡El camino a la victoria es luchar con la cabeza fría!",
+    "rarity": "",
+    "cardCode": "JHA1-01082",
+    "codePrefix": "JHA1",
+    "serial": "S/C",
+    "edition": "Edición Especial",
+    "glyph": "✦",
+    "fullCardImage": "/cards/Yasushi%20el%20Caballero%20del%20Cr%C3%A1neo.jpeg"
   }
 ]
