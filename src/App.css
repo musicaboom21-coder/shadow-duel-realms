@@ -2715,3 +2715,9 @@ button.card.original-card { position: relative; }
 .library-quantity button { min-width: 34px; min-height: 30px; cursor: pointer; }
 .library-quantity button:disabled { opacity: .4; cursor: default; }
 .library-quantity span { min-width: 20px; text-align: center; }
+
+
+/* Filtros de búsqueda avanzada de cartas. */
+.card-search-filters { display:flex; flex-wrap:wrap; align-items:end; gap:12px; margin:0 0 18px; }
+.card-search-filters label { display:flex; flex-direction:column; gap:6px; min-width:180px; color:#d8c49b; font-size:.88rem; font-weight:700; }
+.card-search-filters select { min-width:180px; padding:10px 12px; background:#10121a; color:#eee; border:1px solid #8c734b; }
