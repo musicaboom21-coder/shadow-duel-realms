@@ -1648,6 +1648,9 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       requestShuffleFromEffect(card, 'player')
       if (isRevealingSwords(card)) {
         activateSwords(card)
+      } else if (card.cardType === 'spell' && card.spellSubtype === 'field') {
+        setPlayerBackrow(current => current.map(item => item.boardId === card.boardId ? { ...item, faceDown: false } : item))
+        setLog(`${card.name} permanece boca arriba como Mágica de Campo.`)
       } else {
         setPlayerBackrow(current => current.filter(item => item.boardId !== card.boardId))
         setPlayerGraveyard(current => [...current, card])
@@ -1726,6 +1729,9 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       requestShuffleFromEffect(card, 'player')
       if (isRevealingSwords(card)) {
         activateSwords(card)
+      } else if (card.cardType === 'spell' && card.spellSubtype === 'field') {
+        setPlayerBackrow(current => current.map(item => item.boardId === card.boardId ? { ...item, faceDown: false } : item))
+        setLog(`${card.name} permanece boca arriba como Mágica de Campo.`)
       } else if (isDragonCaptureJar(card)) {
         const lockDragons = (field: DuelCard[]) => field.map(monster => normalizeCardSearch(monster.race || '') === 'dragon' && !monster.faceDown ? { ...monster, position: 'defense' as const, faceDown: false, positionLocked: true } : monster)
         setPlayerField(lockDragons)
@@ -1944,7 +1950,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       }
       const backrowCard = nextEnemyHand.find(card => !isMonsterType(card.cardType))
       if (backrowCard && nextEnemyBackrow.length < 5) {
-        nextEnemyBackrow.push({ ...backrowCard, faceDown: true })
+        nextEnemyBackrow.push({ ...backrowCard, faceDown: backrowCard.cardType === 'spell' && backrowCard.spellSubtype === 'field' ? false : true })
         nextEnemyHand.splice(nextEnemyHand.findIndex(card => card.boardId === backrowCard.boardId), 1)
       }
 
