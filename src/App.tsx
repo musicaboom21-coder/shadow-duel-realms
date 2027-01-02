@@ -1377,6 +1377,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     setPlayerHand(deck.slice(0, 5))
     setDrawAnimation(deck[4] ? { side: 'player', card: deck[4] } : null)
     setPlayerTurnNumber(1)
+    superiorMageDrawUsedTurn.current = -1
     setTotalTurnCount(1)
     const rivalCards = overrides[missions[index].id]?.deck
       ? overrides[missions[index].id].deck!.flatMap(key => { const entry = cardCatalog.find(e => e.key === key); return entry ? [entry.card] : [] })
