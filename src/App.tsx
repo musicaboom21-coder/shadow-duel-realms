@@ -729,7 +729,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   const [enemyFusion, setEnemyFusion] = useState<DuelCard[]>([])
   const [effectReveal, setEffectReveal] = useState<DuelCard | null>(null)
   const [potDrawAnimation, setPotDrawAnimation] = useState<{ side: 'player' | 'enemy'; cards: DuelCard[] } | null>(null)
-  const [effectTargetMode, setEffectTargetMode] = useState<{ card: DuelCard; effect: 'rush' | 'legendary' | 'lightning' } | null>(null)
+  const [effectTargetMode, setEffectTargetMode] = useState<{ card: DuelCard; effect: 'rush' | 'legendary' | 'lightning' | 'exorcism' } | null>(null)
   const [raigekiStrike, setRaigekiStrike] = useState(false)
   const raigekiTargets = useRef<number[]>([])
   const effectContinuation = useRef<(() => void) | null>(null)
@@ -1495,6 +1495,20 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       setLog('Eliminación de Guerreros destruyó todos los monstruos Guerrero en ambos campos.')
       return
     }
+    if (name === 'exorcismo') {
+      const targets = [...playerBackrow, ...enemyBackrow]
+      if (!targets.length) {
+        setPlayerBackrow(current => current.filter(item => item.boardId !== card.boardId))
+        setPlayerGraveyard(current => [...current, card])
+        setLog('Exorcismo no encontró una carta Mágica/Trampa colocada o una Mágica boca arriba.')
+        return
+      }
+      setPlayerBackrow(current => current.filter(item => item.boardId !== card.boardId))
+      setPlayerGraveyard(current => [...current, card])
+      setEffectTargetMode({ card, effect: 'exorcism' })
+      setLog('Selecciona una Mágica boca arriba o una carta Mágica/Trampa colocada. Si es una Mágica, será destruida; si está colocada, se revelará.')
+      return
+    }
     if (name === 'olladelacodicia') { resolvePotOfGreed(card); return }
     if (name === 'medicinaroja') {
       setPlayerBackrow(current => current.filter(item => item.boardId !== card.boardId))
@@ -1528,6 +1542,28 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   function chooseEffectTarget(target: DuelCard) {
     if (!effectTargetMode) return
     const { card, effect } = effectTargetMode
+    if (effect === 'exorcism') {
+      const targetIsPlayer = playerBackrow.some(item => item.boardId === target.boardId)
+      const backrow = targetIsPlayer ? playerBackrow : enemyBackrow
+      const selected = backrow.find(item => item.boardId === target.boardId)
+      if (!selected) return
+      if (selected.cardType === 'spell') {
+        if (targetIsPlayer) {
+          setPlayerBackrow(current => current.filter(item => item.boardId !== target.boardId))
+          setPlayerGraveyard(current => [...current, { ...selected, faceDown: false }])
+        } else {
+          setEnemyBackrow(current => current.filter(item => item.boardId !== target.boardId))
+          setEnemyGraveyard(current => [...current, { ...selected, faceDown: false }])
+        }
+        setLog('Exorcismo reveló y destruyó la carta Mágica seleccionada.')
+      } else {
+        if (targetIsPlayer) setPlayerBackrow(current => current.map(item => item.boardId === target.boardId ? { ...item, faceDown: false } : item))
+        else setEnemyBackrow(current => current.map(item => item.boardId === target.boardId ? { ...item, faceDown: false } : item))
+        setLog('Exorcismo reveló la Trampa seleccionada, pero no la destruyó.')
+      }
+      setEffectTargetMode(null)
+      return
+    }
     if (effect === 'rush') {
       const bonus = (monster: DuelCard) => monster.boardId === target.boardId ? { ...monster, temporaryAtkBonus: (monster.temporaryAtkBonus ?? 0) + 700 } : monster
       setPlayerField(current => current.map(bonus))
@@ -2883,11 +2919,11 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
           {effectTargetMode && (
             <div className="summon-overlay" role="presentation">
               <section className="deck-card-dialog fusion-dialog" role="dialog" aria-modal="true" aria-label="Seleccionar objetivo del efecto">
-                <h2>{effectTargetMode.effect === 'rush' ? 'ELIGE UN MONSTRUO BOCA ARRIBA' : 'ELIGE UN MONSTRUO GUERRERO'}</h2>
-                <p>{effectTargetMode.effect === 'rush' ? 'Ganará 700 ATQ hasta el final de este turno.' : effectTargetMode.effect === 'legendary' ? 'Ganará 300 ATQ y 300 DEF mientras esté equipado.' : 'Ganará 800 ATQ y todos los monstruos de AGUA perderán 500 ATQ mientras esté equipada.'}</p>
-                <div className="deck-card-grid">{[...playerField, ...enemyField].filter(monster => !monster.faceDown && (effectTargetMode.effect === 'rush' || normalizeCardSearch(monster.race || '') === 'guerrero')).map(monster => <article className="deck-card-item" key={monster.boardId}>
+                <h2>{effectTargetMode.effect === 'exorcism' ? 'ELIGE UNA MÁGICA O TRAMPA' : effectTargetMode.effect === 'rush' ? 'ELIGE UN MONSTRUO BOCA ARRIBA' : 'ELIGE UN MONSTRUO GUERRERO'}</h2>
+                <p>{effectTargetMode.effect === 'exorcism' ? 'Si seleccionas una Mágica, será destruida. Si seleccionas una carta colocada, primero se revelará.' : effectTargetMode.effect === 'rush' ? 'Ganará 700 ATQ hasta el final de este turno.' : effectTargetMode.effect === 'legendary' ? 'Ganará 300 ATQ y 300 DEF mientras esté equipado.' : 'Ganará 800 ATQ y todos los monstruos de AGUA perderán 500 ATQ mientras esté equipada.'}</p>
+                <div className="deck-card-grid">{(effectTargetMode.effect === 'exorcism' ? [...playerBackrow, ...enemyBackrow] : [...playerField, ...enemyField].filter(monster => !monster.faceDown && (effectTargetMode.effect === 'rush' || normalizeCardSearch(monster.race || '') === 'guerrero'))).map(monster => <article className="deck-card-item" key={monster.boardId}>
                   <CardView card={monster} compact disabled />
-                  <p>{playerField.some(item => item.boardId === monster.boardId) ? 'Tu campo' : 'Campo rival'}</p>
+                  <p>{playerField.some(item => item.boardId === monster.boardId) || playerBackrow.some(item => item.boardId === monster.boardId) ? 'Tu campo' : 'Campo rival'}</p>
                   <button type="button" onClick={() => chooseEffectTarget(monster)}>SELECCIONAR</button>
                 </article>)}</div>
               </section>
