@@ -897,5 +897,23 @@
     "edition": "1ª Edición",
     "glyph": "✦",
     "fullCardImage": "/cards/Slifer%20el%20Drag%C3%B3n%20del%20Cielo%20%E2%80%94%20JHA1-00101.jpeg"
+  },
+  {
+    "id": 1054,
+    "name": "Dragón Blanco de Ojos Azules",
+    "cardType": "normal",
+    "element": "Luz",
+    "race": "Dragón",
+    "level": 8,
+    "atk": 3000,
+    "def": 2500,
+    "effect": "Este legendario dragón es una poderosa máquina de destrucción. Virtualmente invencible, muy pocos se han enfrentado a esta impresionante criatura y han vivido para contarlo.",
+    "rarity": "",
+    "cardCode": "JHA1-01508",
+    "codePrefix": "JHA1",
+    "serial": "89631139",
+    "edition": "1ª Edición",
+    "glyph": "✦",
+    "fullCardImage": "/cards/Drag%C3%B3n%20Blanco%20de%20Ojos%20Azules%20%E2%80%94%20JHA1-01508.jpeg"
   }
 ]
