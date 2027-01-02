@@ -1302,7 +1302,18 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     if (isSlifer && (position !== 'attack' || playerField.length < 3)) { setLog('Slifer requiere 3 Sacrificios y debe ser Invocado en posición de Ataque.'); return }
     const tributes = isSlifer ? playerField.slice(0, 3) : []
     const remainingField = playerField.filter(monster => !tributes.some(tribute => tribute.boardId === monster.boardId))
-    const card = { ...pending, position, faceDown: position === 'defense', positionTurn: playerTurnNumber, fieldSlot: Array.from({ length: 5 }, (_, i) => i).find(i => !remainingField.some(c => c.fieldSlot === i)) ?? 0 }
+    const baseCard = { ...pending, position, faceDown: position === 'defense', positionTurn: playerTurnNumber, fieldSlot: Array.from({ length: 5 }, (_, i) => i).find(i => !remainingField.some(c => c.fieldSlot === i)) ?? 0 }
+    const opposingSlifer = enemyField.some(monster => !monster.faceDown && normalizeCardSearch(monster.name).replace(/\s/g, '') === 'slifereldragondelcielo')
+    const card = position === 'attack' && opposingSlifer ? { ...baseCard, atkModifier: (baseCard.atkModifier ?? 0) - 2000 } : baseCard
+    if (position === 'attack' && opposingSlifer && card.atk + (card.atkModifier ?? 0) <= 0) {
+      setPlayerHand(current => current.filter(item => item.boardId !== card.boardId))
+      setPlayerGraveyard(current => [...current, card])
+      if (tributes.length) setPlayerGraveyard(current => [...current, ...tributes])
+      setSummonedThisTurn(true)
+      setPendingCardAction(null)
+      setLog(`${card.name} fue destruido por el efecto de Slifer al ser Invocado en posición de Ataque.`)
+      return
+    }
     setPlayerField(current => [...current.filter(monster => !tributes.some(tribute => tribute.boardId === monster.boardId)), card])
     if (tributes.length) setPlayerGraveyard(current => [...current, ...tributes])
     if (isSlifer) {
@@ -1844,7 +1855,11 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
           }
         }
         const defend = !isEnemySlifer && nextPlayerField.length > 0 && summoned.atk <= strongest && summoned.def > summoned.atk
-        nextEnemyField.push({ ...summoned, position: isEnemySlifer ? 'attack' : defend ? 'defense' : 'attack', faceDown: defend, fieldSlot: Array.from({ length: 5 }, (_, i) => i).find(i => !nextEnemyField.some(c => c.fieldSlot === i)) ?? 0 })
+        const enemySummonPosition = isEnemySlifer ? 'attack' : defend ? 'defense' : 'attack'
+        const playerSliferActive = nextPlayerField.some(monster => !monster.faceDown && normalizeCardSearch(monster.name).replace(/\s/g, '') === 'slifereldragondelcielo')
+        const enemySummonedCard = enemySummonPosition === 'attack' && playerSliferActive ? { ...summoned, atkModifier: (summoned.atkModifier ?? 0) - 2000 } : summoned
+        if (enemySummonPosition === 'attack' && playerSliferActive && enemySummonedCard.atk + (enemySummonedCard.atkModifier ?? 0) <= 0) nextEnemyGraveyard.push(enemySummonedCard)
+        else nextEnemyField.push({ ...enemySummonedCard, position: enemySummonPosition, faceDown: defend, fieldSlot: Array.from({ length: 5 }, (_, i) => i).find(i => !nextEnemyField.some(c => c.fieldSlot === i)) ?? 0 })
         nextEnemyHand.splice(nextEnemyHand.findIndex(card => card.boardId === summoned.boardId), 1)
       }
 
