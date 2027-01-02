@@ -758,6 +758,10 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   const [playerTurnNumber, setPlayerTurnNumber] = useState(1)
   const timeWizardUsedTurn = useRef<{ player: number; enemy: number }>({ player: -1, enemy: -1 })
   const [timeWizardChoice, setTimeWizardChoice] = useState<DuelCard | null>(null)
+  const [timeCinema, setTimeCinema] = useState<{ guess: 'cara' | 'cruz'; result: 'cara' | 'cruz'; success: boolean; targets: DuelCard[]; side: 'player' | 'enemy'; stage: number } | null>(null)
+  const [graveView, setGraveView] = useState<'player' | 'enemy' | null>(null)
+  const [graveInspect, setGraveInspect] = useState<DuelCard | null>(null)
+  const [enemyCinematics, setEnemyCinematics] = useState<DuelCard[]>([])
   const superiorMageDrawUsedTurn = useRef(-1)
   const [totalTurnCount, setTotalTurnCount] = useState(1)
   const [summonedThisTurn, setSummonedThisTurn] = useState(false)
@@ -1381,6 +1385,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     setPlayerTurnNumber(1)
     timeWizardUsedTurn.current = { player: -1, enemy: -1 }
     setTimeWizardChoice(null)
+    setTimeCinema(null); setGraveView(null); setGraveInspect(null); setEnemyCinematics([])
     superiorMageDrawUsedTurn.current = -1
     setTotalTurnCount(1)
     const rivalCards = overrides[missions[index].id]?.deck
@@ -1741,7 +1746,18 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       const result = Math.random() < 0.5 ? 'cara' : 'cruz'
       const success = guess === result
       const targets = (success ? enemyField : playerField).filter(c => !isAscendedMage(c))
+      setTimeCinema({ guess, result, success, targets, side: 'player', stage: 0 })
+    })
+  }
+
+  useEffect(() => {
+    if (!timeCinema) return
+    const timer = window.setTimeout(() => {
+      if (timeCinema.stage < 2) { setTimeCinema(current => current ? { ...current, stage: current.stage + 1 } : null); return }
+      if (timeCinema.side === 'enemy') { setTimeCinema(null); return }
+      const { result, success, targets } = timeCinema
       const ids = new Set(targets.map(c => c.boardId))
+      setTimeCinema(null)
       if (success) {
         setEnemyField(current => current.filter(c => !ids.has(c.boardId)))
         setEnemyGraveyard(current => [...current, ...targets])
@@ -1755,8 +1771,15 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
         return
       }
       setLog('Mago del Tiempo: salió ' + result + '. Acertaste y destruiste ' + targets.length + ' monstruos del adversario.')
-    })
-  }
+    }, timeCinema.stage === 0 ? 1400 : timeCinema.stage === 1 ? 1200 : 1700)
+    return () => window.clearTimeout(timer)
+  }, [timeCinema])
+
+  useEffect(() => {
+    if (!enemyCinematics.length || timeCinema) return
+    const timer = window.setTimeout(() => setEnemyCinematics(current => current.slice(1)), 4000)
+    return () => window.clearTimeout(timer)
+  }, [enemyCinematics, timeCinema])
 
   function activateResolvedSpell(card: DuelCard) {
     const name = normalizeCardSearch(card.name).replace(/\s/g, '')
@@ -2125,6 +2148,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   useEffect(() => {
     if (turn !== 'enemy' || winner || shuffleEffect || effectReveal || raigekiStrike) return
     const timer = window.setTimeout(() => {
+      const activatedCards: DuelCard[] = []
       const nextEnemyHand = [...enemyHand, ...enemyDeck.slice(0, 1)]
       const nextEnemyDeck = [...enemyDeck.slice(1)]
       setEnemyDeck(current => current.slice(1))
@@ -2175,6 +2199,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       const raigeki = [...nextEnemyHand, ...nextEnemyBackrow].find(card =>
         card.cardType === 'spell' && card.name.trim().toLowerCase() === 'raigeki' && nextPlayerField.length > 0 && !(enemyNameLock && enemyNameLock.turnId === totalTurnCount && enemyNameLock.name === normalizeCardSearch(card.name)))
       if (raigeki) {
+        activatedCards.push(raigeki)
         const handIndex = nextEnemyHand.findIndex(card => card.boardId === raigeki.boardId)
         if (handIndex >= 0) nextEnemyHand.splice(handIndex, 1)
         else nextEnemyBackrow.splice(nextEnemyBackrow.findIndex(card => card.boardId === raigeki.boardId), 1)
@@ -2187,6 +2212,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       // The rival can activate the same continuous spell from hand or a set card.
       const swords = [...nextEnemyHand, ...nextEnemyBackrow].find(c => isRevealingSwords(c) && !(enemyNameLock && enemyNameLock.turnId === totalTurnCount && enemyNameLock.name === normalizeCardSearch(c.name)) && !(!c.faceDown && nextEnemyBackrow.some(b => b.boardId === c.boardId)) && (nextEnemyBackrow.some(b => b.boardId === c.boardId) || nextEnemyBackrow.length < 5))
       if (swords) {
+        activatedCards.push(swords)
         const handIndex = nextEnemyHand.findIndex(c => c.boardId === swords.boardId)
         if (handIndex >= 0) nextEnemyHand.splice(handIndex, 1)
         const backIndex = nextEnemyBackrow.findIndex(c => c.boardId === swords.boardId)
@@ -2199,6 +2225,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       }
       const enemySpiral = [...nextEnemyHand, ...nextEnemyBackrow].find(card => normalizeCardSearch(card.name) === 'golpe de lanza en espiral' && card.faceDown)
       if (enemySpiral && !nextEnemyBackrow.some(card => normalizeCardSearch(card.name) === 'golpe de lanza en espiral' && !card.faceDown)) {
+        activatedCards.push(enemySpiral)
         nextEnemyHand.splice(nextEnemyHand.findIndex(card => card.boardId === enemySpiral.boardId), 1)
         nextEnemyBackrow.splice(nextEnemyBackrow.findIndex(card => card.boardId === enemySpiral.boardId), 1)
         nextEnemyBackrow.push({ ...enemySpiral, faceDown: false })
@@ -2222,6 +2249,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
         const field = success ? nextPlayerField : nextEnemyField
         const grave = success ? nextPlayerGraveyard : nextEnemyGraveyard
         const destroyed = field.filter(c => !isAscendedMage(c))
+        setTimeCinema({ guess, result, success, targets: destroyed, side: 'enemy', stage: 0 })
         if (!success) remainingEnemyDamage += Math.floor(destroyed.reduce((sum, c) => sum + (c.faceDown ? c.atk : ascendedMageAttack(c)), 0) / 2)
         grave.push(...destroyed)
         for (let i = field.length - 1; i >= 0; i--) if (!isAscendedMage(field[i])) field.splice(i, 1)
@@ -2300,6 +2328,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       const expiredSwords = playerBackrow.filter(c => isRevealingSwords(c) && !c.faceDown && (c.turnsRemaining ?? 3) <= 1)
       setPlayerBackrow(current => current.filter(c => !expiredSwords.some(e => e.boardId === c.boardId)).map(c => isRevealingSwords(c) && !c.faceDown ? { ...c, turnsRemaining: (c.turnsRemaining ?? 3) - 1 } : c))
       nextPlayerGraveyard.push(...expiredSwords)
+      if (activatedCards.length) setEnemyCinematics(activatedCards)
       setEnemyHand(nextEnemyHand)
       setEnemyDeck(nextEnemyDeck)
       setEnemyField(nextEnemyField)
@@ -3261,10 +3290,11 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
             <div className="duel-rival-profile">
               <img key={rivalHit} className={rivalHit ? "rival-hit" : ""} src={rivalImage(stage)} alt={`Retrato de ${rivals[stage].enemy}`} />
               <span>OPONENTE · IA</span><b>{rivals[stage].enemy}</b>
-              <div className="rival-duel-stats"><strong><CountingLp value={enemyLp} /> LP</strong><div className="life-bar"><i style={{ width: `${enemyLp / 80}%` }} /></div><span>MANO: {enemyHand.length} CARTAS</span><span>MAZO: {enemyDeck.length} CARTAS</span><div className="grave-pile"><b>CEMENTERIO</b><span>{enemyGraveyard.length} cartas</span><small>{enemyGraveyard.slice(-2).map(card => card.name).join(' · ') || 'Vacío'}</small></div></div>
+              <div className="rival-duel-stats"><strong><CountingLp value={enemyLp} /> LP</strong><div className="life-bar"><i style={{ width: `${enemyLp / 80}%` }} /></div><span>MANO: {enemyHand.length} CARTAS</span><span>MAZO: {enemyDeck.length} CARTAS</span></div>
             </div>
             <div className="duel-deck-stack enemy-deck-stack" aria-label="Mazo del oponente"><span>MAZO</span><div className="card card-back" /></div>
             <div className="duel-deck-stack" aria-label="Fusión del oponente, privada"><span>FUSIÓN · {enemyFusion.length}</span><div className="card card-back" /></div>
+            <button type="button" className="duel-deck-stack grave-stack" onClick={() => setGraveView('enemy')}><span>CEMENTERIO · {enemyGraveyard.length}</span><div className="grave-stack-art">{enemyGraveyard.length ? <CardView card={enemyGraveyard[enemyGraveyard.length - 1]} disabled compact /> : 'Vacío'}</div></button>
           </aside>
           <div className="duel-board" style={{ transform: 'translateY(' + (overrides[missions[stage]?.id]?.duelFieldSettings?.verticalOffset ?? 0) + 'px)' }}>
             {overrides[missions[stage]?.id]?.duelFieldName && <div className="duel-field-name">{overrides[missions[stage].id].duelFieldName}</div>}
@@ -3342,10 +3372,11 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
             <div className="player-duel-profile">
               <div className="player-avatar" aria-label="Personaje del jugador">{playerIdentity.image ? <img src={playerIdentity.image} alt={playerIdentity.name || "Tu personaje"} /> : "♙"}</div>
               <span>DUELISTA · JUGADOR</span><b>{playerIdentity.name.trim() || 'Tu duelista'}</b>
-              <div className="rival-duel-stats"><strong><CountingLp value={playerLp} /> LP</strong><div className="life-bar"><i style={{ width: `${playerLp / 80}%` }} /></div><span>MANO: {playerHand.length} CARTAS</span><span>MAZO: {playerDeck.length} CARTAS</span><div className="grave-pile"><b>CEMENTERIO</b><span>{playerGraveyard.length} cartas</span><small>{playerGraveyard.slice(-2).map(card => card.name).join(' · ') || 'Vacío'}</small></div></div>
+              <div className="rival-duel-stats"><strong><CountingLp value={playerLp} /> LP</strong><div className="life-bar"><i style={{ width: `${playerLp / 80}%` }} /></div><span>MANO: {playerHand.length} CARTAS</span><span>MAZO: {playerDeck.length} CARTAS</span></div>
             </div>
             <div className="duel-deck-stack" aria-label="Tu mazo"><span>MAZO</span><div className="card card-back" /></div>
             <button type="button" className="duel-deck-stack" onClick={() => { setFusionChoice(false); setFusionTarget(null); setFusionMaterials([]); setFusionInspect(null); setFusionOffset(0); setFusionView(true) }}><span>FUSIÓN · {playerFusion.length}/10</span><div className="card card-back" /></button>
+            <button type="button" className="duel-deck-stack grave-stack" onClick={() => setGraveView('player')}><span>CEMENTERIO · {playerGraveyard.length}</span><div className="grave-stack-art">{playerGraveyard.length ? <CardView card={playerGraveyard[playerGraveyard.length - 1]} disabled compact /> : 'Vacío'}</div></button>
           </aside>
           {fusionView && <div className="summon-overlay" onClick={e => { if (e.target === e.currentTarget && !fusionChoice) { setFusionView(false); setFusionChoice(false); setFusionTarget(null); setFusionMaterials([]) } }}>
             <section className="deck-card-dialog fusion-dialog" style={{ transform: `translateY(${fusionOffset}px)` }} role="dialog" aria-modal="true" aria-label="Tu mazo de fusión">
@@ -3407,6 +3438,11 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
           </section>
           {ascendedMagePicker && selectedFieldCard && isAscendedMage(selectedFieldCard) && !ascendedMageChoice && <div className="summon-overlay" onClick={event => { if (event.target === event.currentTarget) setAscendedMagePicker(false) }}><section className="deck-card-dialog fusion-dialog mage-effect-dialog" role="dialog" aria-modal="true" aria-label="Invocar monstruo con Maga Luminosa-Ascendida"><h2>ELIGE UN MONSTRUO PARA INVOCAR</h2><p>Desde tu Deck o Deck Extra. Solo Guerrero o Lanzador De Conjuros.</p><div className="deck-card-grid">{ascendedMageCandidates.map(card => <article className="deck-card-item" key={card.boardId}><CardView card={card} compact onClick={() => setFusionInspect(card)} /><p>{playerFusion.some(item => item.boardId === card.boardId) ? 'Deck Extra' : 'Deck'}</p><button type="button" onClick={() => summonByAscendedMage(card)}>INVOCAR</button></article>)}</div><button type="button" onClick={() => setAscendedMagePicker(false)}>ATRÁS</button></section></div>}
           {ascendedMageChoice && <div className="special-choice-overlay" role="dialog" aria-label="Posición de invocación especial"><div className="special-choice-panel"><strong>¡INVOCACIÓN ESPECIAL!</strong><div className="special-choice-card"><CardView card={ascendedMageChoice} fullSize disabled /></div><p>{ascendedMageChoice.name}</p><button onClick={() => confirmAscendedMageSummon('attack')}>ATAQUE</button><button onClick={() => confirmAscendedMageSummon('defense')}>DEFENSA</button><button onClick={() => setAscendedMageChoice(null)}>ATRÁS</button></div></div>}
+          {graveView && <div className="summon-overlay" onClick={e => { if (e.target === e.currentTarget) { setGraveView(null); setGraveInspect(null) } }}><section className="deck-card-dialog" role="dialog" aria-modal="true" aria-label="Cementerio"><h2>CEMENTERIO · {graveView === 'player' ? 'TUYO' : 'OPONENTE'}</h2>
+            {(graveView === 'player' ? playerGraveyard : enemyGraveyard).length === 0 && <p>Vacío</p>}
+            <div className="deck-card-grid">{(graveView === 'player' ? playerGraveyard : enemyGraveyard).map(card => <article className="deck-card-item" key={card.boardId}><CardView card={card} compact onClick={() => setGraveInspect(card)} /></article>)}</div>
+            <button type="button" onClick={() => { setGraveView(null); setGraveInspect(null) }}>CERRAR</button></section></div>}
+          {graveInspect && <div className="fusion-preview-overlay" onClick={() => setGraveInspect(null)} role="dialog" aria-modal="true" aria-label="Carta del cementerio"><div className="fusion-preview-card"><CardView card={graveInspect} fullSize onClick={() => setGraveInspect(null)} /></div></div>}
           {timeWizardChoice && <div className="summon-overlay"><section className="deck-card-dialog" role="dialog" aria-modal="true" aria-label="Mago del Tiempo"><h2>MAGO DEL TIEMPO</h2><p>Elige el resultado de la moneda.</p><button type="button" onClick={() => resolveTimeWizard(timeWizardChoice, 'cara')}>CARA</button><button type="button" onClick={() => resolveTimeWizard(timeWizardChoice, 'cruz')}>CRUZ</button><button type="button" onClick={() => setTimeWizardChoice(null)}>CANCELAR</button></section></div>}
           {selectedFieldCard && (
             <div className="card-lightbox" onClick={event => {
@@ -3533,6 +3569,13 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
           {superiorChoice && <div className="special-choice-overlay" role="dialog" aria-label="Invocación especial"><div className="special-choice-panel"><strong>¡INVOCACIÓN ESPECIAL!</strong><div className="special-choice-card"><CardView card={superiorChoice} fullSize disabled /></div><p>Maga Oscura Superior</p><button onClick={() => confirmSuperiorSummon('attack')}>ATAQUE</button><button onClick={() => confirmSuperiorSummon('defense')}>DEFENSA</button><button onClick={() => setSuperiorChoice(null)}>CANCELAR</button></div></div>}
           {specialSummon && <div className="special-summon-cinematic" role="status"><div className="special-summon-ring"/><div className="special-summon-ring second"/><strong>¡INVOCACIÓN ESPECIAL!</strong><div className="special-summon-card"><CardView card={specialSummon} fullSize disabled /></div><b>{specialSummon.name}</b></div>}
           {fusionAnimation && <DuelCinema kind="fusion"/>}
+          {enemyCinematics.length > 0 && !timeCinema && <div className="effect-reveal-overlay enemy-effect-reveal" role="status" aria-live="polite"><div className="effect-reveal-content"><strong>¡EFECTO DEL ADVERSARIO!</strong><CardView card={enemyCinematics[0]} fullSize disabled /><div className="effect-reveal-description"><b>{enemyCinematics[0].name}</b><p>{enemyCinematics[0].effect}</p></div></div></div>}
+          {timeCinema && <div className="time-cinema" role="status" aria-live="polite"><div className="time-cinema-clock" aria-hidden="true">◷</div><div className="time-cinema-content">
+            <strong>¡MAGO DEL TIEMPO!</strong><span>{timeCinema.side === 'player' ? 'Tu efecto' : 'Efecto del adversario'} · Elección: {timeCinema.guess}</span>
+            <div className={'time-coin ' + (timeCinema.stage === 0 ? 'spinning' : '')}>{timeCinema.stage === 0 ? '◈' : timeCinema.result === 'cara' ? '☀' : '☾'}</div>
+            <h2>{timeCinema.stage === 0 ? '¡LANZANDO LA MONEDA!' : timeCinema.stage === 1 ? '¡SALIO ' + timeCinema.result.toUpperCase() + '!' : timeCinema.success ? '¡ACIERTO! DESTRUCCIÓN' : '¡FALLO! DESTRUCCIÓN Y DAÑO'}</h2>
+            {timeCinema.stage === 2 && <div className="time-destruction">{timeCinema.targets.map(c => <div key={c.boardId}><CardView card={c} disabled faceDown={c.faceDown}/></div>)}</div>}
+          </div></div>}
           {effectReveal && <DuelCinema kind="magic"/>}
           {directAttack && <DuelCinema key={directAttack.id} kind="attack"/>}
           {fusionAnimation && <div className="fusion-cinematic" role="status" aria-live="polite"><strong>¡FUSIÓN!</strong><div className="fusion-cinematic-materials">{fusionAnimation.materials.map(c => <div key={c.boardId} className="fusion-cinematic-material"><CardView card={c} fullSize disabled /></div>)}</div><div className="fusion-cinematic-result"><CardView card={fusionAnimation.target} fullSize disabled /></div></div>}
