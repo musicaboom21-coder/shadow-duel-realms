@@ -18,24 +18,6 @@
     "fullCardImage": "/cards/Mago%20Oscuro%20%E2%80%94%20JHA1-00003.jpeg"
   },
   {
-    "id": 1002,
-    "name": "Dragón Meteoro Negro",
-    "cardType": "fusion",
-    "element": "Fuego",
-    "race": "Dragón",
-    "level": 8,
-    "atk": 3500,
-    "def": 2000,
-    "effect": "«Dragón Negro de Ojos Rojos» + «Dragón Meteoro»",
-    "rarity": "",
-    "cardCode": "JHA1-00304",
-    "codePrefix": "JHA1",
-    "serial": "90660762",
-    "edition": "1ª Edición",
-    "glyph": "✦",
-    "fullCardImage": "/cards/Drag%C3%B3n%20Meteoro%20Negro%20%E2%80%94%20JHA1-00304.jpeg"
-  },
-  {
     "id": 1003,
     "name": "Duende Místico",
     "cardType": "normal",
@@ -286,24 +268,6 @@
     "edition": "1ª Edición",
     "glyph": "✦",
     "fullCardImage": "/cards/Beb%C3%A9%20Drag%C3%B3n%20%E2%80%94%20JHA1-01038.jpeg"
-  },
-  {
-    "id": 1019,
-    "name": "Dragón Milenario",
-    "cardType": "fusion",
-    "element": "Viento",
-    "race": "Dragón",
-    "level": 7,
-    "atk": 2400,
-    "def": 2000,
-    "effect": "\"Mago del Tiempo\" + \"Bebé Dragón\"",
-    "rarity": "",
-    "cardCode": "JHA1-01037",
-    "codePrefix": "JHA1",
-    "serial": "41462083",
-    "edition": "1ª Edición",
-    "glyph": "✦",
-    "fullCardImage": "/cards/Drag%C3%B3n%20Milenario%20%E2%80%94%20JHA1-01037.jpeg"
   },
   {
     "id": 1020,
@@ -738,24 +702,6 @@
     "spellSubtype": "normal"
   },
   {
-    "id": 1046,
-    "name": "Maga Oscura Superior",
-    "cardType": "effect",
-    "element": "Oscuridad",
-    "race": "Lanzador De Conjuros",
-    "level": 7,
-    "atk": 2500,
-    "def": 2000,
-    "effect": "Si un monstruo tipo “Lanzador De Conjuros” es destruido en el campo, invoca esta carta desde tu mano al campo. Durante tu Main Phase: puedes robar una carta mágica desde tu deck.",
-    "rarity": "",
-    "cardCode": "JHA1-01106",
-    "codePrefix": "JHA1",
-    "serial": "S/C",
-    "edition": "Edición Exclusiva",
-    "glyph": "✦",
-    "fullCardImage": "/cards/Maga%20Oscura%20Superior%20%E2%80%94%20JHA1-01106.jpeg"
-  },
-  {
     "id": 1047,
     "name": "Eliminación de Guerreros",
     "cardType": "spell",
@@ -826,24 +772,6 @@
     "glyph": "罠",
     "fullCardImage": "/cards/Jarra%20de%20Captura%20de%20Dragones%20%E2%80%94%20JHA1-00619.jpeg",
     "trapSubtype": "continuous"
-  },
-  {
-    "id": 1051,
-    "name": "Malicioso Dragón Blanco de Ojos Azules",
-    "cardType": "effect",
-    "element": "Oscuridad",
-    "race": "Dragón",
-    "level": 8,
-    "atk": 3000,
-    "def": 2500,
-    "effect": "No puede ser Invocado de Modo Normal/Colocado. Debe ser primero Invocado de Modo Especial (desde tu mano) desterrando 1 \"Dragón Blanco de Ojos Azules\" en tu Deck. Sólo puede haber 1 monstruo \"Malicioso/a\" en el Campo. Los otros monstruos que controles no pueden declarar ataques. Si no hay una Mágica de Campo boca arriba en el Campo, destruye esta carta.",
-    "rarity": "",
-    "cardCode": "JHA1-01507",
-    "codePrefix": "JHA1",
-    "serial": "09433350",
-    "edition": "1ª Edición",
-    "glyph": "✦",
-    "fullCardImage": "/cards/Malicioso%20Drag%C3%B3n%20Blanco%20de%20Ojos%20Azules%20%E2%80%94%20JHA1-01507.jpeg"
   },
   {
     "id": 1052,
