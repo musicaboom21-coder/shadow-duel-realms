@@ -2418,7 +2418,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
               <button type="button" onClick={() => { setStarterDraft([...starterDeckKeys]); setStarterUseBase(false); setStarterCardSearch(''); setStarterCardSort('name'); setEditingStarter(true); setStarterNotice('Editando deck de inicio.') }}>EDITAR DECK DE INICIO</button>
               {editingStarter && <>
                 <label><input type="checkbox" checked={starterUseBase} onChange={e => { setStarterUseBase(e.target.checked); if (e.target.checked) setStarterDraft(baseCards.map(c => c.savedKey ?? `base:${c.id}`).filter(k => k !== 'base:10')) }} /> DECK BASE DEL OPONENTE</label>
-              {starterUseBase ? <p>Actualmente utiliza el deck base. Desmarca la casilla para personalizarlo.</p> : <div className="admin-deck opponent-deck-list">
+              {starterUseBase ? <p>Actualmente utiliza el deck base. Desmarca la casilla para personalizarlo.</p> : <div className="admin-deck starter-deck-library">
                 <p>Cartas del deck principal: {starterDraft.filter(k => cardCatalog.find(e => e.key === k)?.card.cardType !== 'fusion').length} · Fusiones: {starterDraft.filter(k => cardCatalog.find(e => e.key === k)?.card.cardType === 'fusion').length}/10 (mazo separado)</p>
                 <button type="button" onClick={() => setStarterDraft([])}>Vaciar deck</button>
                 <label className="opponent-deck-search">Buscar por nombre o serial
@@ -2433,22 +2433,27 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
                     <option value="trap">Cartas de trampa primero</option>
                   </select>
                 </label>
-                {cardCatalog.filter(({ key, card }) => {
-                  const normalize = (v: string) => normalizeCardSearch(v).replace(/\s/g, '')
-                  const query = normalize(starterCardSearch)
-                  return !query || [card.name, card.cardCode || '', key].some(v => normalize(v).includes(query))
-                }).sort((a, b) => {
-                  const byName = a.card.name.localeCompare(b.card.name, 'es', { sensitivity: 'base' })
-                  if (starterCardSort === 'attack') return b.card.atk - a.card.atk || byName
-                  if (starterCardSort === 'defense') return b.card.def - a.card.def || byName
-                  if (starterCardSort === 'spell' || starterCardSort === 'trap') return Number(b.card.cardType === starterCardSort) - Number(a.card.cardType === starterCardSort) || byName
-                  return byName
-                }).map(({ key, card }) => <div className="admin-deck-row" key={key}>
-                  <div className="admin-card-preview" role="button" tabIndex={0} aria-label={`Ampliar ${card.name}`} onClick={() => setSelectedCard(card)} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelectedCard(card) } }}><CardView card={card} compact onClick={() => setSelectedCard(card)} /></div>
-                  <button type="button" aria-label={`Quitar ${card.name}`} disabled={!starterDraft.includes(key)} onClick={() => { const d = [...starterDraft]; const i = d.indexOf(key); if (i >= 0) d.splice(i, 1); setStarterDraft(d) }}>−</button>
-                  <span>{starterDraft.filter(k => k === key).length}</span>
-                  <button type="button" aria-label={`Agregar ${card.name}`} disabled={card.cardType === 'fusion' && starterDraft.filter(k => cardCatalog.find(e => e.key === k)?.card.cardType === 'fusion').length >= 10} onClick={() => setStarterDraft([...starterDraft, key])}>+</button>
-                </div>)}
+                <div className="starter-deck-card-grid">
+                  {cardCatalog.filter(({ key, card }) => {
+                    const normalize = (v: string) => normalizeCardSearch(v).replace(/\s/g, '')
+                    const query = normalize(starterCardSearch)
+                    return !query || [card.name, card.cardCode || '', key].some(v => normalize(v).includes(query))
+                  }).sort((a, b) => {
+                    const byName = a.card.name.localeCompare(b.card.name, 'es', { sensitivity: 'base' })
+                    if (starterCardSort === 'attack') return b.card.atk - a.card.atk || byName
+                    if (starterCardSort === 'defense') return b.card.def - a.card.def || byName
+                    if (starterCardSort === 'spell' || starterCardSort === 'trap') return Number(b.card.cardType === starterCardSort) - Number(a.card.cardType === starterCardSort) || byName
+                    return byName
+                  }).map(({ key, card }) => <article className="starter-deck-card" key={key}>
+                    <CardView card={card} compact onClick={() => setSelectedCard(card)} />
+                    <small>En el Deck: {starterDraft.filter(k => k === key).length}</small>
+                    <div className="library-quantity">
+                      <button type="button" aria-label={`Quitar ${card.name}`} disabled={!starterDraft.includes(key)} onClick={() => { const d = [...starterDraft]; const i = d.indexOf(key); if (i >= 0) d.splice(i, 1); setStarterDraft(d) }}>−</button>
+                      <span>{starterDraft.filter(k => k === key).length}</span>
+                      <button type="button" aria-label={`Agregar ${card.name}`} disabled={card.cardType === 'fusion' && starterDraft.filter(k => cardCatalog.find(e => e.key === k)?.card.cardType === 'fusion').length >= 10} onClick={() => setStarterDraft([...starterDraft, key])}>+</button>
+                    </div>
+                  </article>)}
+                </div>
               </div>}
                 <button type="button" onClick={() => {
                   const next = starterDraft.filter(key => key !== 'base:10')
