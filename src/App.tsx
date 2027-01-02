@@ -1145,40 +1145,36 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     const previous = previousDuelFields.current
     const newPlayerCards = playerField.filter(card => !previous.player.some(old => old.boardId === card.boardId))
     const newEnemyCards = enemyField.filter(card => !previous.enemy.some(old => old.boardId === card.boardId))
-    const enemySliferActive = enemyField.some(card => !card.faceDown && normalizeCardSearch(card.name).replace(/\\s/g, '') === 'slifereldragondelcielo')
-    const playerSliferActive = playerField.some(card => !card.faceDown && normalizeCardSearch(card.name).replace(/\\s/g, '') === 'slifereldragondelcielo')
-    const reduceBySlifer = (card: DuelCard) => {
-      if (card.sliferReduced) return { card, destroyed: false }
-      const reduced = { ...card, atkModifier: (card.atkModifier ?? 0) - 2000, sliferReduced: true }
-      return { card: reduced, destroyed: reduced.atk + (reduced.atkModifier ?? 0) <= 0 }
+    const enemySliferActive = enemyField.some(card => !card.faceDown && normalizeCardSearch(card.name).replace(/\s/g, '') === 'slifereldragondelcielo')
+    const playerSliferActive = playerField.some(card => !card.faceDown && normalizeCardSearch(card.name).replace(/\s/g, '') === 'slifereldragondelcielo')
+    const reduceNewCards = (field: DuelCard[], added: DuelCard[], sliferActive: boolean) => {
+      if (!sliferActive) return { field, destroyed: [] as DuelCard[], changed: false }
+      const targets = new Set(added.filter(card => card.position === 'attack' && !card.faceDown && !card.sliferReduced).map(card => card.boardId))
+      if (!targets.size) return { field, destroyed: [] as DuelCard[], changed: false }
+      const destroyed: DuelCard[] = []
+      const next = field.flatMap(card => {
+        if (!targets.has(card.boardId)) return [card]
+        const reduced = { ...card, atkModifier: (card.atkModifier ?? 0) - 2000, sliferReduced: true }
+        if (reduced.atk + (reduced.atkModifier ?? 0) <= 0) { destroyed.push(reduced); return [] }
+        return [reduced]
+      })
+      return { field: next, destroyed, changed: true }
     }
 
-    if (enemySliferActive && newPlayerCards.some(card => card.position === 'attack' && !card.faceDown && !card.sliferReduced)) {
-      const targets = new Set(newPlayerCards.filter(card => card.position === 'attack' && !card.faceDown && !card.sliferReduced).map(card => card.boardId))
-      const destroyed: DuelCard[] = []
-      setPlayerField(current => current.flatMap(card => {
-        if (!targets.has(card.boardId)) return [card]
-        const result = reduceBySlifer(card)
-        if (result.destroyed) { destroyed.push(result.card); return [] }
-        return [result.card]
-      }))
-      if (destroyed.length) setPlayerGraveyard(current => [...current, ...destroyed])
-      setLog(destroyed.length
+    const playerResult = reduceNewCards(playerField, newPlayerCards, enemySliferActive)
+    if (playerResult.changed) {
+      setPlayerField(playerResult.field)
+      if (playerResult.destroyed.length) setPlayerGraveyard(current => [...current, ...playerResult.destroyed])
+      setLog(playerResult.destroyed.length
         ? 'Slifer redujo 2000 ATQ y destruyó los monstruos cuya fuerza llegó a 0 o menos.'
         : 'Slifer redujo 2000 ATQ a los monstruos del adversario recién invocados en Ataque.')
     }
 
-    if (playerSliferActive && newEnemyCards.some(card => card.position === 'attack' && !card.faceDown && !card.sliferReduced)) {
-      const targets = new Set(newEnemyCards.filter(card => card.position === 'attack' && !card.faceDown && !card.sliferReduced).map(card => card.boardId))
-      const destroyed: DuelCard[] = []
-      setEnemyField(current => current.flatMap(card => {
-        if (!targets.has(card.boardId)) return [card]
-        const result = reduceBySlifer(card)
-        if (result.destroyed) { destroyed.push(result.card); return [] }
-        return [result.card]
-      }))
-      if (destroyed.length) setEnemyGraveyard(current => [...current, ...destroyed])
-      setLog(destroyed.length
+    const enemyResult = reduceNewCards(enemyField, newEnemyCards, playerSliferActive)
+    if (enemyResult.changed) {
+      setEnemyField(enemyResult.field)
+      if (enemyResult.destroyed.length) setEnemyGraveyard(current => [...current, ...enemyResult.destroyed])
+      setLog(enemyResult.destroyed.length
         ? 'Slifer redujo 2000 ATQ y destruyó los monstruos cuya fuerza llegó a 0 o menos.'
         : 'Slifer redujo 2000 ATQ a los monstruos del adversario recién invocados en Ataque.')
     }
