@@ -1397,6 +1397,10 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     }
     if (card.cardType === 'fusion') { setLog('Un monstruo de fusión solo puede invocarse mediante un efecto.'); return }
     const normalizedName = normalizeCardSearch(card.name).replace(/\s/g, '')
+    if (normalizedName === 'gaiaelcaballeroferozrapido' && playerHand.length !== 1) {
+      setLog('Gaia el Caballero Feroz Rápido solo puede ser Invocado de Modo Normal si es la única carta en tu mano.')
+      return
+    }
     if (normalizedName === 'maliciosodragonblancodeojosazules') {
       const hasBlueEyes = playerDeck.some(item => normalizeCardSearch(item.name).replace(/\s/g, '') === 'dragonblancodeojosazules')
       const hasMalicious = [...playerField, ...enemyField].some(item => normalizeCardSearch(item.name).includes('malicioso'))
@@ -1492,7 +1496,9 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     const pending = pendingCardAction?.card
     const isSlifer = !!pending && normalizeCardSearch(pending.name).replace(/\s/g, '') === 'slifereldragondelcielo'
     if (!pending || pending.cardType === 'fusion' || !isMonsterType(pending.cardType) || turn !== 'player' || phase !== 'Preparación' || summonedThisTurn || (playerField.length >= 5 && !isSlifer)) return
-    if (normalizeCardSearch(pending.name).replace(/\s/g, '') === 'maliciosodragonblancodeojosazules') { setLog('Malicioso Dragón Blanco solo puede ser Invocado de Modo Especial mediante su efecto.'); return }
+    const pendingName = normalizeCardSearch(pending.name).replace(/\s/g, '')
+    if (pendingName === 'gaiaelcaballeroferozrapido' && playerHand.length !== 1) { setLog('Gaia el Caballero Feroz Rápido solo puede ser Invocado de Modo Normal si es la única carta en tu mano.'); return }
+    if (pendingName === 'maliciosodragonblancodeojosazules') { setLog('Malicioso Dragón Blanco solo puede ser Invocado de Modo Especial mediante su efecto.'); return }
     if (isSlifer && (position !== 'attack' || playerField.length < 3)) { setLog('Slifer requiere 3 Sacrificios y debe ser Invocado en posición de Ataque.'); return }
     const tributes = isSlifer ? playerField.slice(0, 3) : []
     const remainingField = playerField.filter(monster => !tributes.some(tribute => tribute.boardId === monster.boardId))
@@ -2089,7 +2095,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       const power = (card: DuelCard) => Math.max(card.atk, card.def)
       const threat = (card: DuelCard) => card.faceDown ? 1500 : card.position === 'defense' ? effectiveDefense(card) : ascendedMageAttack(card)
       const strongest = Math.max(0, ...nextPlayerField.map(threat))
-      const candidates = nextEnemyHand.filter(card => isMonsterType(card.cardType) && card.cardType !== 'fusion' && normalizeCardSearch(card.name).replace(/\s/g, '') !== 'maliciosodragonblancodeojosazules' && (normalizeCardSearch(card.name).replace(/\s/g, '') !== 'slifereldragondelcielo' || nextEnemyField.length >= 3))
+      const candidates = nextEnemyHand.filter(card => isMonsterType(card.cardType) && card.cardType !== 'fusion' && normalizeCardSearch(card.name).replace(/\s/g, '') !== 'maliciosodragonblancodeojosazules' && (normalizeCardSearch(card.name).replace(/\s/g, '') !== 'slifereldragondelcielo' || nextEnemyField.length >= 3) && (normalizeCardSearch(card.name).replace(/\s/g, '') !== 'gaiaelcaballeroferozrapido' || nextEnemyHand.length === 1))
       const summonScore = (card: DuelCard) => {
         const attack = card.atk > strongest ? card.atk + 1000 : card.atk
         const defense = card.def >= strongest ? card.def + 250 : card.def
