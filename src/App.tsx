@@ -2798,14 +2798,41 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
           {cardSearchOpen && <section className="card-search-panel">
             <div className="deck-heading-actions">
               <button className="secondary-button" type="button" onClick={() => { setCardSearchMode('name'); setCardSearchText('') }}>NOMBRE</button>
-              <button className="secondary-button" type="button" onClick={() => { setCardSearchMode('serial'); setCardSearchText('') }}>SERIA</button>
+              <button className="secondary-button" type="button" onClick={() => { setCardSearchMode('serial'); setCardSearchText('') }}>SERIAL</button>
             </div>
             <input aria-label={cardSearchMode === 'name' ? 'Nombre de carta' : 'Número de serie'} placeholder={cardSearchMode === 'name' ? 'Buscar por nombre…' : 'Buscar por números del código…'} value={cardSearchText} onChange={e => setCardSearchText(e.target.value)} />
+            <div className="card-search-filters">
+              <label>Tipo De Criatura
+                <select value={cardSearchRace} onChange={e => setCardSearchRace(e.target.value)}>
+                  <option value="">Todos</option>
+                  {creatureTypeOptions.map(option => <option key={option} value={option}>{option}</option>)}
+                </select>
+              </label>
+              <label>Atributo
+                <select value={cardSearchAttribute} onChange={e => setCardSearchAttribute(e.target.value)}>
+                  <option value="">Todos</option>
+                  {searchAttributeOptions.map(option => <option key={option} value={option}>{normalizeCardSearch(option) === 'divinidad' ? 'DIVINIDAD' : option.toLocaleUpperCase('es')}</option>)}
+                </select>
+              </label>
+              <label>Nivel
+                <select value={cardSearchLevel} onChange={e => setCardSearchLevel(e.target.value)}>
+                  <option value="">Todos</option>
+                  {searchLevelOptions.map(option => <option key={option} value={String(option)}>{option}</option>)}
+                </select>
+              </label>
+              {(cardSearchRace || cardSearchAttribute || cardSearchLevel || cardSearchText) && <button type="button" className="secondary-button" onClick={() => { setCardSearchText(''); setCardSearchRace(''); setCardSearchAttribute(''); setCardSearchLevel('') }}>LIMPIAR FILTROS</button>}
+            </div>
             <div className="card-search-results">
-              {cardSearchText.trim() && cardCatalog.filter(({card}) => cardSearchMode === 'name'
-                ? normalizeCardSearch(cardSearchText).split(' ').filter(Boolean).every(word => normalizeCardSearch(card.name).includes(word))
-                : !!cardSearchText.replace(/\D/g, '') && (card.cardCode || '').replace(/\D/g, '').includes(cardSearchText.replace(/\D/g, '')))
-                .map(({key, card}) => {
+              {(hasCardSearchFilters ? cardCatalog.filter(({card, key}) => {
+                const textMatches = !cardSearchText.trim() || (cardSearchMode === 'name'
+                  ? normalizeCardSearch(cardSearchText).split(' ').filter(Boolean).every(word => normalizeCardSearch(card.name).includes(word))
+                  : !!cardSearchText.replace(/\D/g, '') && (card.cardCode || '').replace(/\D/g, '').includes(cardSearchText.replace(/\D/g, '')))
+                const raceMatches = !cardSearchRace || normalizeCardSearch(card.race || '') === normalizeCardSearch(cardSearchRace)
+                const attributeMatches = !cardSearchAttribute || normalizeCardSearch(card.element) === normalizeCardSearch(cardSearchAttribute)
+                const level = card.level ?? Math.max(1, Math.ceil(card.atk / 700))
+                const levelMatches = !cardSearchLevel || String(level) === cardSearchLevel
+                return textMatches && raceMatches && attributeMatches && levelMatches
+              }) : []).map(({key, card}) => {
                   const owned = ownedCardCount(card, key)
                   const inDeck = activeDeckKeys.filter(k => k === key).length
                   return <article key={key} className="card-search-result">
