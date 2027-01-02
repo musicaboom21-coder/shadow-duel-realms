@@ -2824,3 +2824,24 @@ button.card.original-card { position: relative; }
     gap:12px;
   }
 }
+
+/* Graveyard piles and Time Wizard cinematic */
+.duel-screen .grave-stack { border:0; background:none; padding:0; cursor:pointer; margin:10px auto 0; }
+.grave-stack-art { width:76px; height:106px; display:grid; place-items:center; border:1px solid #806f54; border-radius:5px; background:#171822; color:#b7aa91; font-size:11px; overflow:hidden; }
+.grave-stack-art .card { width:100%; height:100%; pointer-events:none; }
+.grave-stack:hover .grave-stack-art { box-shadow:0 0 15px #d2ac6b; }
+.time-cinema { position:fixed; inset:0; z-index:2200; display:grid; place-items:center; overflow:hidden; background:radial-gradient(ellipse at center,#533e77e8,#111329f5 55%,#050714fa); color:#fff0c4; text-align:center; pointer-events:auto; }
+.time-cinema-clock { position:absolute; width:min(75vw,650px); aspect-ratio:1; border:5px double #e8bd6b; border-radius:50%; font-size:0; opacity:.45; box-shadow:0 0 50px #e5a54f,inset 0 0 55px #b69aff; background:repeating-conic-gradient(from 0deg,transparent 0deg 27deg,#f7c66b 28deg 30deg,transparent 31deg 60deg); animation:timeClock 9s linear infinite; }
+.time-cinema-content { position:relative; display:flex; flex-direction:column; align-items:center; gap:12px; padding:20px; max-width:95vw; }
+.time-cinema-content strong { font: bold clamp(20px,4vw,44px) Cinzel,Georgia,serif; text-shadow:0 0 22px #ffb84f; }
+.time-cinema-content h2 { font-size:clamp(18px,3vw,32px); text-shadow:0 0 16px #f8b84d; }
+.time-coin { width:clamp(90px,16vw,170px); aspect-ratio:1; display:grid; place-items:center; border:7px double #fff1a9; border-radius:50%; background:radial-gradient(circle,#ffdc7d,#a45d17 70%,#ffe18a); color:#61350e; font-size:clamp(50px,9vw,100px); box-shadow:0 0 35px #ffca57,0 0 80px #b47aff; animation:timeCoinReveal .4s ease-out; }
+.time-coin.spinning { animation:timeCoinSpin .45s linear infinite; }
+.time-destruction { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; max-width:85vw; }
+.time-destruction > div { animation:timeShatter 1.6s ease-in forwards; }
+.time-destruction .card { width:clamp(52px,9vw,105px); }
+@keyframes timeClock { to { transform:rotate(360deg); } }
+@keyframes timeCoinSpin { 0% {transform:rotateY(0) translateY(0)} 50% {transform:rotateY(180deg) translateY(-22px)} 100% {transform:rotateY(360deg) translateY(0)} }
+@keyframes timeCoinReveal { from {transform:scale(.5);opacity:0} to {transform:scale(1);opacity:1} }
+@keyframes timeShatter { 0%,35% {transform:scale(1);filter:brightness(1);opacity:1} 55% {transform:scale(1.1);filter:brightness(3);opacity:1} 100% {transform:scale(.7) rotate(12deg);filter:brightness(2) blur(3px);opacity:0} }
+@media (prefers-reduced-motion:reduce) { .time-cinema-clock,.time-coin.spinning,.time-destruction > div { animation:none; } }
