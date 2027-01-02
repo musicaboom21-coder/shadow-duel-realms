@@ -733,6 +733,10 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   const [effectReveal, setEffectReveal] = useState<DuelCard | null>(null)
   const [potDrawAnimation, setPotDrawAnimation] = useState<{ side: 'player' | 'enemy'; cards: DuelCard[] } | null>(null)
   const [effectTargetMode, setEffectTargetMode] = useState<{ card: DuelCard; effect: 'rush' | 'legendary' | 'lightning' | 'exorcism' } | null>(null)
+  const [witchSearchChoice, setWitchSearchChoice] = useState<{ side: 'player' | 'enemy'; witch: DuelCard; candidates: DuelCard[]; turnId: number } | null>(null)
+  const previousWitchFields = useRef<{ player: DuelCard[]; enemy: DuelCard[] }>({ player: [], enemy: [] })
+  const witchUsedTurn = useRef<{ player: number; enemy: number }>({ player: -1, enemy: -1 })
+  const witchNameLocks = useRef<{ player: { name: string; turnId: number } | null; enemy: { name: string; turnId: number } | null }>({ player: null, enemy: null })
   const [raigekiStrike, setRaigekiStrike] = useState(false)
   const raigekiTargets = useRef<number[]>([])
   const previousDuelFields = useRef<{ player: DuelCard[]; enemy: DuelCard[] }>({ player: [], enemy: [] })
@@ -1248,6 +1252,54 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     previousDuelFields.current = { player: playerField, enemy: enemyField }
   }, [playerField, enemyField])
 
+  // Bruja del Bosque Negro: detecta únicamente cartas que salen del Campo y llegan al Cementerio.
+  useEffect(() => {
+    const previous = previousWitchFields.current
+    const removedPlayerWitches = previous.player.filter(old =>
+      normalizeCardSearch(old.name).replace(/\\s/g, '') === 'brujadelbosquenegro' &&
+      !playerField.some(card => card.boardId === old.boardId) &&
+      playerGraveyard.some(card => card.boardId === old.boardId)
+    )
+    const removedEnemyWitches = previous.enemy.filter(old =>
+      normalizeCardSearch(old.name).replace(/\\s/g, '') === 'brujadelbosquenegro' &&
+      !enemyField.some(card => card.boardId === old.boardId) &&
+      enemyGraveyard.some(card => card.boardId === old.boardId)
+    )
+    previousWitchFields.current = { player: playerField, enemy: enemyField }
+
+    const resolveWitch = (side: 'player' | 'enemy', witch: DuelCard) => {
+      if (witchUsedTurn.current[side] === totalTurnCount) return
+      const deck = side === 'player' ? playerDeck : enemyDeck
+      const candidates = deck.filter(card => isMonsterType(card.cardType) && card.def <= 1500)
+      if (!candidates.length) return
+      witchUsedTurn.current[side] = totalTurnCount
+      if (side === 'player') {
+        setWitchSearchChoice({ side, witch, candidates, turnId: totalTurnCount })
+        setLog('Bruja del Bosque Negro fue enviada al Cementerio. Selecciona un monstruo con 1500 DEF o menos de tu Deck.')
+      } else {
+        const selected = [...candidates].sort((a, b) => b.def - a.def || a.atk - b.atk)[0]
+        setEnemyDeck(current => current.filter(card => card.boardId !== selected.boardId))
+        setEnemyHand(current => [...current, selected])
+        witchNameLocks.current.enemy = { name: normalizeCardSearch(selected.name), turnId: totalTurnCount }
+        setLog('Bruja del Bosque Negro del adversario activó su efecto y añadió ' + selected.name + ' a su mano.')
+      }
+    }
+    removedPlayerWitches.forEach(witch => resolveWitch('player', witch))
+    removedEnemyWitches.forEach(witch => resolveWitch('enemy', witch))
+  }, [playerField, enemyField, playerGraveyard, enemyGraveyard, playerDeck, enemyDeck, totalTurnCount])
+
+  function chooseWitchSearchCard(card: DuelCard) {
+    const choice = witchSearchChoice
+    if (!choice || choice.side !== 'player' || choice.turnId !== totalTurnCount) return
+    const available = playerDeck.find(item => item.boardId === card.boardId)
+    if (!available || available.def > 1500 || !isMonsterType(available.cardType)) { setWitchSearchChoice(null); return }
+    setPlayerDeck(current => current.filter(item => item.boardId !== available.boardId))
+    setPlayerHand(current => [...current, available])
+    witchNameLocks.current.player = { name: normalizeCardSearch(available.name), turnId: totalTurnCount }
+    setWitchSearchChoice(null)
+    setLog('Bruja del Bosque Negro añadió ' + available.name + ' a tu mano. No podrás activar cartas o efectos con ese nombre durante el resto de este turno.')
+  }
+
   useEffect(() => {
     const hasFaceUpFieldSpell = [...playerBackrow, ...enemyBackrow].some(card =>
       card.cardType === 'spell' && card.spellSubtype === 'field' && !card.faceDown
@@ -1331,6 +1383,8 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   function chooseHandCard(card: DuelCard) {
     if (turn !== 'player' || phase !== 'Preparación') return
     if (!isMonsterType(card.cardType)) {
+      const nameLock = witchNameLocks.current.player
+      if (nameLock && nameLock.turnId === totalTurnCount && nameLock.name === normalizeCardSearch(card.name)) { setLog('No puedes activar cartas o efectos de ' + card.name + ' durante el resto de este turno por el efecto de Bruja del Bosque Negro.'); return }
       if (turn !== 'player' || phase !== 'Preparación') return
       const canActivate = canActivateCardEffect(card)
       const actions: CardAction[] = card.cardType === 'trap'
@@ -2019,8 +2073,9 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       }
 
       // Use Raigeki when it can remove opposing monsters.
+      const enemyNameLock = witchNameLocks.current.enemy
       const raigeki = [...nextEnemyHand, ...nextEnemyBackrow].find(card =>
-        card.cardType === 'spell' && card.name.trim().toLowerCase() === 'raigeki' && nextPlayerField.length > 0)
+        card.cardType === 'spell' && card.name.trim().toLowerCase() === 'raigeki' && nextPlayerField.length > 0 && !(enemyNameLock && enemyNameLock.turnId === totalTurnCount && enemyNameLock.name === normalizeCardSearch(card.name)))
       if (raigeki) {
         const handIndex = nextEnemyHand.findIndex(card => card.boardId === raigeki.boardId)
         if (handIndex >= 0) nextEnemyHand.splice(handIndex, 1)
@@ -3275,6 +3330,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
               </section>
             </div>
           )}
+          {witchSearchChoice && witchSearchChoice.side === 'player' && <div className="summon-overlay" role="dialog" aria-modal="true" aria-label="Buscar monstruo con Bruja del Bosque Negro"><section className="deck-card-dialog fusion-dialog mage-effect-dialog"><h2>BRUJA DEL BOSQUE NEGRO</h2><p>Selecciona 1 monstruo con 1500 DEF o menos para añadirlo a tu mano.</p><div className="deck-card-grid">{witchSearchChoice.candidates.filter(card => playerDeck.some(item => item.boardId === card.boardId)).map(card => <article className="deck-card-item" key={card.boardId}><CardView card={card} compact disabled /><p>DEF: {card.def.toLocaleString()}</p><button type="button" onClick={() => chooseWitchSearchCard(card)}>AÑADIR A LA MANO</button></article>)}</div><button type="button" onClick={() => setWitchSearchChoice(null)}>CERRAR</button></section></div>}
           {superiorChoice && <div className="special-choice-overlay" role="dialog" aria-label="Invocación especial"><div className="special-choice-panel"><strong>¡INVOCACIÓN ESPECIAL!</strong><div className="special-choice-card"><CardView card={superiorChoice} fullSize disabled /></div><p>Maga Oscura Superior</p><button onClick={() => confirmSuperiorSummon('attack')}>ATAQUE</button><button onClick={() => confirmSuperiorSummon('defense')}>DEFENSA</button><button onClick={() => setSuperiorChoice(null)}>CANCELAR</button></div></div>}
           {specialSummon && <div className="special-summon-cinematic" role="status"><div className="special-summon-ring"/><div className="special-summon-ring second"/><strong>¡INVOCACIÓN ESPECIAL!</strong><div className="special-summon-card"><CardView card={specialSummon} fullSize disabled /></div><b>{specialSummon.name}</b></div>}
           {fusionAnimation && <DuelCinema kind="fusion"/>}
