@@ -213,7 +213,8 @@
     "serial": "S/C",
     "edition": "Edición Exclusiva",
     "glyph": "✦",
-    "fullCardImage": "/cards/Maga%20Luminosa-Ascendida%20%E2%80%94%20JHA1-01104.jpeg"
+    "fullCardImage": "/cards/Maga%20Luminosa-Ascendida%20%E2%80%94%20JHA1-01104.jpeg",
+    "cardRarity": "gold"
   },
   {
     "id": 1015,
@@ -914,6 +915,7 @@
     "serial": "S/C",
     "edition": "Edición Especial",
     "glyph": "✦",
-    "fullCardImage": "/cards/Yasushi%20el%20Caballero%20del%20Cr%C3%A1neo%20%E2%80%94%20JHA1-01082.jpeg"
+    "fullCardImage": "/cards/Yasushi%20el%20Caballero%20del%20Cr%C3%A1neo%20%E2%80%94%20JHA1-01082.jpeg",
+    "cardRarity": "silver"
   }
 ]
