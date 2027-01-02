@@ -2738,3 +2738,89 @@ button.card.original-card { position: relative; }
 .card-search-filters select { min-width:180px; padding:10px 12px; color:#f4ead5; background:#10121a; border:1px solid #8c734b; border-radius:4px; }
 .card-search-filters select:focus { outline:2px solid #d6b56f; outline-offset:2px; }
 @media(max-width:600px) { .card-search-filters label,.card-search-filters select { width:100%; min-width:0; } }
+
+
+/* DECK DE INICIO: galería visual inspirada en la Biblioteca. */
+.admin-subscreen .starter-deck-library {
+  display:block;
+  width:100%;
+  max-width:none;
+}
+.admin-subscreen .starter-deck-library > p:first-child {
+  margin:0 0 14px;
+}
+.admin-subscreen .starter-deck-library > .opponent-deck-search,
+.admin-subscreen .starter-deck-library > .opponent-deck-sort {
+  display:inline-flex;
+  vertical-align:bottom;
+  flex-direction:column;
+  gap:6px;
+  width:min(320px,100%);
+  margin:10px 12px 16px 0;
+}
+.admin-subscreen .starter-deck-library input,
+.admin-subscreen .starter-deck-library select {
+  width:100%;
+  min-height:40px;
+  box-sizing:border-box;
+}
+.admin-subscreen .starter-deck-card-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(155px,1fr));
+  align-items:start;
+  gap:clamp(14px,2vw,30px);
+  width:100%;
+  padding:12px 0;
+  box-sizing:border-box;
+}
+.admin-subscreen .starter-deck-card {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:7px;
+  min-width:0;
+  padding:0;
+  border:0;
+  background:transparent;
+  box-shadow:none;
+}
+.admin-subscreen .starter-deck-card > .card {
+  display:block;
+  width:100%;
+  max-width:220px;
+  height:auto;
+  aspect-ratio:1388 / 2026;
+}
+.admin-subscreen .starter-deck-card > small {
+  width:100%;
+  color:#d1c3a2;
+  text-align:center;
+  font-size:11px;
+}
+.admin-subscreen .starter-deck-card .library-quantity {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+}
+.admin-subscreen .starter-deck-card .library-quantity button {
+  min-width:34px;
+  min-height:30px;
+  cursor:pointer;
+}
+.admin-subscreen .starter-deck-card .library-quantity span {
+  min-width:20px;
+  text-align:center;
+  color:#f2dfb8;
+  font-variant-numeric:tabular-nums;
+}
+.admin-subscreen .starter-deck-card .library-quantity button:disabled {
+  opacity:.4;
+  cursor:default;
+}
+@media(max-width:600px) {
+  .admin-subscreen .starter-deck-card-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;
+  }
+}
