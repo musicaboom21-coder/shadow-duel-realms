@@ -1491,6 +1491,14 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   }
 
   useEffect(() => {
+    const dragonJarActive = playerBackrow.concat(enemyBackrow).some(item => isDragonCaptureJar(item) && !item.faceDown)
+    if (!dragonJarActive) {
+      setPlayerField(current => current.some(monster => monster.positionLocked) ? current.map(monster => monster.positionLocked ? { ...monster, positionLocked: false } : monster) : current)
+      setEnemyField(current => current.some(monster => monster.positionLocked) ? current.map(monster => monster.positionLocked ? { ...monster, positionLocked: false } : monster) : current)
+    }
+  }, [playerBackrow, enemyBackrow])
+
+  useEffect(() => {
     const activeIds = new Set(playerField.concat(enemyField).map(monster => monster.boardId))
     const expiredPlayer = playerBackrow.filter(item => item.equippedTo !== undefined && !activeIds.has(item.equippedTo))
     const expiredEnemy = enemyBackrow.filter(item => item.equippedTo !== undefined && !activeIds.has(item.equippedTo))
