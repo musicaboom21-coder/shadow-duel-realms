@@ -3365,12 +3365,18 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
           {ascendedMageChoice && <div className="special-choice-overlay" role="dialog" aria-label="Posición de invocación especial"><div className="special-choice-panel"><strong>¡INVOCACIÓN ESPECIAL!</strong><div className="special-choice-card"><CardView card={ascendedMageChoice} fullSize disabled /></div><p>{ascendedMageChoice.name}</p><button onClick={() => confirmAscendedMageSummon('attack')}>ATAQUE</button><button onClick={() => confirmAscendedMageSummon('defense')}>DEFENSA</button><button onClick={() => setAscendedMageChoice(null)}>ATRÁS</button></div></div>}
           {selectedFieldCard && (
             <div className="card-lightbox" onClick={event => {
-              if (event.target === event.currentTarget) setSelectedFieldCard(null)
+              if (event.target === event.currentTarget) {
+                setPendingCardAction(current => current?.source === 'hand' && current.card.boardId === selectedFieldCard.boardId ? null : current)
+                setSelectedFieldCard(null)
+              }
             }}>
               <section className="field-card-dialog" role="dialog" aria-modal="true" aria-labelledby="field-card-title">
                 <div className="card-lightbox-heading">
                   <div><p className="eyebrow">CARTA EN EL CAMPO</p><h2 id="field-card-title">{selectedFieldCard.name}</h2></div>
-                  <button type="button" className="card-lightbox-close" onClick={() => setSelectedFieldCard(null)} aria-label="Cerrar carta ampliada">×</button>
+                  <button type="button" className="card-lightbox-close" onClick={() => {
+                    setPendingCardAction(current => current?.source === 'hand' && current.card.boardId === selectedFieldCard.boardId ? null : current)
+                    setSelectedFieldCard(null)
+                  }} aria-label="Cerrar carta ampliada">×</button>
                 </div>
                 <div className="inspect-layout">
                   <CardView card={selectedFieldCard} liveAtk={ascendedMageAttack(selectedFieldCard)} liveDef={effectiveDefense(selectedFieldCard)} fullSize liveStats />
