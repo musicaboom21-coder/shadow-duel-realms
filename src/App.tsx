@@ -734,6 +734,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   const [potDrawAnimation, setPotDrawAnimation] = useState<{ side: 'player' | 'enemy'; cards: DuelCard[] } | null>(null)
   const [effectTargetMode, setEffectTargetMode] = useState<{ card: DuelCard; effect: 'rush' | 'legendary' | 'lightning' | 'exorcism' } | null>(null)
   const [witchSearchChoice, setWitchSearchChoice] = useState<{ side: 'player' | 'enemy'; witch: DuelCard; candidates: DuelCard[]; turnId: number } | null>(null)
+  const [spiralDiscardChoice, setSpiralDiscardChoice] = useState<{ side: 'player' | 'enemy'; drawn: DuelCard[] } | null>(null)
   const previousWitchFields = useRef<{ player: DuelCard[]; enemy: DuelCard[] }>({ player: [], enemy: [] })
   const witchUsedTurn = useRef<{ player: number; enemy: number }>({ player: -1, enemy: -1 })
   const witchNameLocks = useRef<{ player: { name: string; turnId: number } | null; enemy: { name: string; turnId: number } | null }>({ player: null, enemy: null })
@@ -1524,6 +1525,9 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
 
   const fusionCandidates = [...playerHand, ...playerField, ...playerBackrow]
   const isAscendedMage = (card: Card) => normalizeCardSearch(card.name) === 'maga luminosa ascendida'
+  const isSpiralSpearGaia = (card: DuelCard) => ['gaia el caballero feroz', 'gaia el caballero feroz rapido', 'gaia el campeon dragon'].includes(normalizeCardSearch(card.name))
+  const isDragonChampion = (card: DuelCard) => normalizeCardSearch(card.name) === 'gaia el campeon dragon'
+  const hasSpiralSpearFor = (side: 'player' | 'enemy') => (side === 'player' ? playerBackrow : enemyBackrow).some(card => normalizeCardSearch(card.name) === 'golpe de lanza en espiral' && !card.faceDown)
   const effectMonsterCount = playerField.concat(enemyField, playerGraveyard, enemyGraveyard).filter(card => card.cardType === 'effect').length
   const activeEquipments = playerBackrow.concat(enemyBackrow).filter(item => item.equippedTo !== undefined && !item.faceDown)
   const effectiveAttack = (card: DuelCard) => {
@@ -1804,6 +1808,9 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       requestShuffleFromEffect(card, 'player')
       if (isRevealingSwords(card)) {
         activateSwords(card)
+      } else if (normalizeCardSearch(card.name) === 'golpe de lanza en espiral') {
+        setPlayerBackrow(current => current.map(item => item.boardId === card.boardId ? { ...item, faceDown: false } : item))
+        setLog('Golpe de Lanza en Espiral permanece boca arriba y habilita el daño de penetración de tus monstruos Gaia.')
       } else if (card.cardType === 'spell' && card.spellSubtype === 'field') {
         setPlayerBackrow(current => current.map(item => item.boardId === card.boardId ? { ...item, faceDown: false } : item))
         setLog(`${card.name} permanece boca arriba como Mágica de Campo.`)
@@ -1962,6 +1969,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     const attack = attacker.element === 'Luz' && defender.element === 'Oscuridad' ? attackerPower + 300 : attackerPower
     const defenderPosition = defender.position ?? 'attack'
     const defense = defenderPosition === 'attack' ? ascendedMageAttack(defender) : effectiveDefense(defender)
+    const spiralPiercing = hasSpiralSpearFor('player') && isSpiralSpearGaia(attacker) && defenderPosition === 'defense' && !defender.faceDown
     if (attack > defense) {
       triggerSuperiorMage([defender])
       setEnemyField(current => current.filter(card => card.boardId !== defender.boardId))
@@ -1975,9 +1983,17 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       setPlayerLp(value => Math.max(0, value - (defense - attack)))
       setLog(`${attacker.name} fue destruido por ${defender.name}.`)
     } else if (attack < defense && defenderPosition === 'defense') {
-      const damage = defense - attack
-      setPlayerLp(value => Math.max(0, value - damage))
-      setLog(`${attacker.name} no pudo superar la defensa de ${defender.name}. Pierdes ${damage} puntos de vida.`)
+      if (spiralPiercing) {
+        const damage = attack
+        setEnemyLp(value => Math.max(0, value - damage))
+        setDirectAttack({ card: attacker, damage, id: Date.now(), direct: false })
+        if (isDragonChampion(attacker)) drawSpiralSpearCards('player')
+        setLog(`${attacker.name} infligió ${damage} puntos de daño de penetración gracias a Golpe de Lanza en Espiral.`)
+      } else {
+        const damage = defense - attack
+        setPlayerLp(value => Math.max(0, value - damage))
+        setLog(`${attacker.name} no pudo superar la defensa de ${defender.name}. Pierdes ${damage} puntos de vida.`)
+      }
     } else if (attack === defense && defenderPosition === 'attack') {
       triggerSuperiorMage([attacker, defender])
       setPlayerField(current => current.filter(card => card.boardId !== attacker.boardId))
@@ -1988,6 +2004,38 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     } else {
       setLog(`${defender.name} resistió el ataque sin ser destruido.`)
     }
+  }
+
+  function drawSpiralSpearCards(side: 'player' | 'enemy') {
+    if (side === 'player') {
+      const drawn = playerDeck.slice(0, 2)
+      if (!drawn.length) { setLog('Golpe de Lanza en Espiral no pudo robar: tu Deck está vacío.'); return }
+      setPlayerDeck(current => current.slice(drawn.length))
+      setPlayerHand(current => [...current, ...drawn])
+      setPotDrawAnimation({ side: 'player', cards: drawn })
+      setSpiralDiscardChoice({ side, drawn })
+      setLog('Gaia el Campeón Dragón infligió daño de penetración. Roba ' + drawn.length + ' carta(s) y descarta 1 carta de tu mano.')
+    } else {
+      const drawn = enemyDeck.slice(0, 2)
+      if (!drawn.length) return
+      const resultingHand = [...enemyHand, ...drawn]
+      const discard = [...resultingHand].sort((a, b) => a.atk - b.atk || a.def - b.def)[0]
+      setEnemyDeck(current => current.slice(drawn.length))
+      setEnemyHand(resultingHand.filter(card => card.boardId !== discard.boardId))
+      setEnemyGraveyard(current => [...current, discard])
+      setPotDrawAnimation({ side: 'enemy', cards: drawn })
+      setLog('Gaia el Campeón Dragón del adversario infligió daño de penetración: robó ' + drawn.length + ' y descartó 1 carta.')
+    }
+  }
+
+  function chooseSpiralDiscard(card: DuelCard) {
+    if (!spiralDiscardChoice || spiralDiscardChoice.side !== 'player') return
+    const selected = playerHand.find(item => item.boardId === card.boardId)
+    if (!selected) return
+    setPlayerHand(current => current.filter(item => item.boardId !== selected.boardId))
+    setPlayerGraveyard(current => [...current, selected])
+    setSpiralDiscardChoice(null)
+    setLog('Descartaste ' + selected.name + ' por el efecto de Golpe de Lanza en Espiral.')
   }
 
   function attackSelectedFieldCard() {
@@ -2132,6 +2180,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
         if (!best || best.score < 0) continue
         const defender = best.card
         const defense = defender.position === 'defense' ? effectiveDefense(defender) : ascendedMageAttack(defender)
+        const enemySpiralPiercing = hasSpiralSpearFor('enemy') && isSpiralSpearGaia(attacker) && defender.position === 'defense' && !defender.faceDown
         const removeAttacker = () => {
           const i = nextEnemyField.findIndex(card => card.boardId === attacker.boardId)
           if (i >= 0) nextEnemyField.splice(i, 1)
@@ -2157,10 +2206,27 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
             setDirectAttack({ card: attacker, damage: defense - attacker.atk, id: Date.now(), direct: false })
           }
         } else if (effectiveDefense(defender) > ascendedMageAttack(attacker)) {
-          const damage = effectiveDefense(defender) - ascendedMageAttack(attacker)
-          remainingPlayerLp = Math.max(0, remainingPlayerLp - damage)
-          setDirectAttack({ card: attacker, damage, id: Date.now(), direct: false })
-          setLog(`${attacker.name} chocó contra la defensa de ${defender.name}. ${rivals[stage].enemy} pierde ${damage} puntos de vida.`)
+          if (enemySpiralPiercing) {
+            const damage = ascendedMageAttack(attacker)
+            remainingPlayerLp = Math.max(0, remainingPlayerLp - damage)
+            setDirectAttack({ card: attacker, damage, id: Date.now(), direct: false })
+            if (isDragonChampion(attacker)) {
+              const drawn = nextEnemyDeck.splice(0, 2)
+              if (drawn.length) {
+                const resultingHand = [...nextEnemyHand, ...drawn]
+                const discard = [...resultingHand].sort((a, b) => a.atk - b.atk || a.def - b.def)[0]
+                nextEnemyHand.splice(0, nextEnemyHand.length, ...resultingHand.filter(card => card.boardId !== discard.boardId))
+                nextEnemyGraveyard.push(discard)
+                setPotDrawAnimation({ side: 'enemy', cards: drawn })
+              }
+            }
+            setLog(`${attacker.name} infligió ${damage} puntos de daño de penetración gracias a Golpe de Lanza en Espiral.`)
+          } else {
+            const damage = effectiveDefense(defender) - ascendedMageAttack(attacker)
+            remainingPlayerLp = Math.max(0, remainingPlayerLp - damage)
+            setDirectAttack({ card: attacker, damage, id: Date.now(), direct: false })
+            setLog(`${attacker.name} chocó contra la defensa de ${defender.name}. ${rivals[stage].enemy} pierde ${damage} puntos de vida.`)
+          }
         }
       }
       const expiredSwords = playerBackrow.filter(c => isRevealingSwords(c) && !c.faceDown && (c.turnsRemaining ?? 3) <= 1)
@@ -3331,6 +3397,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
               </section>
             </div>
           )}
+          {spiralDiscardChoice && spiralDiscardChoice.side === 'player' && <div className="summon-overlay" role="dialog" aria-modal="true" aria-label="Descartar carta por Golpe de Lanza en Espiral"><section className="deck-card-dialog fusion-dialog mage-effect-dialog"><h2>GOLPE DE LANZA EN ESPIRAL</h2><p>Elige 1 carta de tu mano para descartar al Cementerio.</p><div className="deck-card-grid">{playerHand.map(card => <article className="deck-card-item" key={card.boardId}><CardView card={card} compact disabled /><button type="button" onClick={() => chooseSpiralDiscard(card)}>DESCARTAR</button></article>)}</div></section></div>}
           {witchSearchChoice && witchSearchChoice.side === 'player' && <div className="summon-overlay" role="dialog" aria-modal="true" aria-label="Buscar monstruo con Bruja del Bosque Negro"><section className="deck-card-dialog fusion-dialog mage-effect-dialog"><h2>BRUJA DEL BOSQUE NEGRO</h2><p>Selecciona 1 monstruo con 1500 DEF o menos para añadirlo a tu mano.</p><div className="deck-card-grid">{witchSearchChoice.candidates.filter(card => playerDeck.some(item => item.boardId === card.boardId)).map(card => <article className="deck-card-item" key={card.boardId}><CardView card={card} compact disabled /><p>DEF: {card.def.toLocaleString()}</p><button type="button" onClick={() => chooseWitchSearchCard(card)}>AÑADIR A LA MANO</button></article>)}</div><button type="button" onClick={() => setWitchSearchChoice(null)}>CERRAR</button></section></div>}
           {superiorChoice && <div className="special-choice-overlay" role="dialog" aria-label="Invocación especial"><div className="special-choice-panel"><strong>¡INVOCACIÓN ESPECIAL!</strong><div className="special-choice-card"><CardView card={superiorChoice} fullSize disabled /></div><p>Maga Oscura Superior</p><button onClick={() => confirmSuperiorSummon('attack')}>ATAQUE</button><button onClick={() => confirmSuperiorSummon('defense')}>DEFENSA</button><button onClick={() => setSuperiorChoice(null)}>CANCELAR</button></div></div>}
           {specialSummon && <div className="special-summon-cinematic" role="status"><div className="special-summon-ring"/><div className="special-summon-ring second"/><strong>¡INVOCACIÓN ESPECIAL!</strong><div className="special-summon-card"><CardView card={specialSummon} fullSize disabled /></div><b>{specialSummon.name}</b></div>}
