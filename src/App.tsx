@@ -1233,10 +1233,8 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     if (normalizedName === 'maliciosodragonblancodeojosazules') {
       const hasBlueEyes = playerDeck.some(item => normalizeCardSearch(item.name).replace(/\s/g, '') === 'dragonblancodeojosazules')
       const hasMalicious = [...playerField, ...enemyField].some(item => normalizeCardSearch(item.name).includes('malicioso'))
-      const hasFieldSpell = [...playerBackrow, ...enemyBackrow].some(item => item.cardType === 'spell' && item.spellSubtype === 'field' && !item.faceDown)
       if (!hasBlueEyes) { setLog('No puedes Invocar a Malicioso: no hay un Dragón Blanco de Ojos Azules en tu Deck para desterrar.'); return }
       if (hasMalicious) { setLog('Solo puede haber 1 monstruo «Malicioso/a» en el Campo.'); return }
-      if (!hasFieldSpell) { setLog('Malicioso necesita una Mágica de Campo boca arriba en el Campo o será destruido.'); return }
       if (playerField.length >= 5) { setLog('Tus cinco espacios de monstruos están ocupados.'); return }
       setPendingCardAction({ card, actions: ['special'], source: 'hand' })
       return
@@ -1684,10 +1682,9 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     if (action === 'special' && normalizeCardSearch(card.name).replace(/\s/g, '') === 'maliciosodragonblancodeojosazules') {
       const target = playerDeck.find(item => normalizeCardSearch(item.name).replace(/\s/g, '') === 'dragonblancodeojosazules')
       const hasMalicious = [...playerField, ...enemyField].some(item => normalizeCardSearch(item.name).includes('malicioso'))
-      const hasFieldSpell = [...playerBackrow, ...enemyBackrow].some(item => item.cardType === 'spell' && item.spellSubtype === 'field' && !item.faceDown)
-      if (!target || hasMalicious || !hasFieldSpell || playerField.length >= 5) {
+      if (!target || hasMalicious || playerField.length >= 5) {
         setPendingCardAction(null)
-        setLog(!target ? 'No hay un Dragón Blanco de Ojos Azules en tu Deck para desterrar.' : hasMalicious ? 'Solo puede haber 1 monstruo «Malicioso/a» en el Campo.' : !hasFieldSpell ? 'Malicioso necesita una Mágica de Campo boca arriba en el Campo.' : 'Tus cinco espacios de monstruos están ocupados.')
+        setLog(!target ? 'No hay un Dragón Blanco de Ojos Azules en tu Deck para desterrar.' : hasMalicious ? 'Solo puede haber 1 monstruo «Malicioso/a» en el Campo.' : 'Tus cinco espacios de monstruos están ocupados.')
         return
       }
       const summoned = { ...card, position: 'attack' as const, faceDown: false, specialSummoned: true, positionTurn: playerTurnNumber, fieldSlot: Array.from({ length: 5 }, (_, i) => i).find(i => !playerField.some(c => c.fieldSlot === i)) ?? 0 }
@@ -1870,6 +1867,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     if (turn !== 'enemy' || winner || shuffleEffect || effectReveal || raigekiStrike) return
     const timer = window.setTimeout(() => {
       const nextEnemyHand = [...enemyHand, ...enemyDeck.slice(0, 1)]
+      const nextEnemyDeck = [...enemyDeck.slice(1)]
       setEnemyDeck(current => current.slice(1))
       const nextEnemyField = [...enemyField]
       const nextEnemyBackrow = [...enemyBackrow]
@@ -1901,6 +1899,21 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
         if (enemySummonPosition === 'attack' && playerSliferActive && enemySummonedCard.atk + (enemySummonedCard.atkModifier ?? 0) <= 0) nextEnemyGraveyard.push(enemySummonedCard)
         else nextEnemyField.push({ ...enemySummonedCard, position: enemySummonPosition, faceDown: defend, fieldSlot: Array.from({ length: 5 }, (_, i) => i).find(i => !nextEnemyField.some(c => c.fieldSlot === i)) ?? 0 })
         nextEnemyHand.splice(nextEnemyHand.findIndex(card => card.boardId === summoned.boardId), 1)
+      }
+
+      // Malicioso's effect is a Special Summon, not the rival's Normal Summon.
+      const enemyMaliciousInHand = nextEnemyHand.find(card => normalizeCardSearch(card.name).replace(/\\s/g, '') === 'maliciosodragonblancodeojosazules')
+      const enemyBlueEyesIndex = nextEnemyDeck.findIndex(card => normalizeCardSearch(card.name).replace(/\\s/g, '') === 'dragonblancodeojosazules')
+      const anyMaliciousOnField = [...nextEnemyField, ...nextPlayerField].some(card => normalizeCardSearch(card.name).includes('malicioso'))
+      const enemyHasFieldSpell = nextEnemyBackrow.some(card => card.cardType === 'spell' && card.spellSubtype === 'field' && !card.faceDown)
+        || playerBackrow.some(card => card.cardType === 'spell' && card.spellSubtype === 'field' && !card.faceDown)
+      if (enemyMaliciousInHand && enemyBlueEyesIndex >= 0 && !anyMaliciousOnField && nextEnemyField.length < 5 && enemyHasFieldSpell) {
+        const banishedBlueEyes = nextEnemyDeck.splice(enemyBlueEyesIndex, 1)[0]
+        const enemySpecial = { ...enemyMaliciousInHand, position: 'attack' as const, faceDown: false, specialSummoned: true, fieldSlot: Array.from({ length: 5 }, (_, i) => i).find(i => !nextEnemyField.some(c => c.fieldSlot === i)) ?? 0 }
+        nextEnemyField.push(enemySpecial)
+        nextEnemyHand.splice(nextEnemyHand.findIndex(card => card.boardId === enemyMaliciousInHand.boardId), 1)
+        setEnemyBanished(current => [...current, banishedBlueEyes])
+        setLog('El adversario Invocó especialmente a Malicioso Dragón Blanco y desterró Dragón Blanco de Ojos Azules de su Deck.')
       }
 
       // Use Raigeki when it can remove opposing monsters.
@@ -1996,6 +2009,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       setPlayerBackrow(current => current.filter(c => !expiredSwords.some(e => e.boardId === c.boardId)).map(c => isRevealingSwords(c) && !c.faceDown ? { ...c, turnsRemaining: (c.turnsRemaining ?? 3) - 1 } : c))
       nextPlayerGraveyard.push(...expiredSwords)
       setEnemyHand(nextEnemyHand)
+      setEnemyDeck(nextEnemyDeck)
       setEnemyField(nextEnemyField)
       setEnemyBackrow(nextEnemyBackrow)
       setEnemyGraveyard(nextEnemyGraveyard)
