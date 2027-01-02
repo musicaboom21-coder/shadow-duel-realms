@@ -852,17 +852,17 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   const availableCatalog = cardCatalog.filter(entry => !blockedCardKeys.includes(entry.key) && isOwnedCard(entry))
   const activeDeckEntries = activeDeckKeys.flatMap(key => { const entry = availableCatalog.find(item => item.key === key); return entry ? [entry] : [] })
   const activeDeckCards = activeDeckEntries.map(entry => entry.card)
-  const creatureTypeOptions = [...new Set(availableCatalog.filter(({card}) => isMonsterType(card.cardType)).map(({card}) => card.race?.trim()).filter((value): value is string => !!value))].sort((a, b) => {
+  const creatureTypeOptions = [...new Set(cardCatalog.filter(({card}) => isMonsterType(card.cardType)).map(({card}) => card.race?.trim()).filter((value): value is string => !!value))].sort((a, b) => {
     if (normalizeCardSearch(a) === 'bestia divina') return -1
     if (normalizeCardSearch(b) === 'bestia divina') return 1
     return a.localeCompare(b, 'es')
   })
-  const searchAttributeOptions = [...new Set(availableCatalog.filter(({card}) => isMonsterType(card.cardType)).map(({card}) => card.element))].sort((a, b) => {
+  const searchAttributeOptions = [...new Set(cardCatalog.filter(({card}) => isMonsterType(card.cardType)).map(({card}) => card.element))].sort((a, b) => {
     if (normalizeCardSearch(a) === 'divinidad') return -1
     if (normalizeCardSearch(b) === 'divinidad') return 1
     return a.localeCompare(b, 'es')
   })
-  const searchLevelOptions = [...new Set(availableCatalog.filter(({card}) => isMonsterType(card.cardType)).map(({card}) => card.level ?? Math.max(1, Math.ceil(card.atk / 700))))].sort((a, b) => a - b)
+  const searchLevelOptions = [...new Set(cardCatalog.filter(({card}) => isMonsterType(card.cardType)).map(({card}) => card.level ?? Math.max(1, Math.ceil(card.atk / 700))))].sort((a, b) => a - b)
   const hasCardSearchFilters = !!cardSearchText.trim() || !!cardSearchRace || !!cardSearchAttribute || !!cardSearchLevel
   const librarySearchResults = hasCardSearchFilters ? availableCatalog.filter(({card, key}) => {
     const textMatches = !cardSearchText.trim() || (cardSearchMode === 'name'
