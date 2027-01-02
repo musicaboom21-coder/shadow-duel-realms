@@ -756,6 +756,8 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   const [ascendedMageChoice, setAscendedMageChoice] = useState<DuelCard | null>(null)
   const fusionDrag = useRef<{ y: number; offset: number } | null>(null)
   const [playerTurnNumber, setPlayerTurnNumber] = useState(1)
+  const timeWizardUsedTurn = useRef<{ player: number; enemy: number }>({ player: -1, enemy: -1 })
+  const [timeWizardChoice, setTimeWizardChoice] = useState<DuelCard | null>(null)
   const superiorMageDrawUsedTurn = useRef(-1)
   const [totalTurnCount, setTotalTurnCount] = useState(1)
   const [summonedThisTurn, setSummonedThisTurn] = useState(false)
@@ -1377,6 +1379,8 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     setPlayerHand(deck.slice(0, 5))
     setDrawAnimation(deck[4] ? { side: 'player', card: deck[4] } : null)
     setPlayerTurnNumber(1)
+    timeWizardUsedTurn.current = { player: -1, enemy: -1 }
+    setTimeWizardChoice(null)
     superiorMageDrawUsedTurn.current = -1
     setTotalTurnCount(1)
     const rivalCards = overrides[missions[index].id]?.deck
@@ -1727,6 +1731,31 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     setPlayerHand(current => [...current, ...drawn])
     setPotDrawAnimation({ side: 'player', cards: drawn })
     setLog('Olla de la Codicia: robaste 2 cartas.')
+  }
+
+  function resolveTimeWizard(card: DuelCard, guess: 'cara' | 'cruz') {
+    if (turn !== 'player' || phase !== 'Preparación' || timeWizardUsedTurn.current.player === totalTurnCount || !playerField.some(c => c.boardId === card.boardId && !c.faceDown)) return
+    timeWizardUsedTurn.current.player = totalTurnCount
+    setTimeWizardChoice(null)
+    revealEffect(card, () => {
+      const result = Math.random() < 0.5 ? 'cara' : 'cruz'
+      const success = guess === result
+      const targets = (success ? enemyField : playerField).filter(c => !isAscendedMage(c))
+      const ids = new Set(targets.map(c => c.boardId))
+      if (success) {
+        setEnemyField(current => current.filter(c => !ids.has(c.boardId)))
+        setEnemyGraveyard(current => [...current, ...targets])
+      } else {
+        const damage = Math.floor(targets.reduce((sum, c) => sum + (c.faceDown ? c.atk : ascendedMageAttack(c)), 0) / 2)
+        setPlayerField(current => current.filter(c => !ids.has(c.boardId)))
+        setPlayerGraveyard(current => [...current, ...targets])
+        setPlayerLp(current => Math.max(0, current - damage))
+        triggerSuperiorMage(targets)
+        setLog('Mago del Tiempo: salió ' + result + '. Fallaste; destruiste tus monstruos y recibiste ' + damage + ' de daño.')
+        return
+      }
+      setLog('Mago del Tiempo: salió ' + result + '. Acertaste y destruiste ' + targets.length + ' monstruos del adversario.')
+    })
   }
 
   function activateResolvedSpell(card: DuelCard) {
@@ -2183,6 +2212,21 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
 
       let remainingPlayerLp = playerLp
       let remainingEnemyDamage = 0
+      const enemyTimeWizard = nextEnemyField.find(c => !c.faceDown && normalizeCardSearch(c.name).replace(/\s/g, '') === 'magodeltiempo')
+      const enemyTimeLock = witchNameLocks.current.enemy
+      if (enemyTimeWizard && timeWizardUsedTurn.current.enemy !== totalTurnCount && !(enemyTimeLock && enemyTimeLock.turnId === totalTurnCount && enemyTimeLock.name === normalizeCardSearch(enemyTimeWizard.name))) {
+        timeWizardUsedTurn.current.enemy = totalTurnCount
+        const guess = Math.random() < 0.5 ? 'cara' : 'cruz'
+        const result = Math.random() < 0.5 ? 'cara' : 'cruz'
+        const success = guess === result
+        const field = success ? nextPlayerField : nextEnemyField
+        const grave = success ? nextPlayerGraveyard : nextEnemyGraveyard
+        const destroyed = field.filter(c => !isAscendedMage(c))
+        if (!success) remainingEnemyDamage += Math.floor(destroyed.reduce((sum, c) => sum + (c.faceDown ? c.atk : ascendedMageAttack(c)), 0) / 2)
+        grave.push(...destroyed)
+        for (let i = field.length - 1; i >= 0; i--) if (!isAscendedMage(field[i])) field.splice(i, 1)
+        setLog('El adversario activó Mago del Tiempo: salió ' + result + ' y ' + (success ? 'acertó.' : 'falló.'))
+      }
       const enemyControlsMalicious = nextEnemyField.some(card => !card.faceDown && normalizeCardSearch(card.name).includes('malicioso'))
       const attackers = nextEnemyField.filter(card => card.position !== 'defense' && !card.faceDown && (!enemyControlsMalicious || normalizeCardSearch(card.name).includes('malicioso')) && !playerBackrow.some(c => isRevealingSwords(c) && !c.faceDown))
         .sort((a, b) => ascendedMageAttack(b) - ascendedMageAttack(a))
@@ -3363,6 +3407,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
           </section>
           {ascendedMagePicker && selectedFieldCard && isAscendedMage(selectedFieldCard) && !ascendedMageChoice && <div className="summon-overlay" onClick={event => { if (event.target === event.currentTarget) setAscendedMagePicker(false) }}><section className="deck-card-dialog fusion-dialog mage-effect-dialog" role="dialog" aria-modal="true" aria-label="Invocar monstruo con Maga Luminosa-Ascendida"><h2>ELIGE UN MONSTRUO PARA INVOCAR</h2><p>Desde tu Deck o Deck Extra. Solo Guerrero o Lanzador De Conjuros.</p><div className="deck-card-grid">{ascendedMageCandidates.map(card => <article className="deck-card-item" key={card.boardId}><CardView card={card} compact onClick={() => setFusionInspect(card)} /><p>{playerFusion.some(item => item.boardId === card.boardId) ? 'Deck Extra' : 'Deck'}</p><button type="button" onClick={() => summonByAscendedMage(card)}>INVOCAR</button></article>)}</div><button type="button" onClick={() => setAscendedMagePicker(false)}>ATRÁS</button></section></div>}
           {ascendedMageChoice && <div className="special-choice-overlay" role="dialog" aria-label="Posición de invocación especial"><div className="special-choice-panel"><strong>¡INVOCACIÓN ESPECIAL!</strong><div className="special-choice-card"><CardView card={ascendedMageChoice} fullSize disabled /></div><p>{ascendedMageChoice.name}</p><button onClick={() => confirmAscendedMageSummon('attack')}>ATAQUE</button><button onClick={() => confirmAscendedMageSummon('defense')}>DEFENSA</button><button onClick={() => setAscendedMageChoice(null)}>ATRÁS</button></div></div>}
+          {timeWizardChoice && <div className="summon-overlay"><section className="deck-card-dialog" role="dialog" aria-modal="true" aria-label="Mago del Tiempo"><h2>MAGO DEL TIEMPO</h2><p>Elige el resultado de la moneda.</p><button type="button" onClick={() => resolveTimeWizard(timeWizardChoice, 'cara')}>CARA</button><button type="button" onClick={() => resolveTimeWizard(timeWizardChoice, 'cruz')}>CRUZ</button><button type="button" onClick={() => setTimeWizardChoice(null)}>CANCELAR</button></section></div>}
           {selectedFieldCard && (
             <div className="card-lightbox" onClick={event => {
               if (event.target === event.currentTarget) {
@@ -3392,6 +3437,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
                     </>}
                     <p className="inspector-description-title"><b>{selectedFieldCard.cardType === 'fusion' ? 'Materiales' : 'Descripción / Efecto'}:</b></p>
                     <p className="inspector-description">{selectedFieldCard.effect}</p>
+                    {normalizeCardSearch(selectedFieldCard.name).replace(/\s/g, '') === 'magodeltiempo' && playerField.some(c => c.boardId === selectedFieldCard.boardId && !c.faceDown) && <button type="button" disabled={turn !== 'player' || phase !== 'Preparación' || timeWizardUsedTurn.current.player === totalTurnCount} onClick={() => { setTimeWizardChoice(selectedFieldCard); setSelectedFieldCard(null) }}>ACTIVAR EFECTO</button>}
                     {selectedFieldCard.name === 'Maga Oscura Superior' && playerField.some(c => c.boardId === selectedFieldCard.boardId) && !selectedFieldCard.faceDown && <button type="button" disabled={turn !== 'player' || phase !== 'Preparación' || !playerDeck.some(c => c.cardType === 'spell') || superiorMageDrawUsedTurn.current === playerTurnNumber} onClick={() => {
                       if (superiorMageDrawUsedTurn.current === playerTurnNumber) { setLog('Maga Oscura Superior solo puede activar este efecto una vez por turno.'); return }
                       const spell = playerDeck.find(c => c.cardType === 'spell')
