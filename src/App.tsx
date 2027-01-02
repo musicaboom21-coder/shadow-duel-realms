@@ -851,20 +851,21 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   ], [baseCards, customCards, cloudInventory])
   const isOwnedCard = (entry: { key: string; card: Card }) => ownedCardCount(entry.card, entry.key) > 0
   const availableCatalog = cardCatalog.filter(entry => !blockedCardKeys.includes(entry.key) && isOwnedCard(entry))
+  const countOwnedCards = (predicate: (card: Card) => boolean) => availableCatalog.reduce((total, entry) => total + (predicate(entry.card) ? ownedCardCount(entry.card, entry.key) : 0), 0)
   const libraryCardCounts = {
-    normal: availableCatalog.filter(({card}) => card.cardType === 'normal').length,
-    effect: availableCatalog.filter(({card}) => card.cardType === 'effect').length,
-    fusion: availableCatalog.filter(({card}) => card.cardType === 'fusion').length,
-    ritual: availableCatalog.filter(({card}) => card.cardType === 'ritual').length,
-    synchro: availableCatalog.filter(({card}) => card.cardType === 'synchro').length,
-    xyz: availableCatalog.filter(({card}) => card.cardType === 'xyz').length,
-    link: availableCatalog.filter(({card}) => card.cardType === 'link').length,
-    pendulum: availableCatalog.filter(({card}) => card.cardType === 'pendulum').length,
-    spell: availableCatalog.filter(({card}) => card.cardType === 'spell').length,
-    trap: availableCatalog.filter(({card}) => card.cardType === 'trap').length,
-    common: availableCatalog.filter(({card}) => !card.cardRarity || card.cardRarity === 'common').length,
-    silver: availableCatalog.filter(({card}) => card.cardRarity === 'silver').length,
-    gold: availableCatalog.filter(({card}) => card.cardRarity === 'gold').length,
+    normal: countOwnedCards(card => card.cardType === 'normal'),
+    effect: countOwnedCards(card => card.cardType === 'effect'),
+    fusion: countOwnedCards(card => card.cardType === 'fusion'),
+    ritual: countOwnedCards(card => card.cardType === 'ritual'),
+    synchro: countOwnedCards(card => card.cardType === 'synchro'),
+    xyz: countOwnedCards(card => card.cardType === 'xyz'),
+    link: countOwnedCards(card => card.cardType === 'link'),
+    pendulum: countOwnedCards(card => card.cardType === 'pendulum'),
+    spell: countOwnedCards(card => card.cardType === 'spell'),
+    trap: countOwnedCards(card => card.cardType === 'trap'),
+    common: countOwnedCards(card => !card.cardRarity || card.cardRarity === 'common'),
+    silver: countOwnedCards(card => card.cardRarity === 'silver'),
+    gold: countOwnedCards(card => card.cardRarity === 'gold'),
   }
   const visibleLibraryCards = libraryCardFilter
     ? availableCatalog.filter(({card}) => libraryCardFilter.kind === 'type'
