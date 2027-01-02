@@ -834,6 +834,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     gold: baseCards.filter(card => card.cardRarity === 'gold').length,
   }), [baseCards])
   const [baseCardFilter, setBaseCardFilter] = useState<{ kind: 'type' | 'rarity'; value: string } | null>(null)
+  const [libraryCardFilter, setLibraryCardFilter] = useState<{ kind: 'type' | 'rarity'; value: string } | null>(null)
   const visibleBaseCards = useMemo(() => baseCardFilter
     ? baseCards.filter(card => baseCardFilter.kind === 'type'
       ? card.cardType === baseCardFilter.value
@@ -850,6 +851,26 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   ], [baseCards, customCards, cloudInventory])
   const isOwnedCard = (entry: { key: string; card: Card }) => ownedCardCount(entry.card, entry.key) > 0
   const availableCatalog = cardCatalog.filter(entry => !blockedCardKeys.includes(entry.key) && isOwnedCard(entry))
+  const libraryCardCounts = {
+    normal: availableCatalog.filter(({card}) => card.cardType === 'normal').length,
+    effect: availableCatalog.filter(({card}) => card.cardType === 'effect').length,
+    fusion: availableCatalog.filter(({card}) => card.cardType === 'fusion').length,
+    ritual: availableCatalog.filter(({card}) => card.cardType === 'ritual').length,
+    synchro: availableCatalog.filter(({card}) => card.cardType === 'synchro').length,
+    xyz: availableCatalog.filter(({card}) => card.cardType === 'xyz').length,
+    link: availableCatalog.filter(({card}) => card.cardType === 'link').length,
+    pendulum: availableCatalog.filter(({card}) => card.cardType === 'pendulum').length,
+    spell: availableCatalog.filter(({card}) => card.cardType === 'spell').length,
+    trap: availableCatalog.filter(({card}) => card.cardType === 'trap').length,
+    common: availableCatalog.filter(({card}) => !card.cardRarity || card.cardRarity === 'common').length,
+    silver: availableCatalog.filter(({card}) => card.cardRarity === 'silver').length,
+    gold: availableCatalog.filter(({card}) => card.cardRarity === 'gold').length,
+  }
+  const visibleLibraryCards = libraryCardFilter
+    ? availableCatalog.filter(({card}) => libraryCardFilter.kind === 'type'
+      ? card.cardType === libraryCardFilter.value
+      : (card.cardRarity ?? 'common') === libraryCardFilter.value)
+    : availableCatalog
   const activeDeckEntries = activeDeckKeys.flatMap(key => { const entry = availableCatalog.find(item => item.key === key); return entry ? [entry] : [] })
   const activeDeckCards = activeDeckEntries.map(entry => entry.card)
   const creatureTypeOptions = [...new Set(cardCatalog.filter(({card}) => isMonsterType(card.cardType)).map(({card}) => card.race?.trim()).filter((value): value is string => !!value))].sort((a, b) => {
@@ -2711,6 +2732,20 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
               <option value="name">Nombre: A–Z</option><option value="attack">Ataque: mayor a menor</option><option value="defense">Defensa: mayor a menor</option>
             </select></label>
           </div>}
+          {libraryTab === 'collection' && <>
+            <div className="base-card-type-counts library-card-type-counts" aria-label="Filtrar cartas de la biblioteca por categoría o rareza">
+              {([
+                ['normal', 'Normal'], ['effect', 'Efecto'], ['fusion', 'Fusión'], ['ritual', 'Ritual'],
+                ['synchro', 'Sincronía'], ['xyz', 'Xyz'], ['link', 'Enlace'], ['pendulum', 'Péndulo'],
+                ['spell', 'Mágicas'], ['trap', 'Trampas'],
+              ] as const).map(([value, label]) => <button type="button" key={value} className={`base-card-filter ${libraryCardFilter?.kind === 'type' && libraryCardFilter.value === value ? 'active' : ''}`} aria-pressed={libraryCardFilter?.kind === 'type' && libraryCardFilter.value === value} onClick={() => setLibraryCardFilter(current => current?.kind === 'type' && current.value === value ? null : { kind: 'type', value })}>{label} <b>{libraryCardCounts[value]}</b></button>)}
+              <span className="base-card-rarity-label">Rareza:</span>
+              {([
+                ['common', 'Común'], ['silver', 'Plata'], ['gold', 'Oro'],
+              ] as const).map(([value, label]) => <button type="button" key={value} className={`base-card-filter rarity-filter rarity-${value} ${libraryCardFilter?.kind === 'rarity' && libraryCardFilter.value === value ? 'active' : ''}`} aria-pressed={libraryCardFilter?.kind === 'rarity' && libraryCardFilter.value === value} onClick={() => setLibraryCardFilter(current => current?.kind === 'rarity' && current.value === value ? null : { kind: 'rarity', value })}>{label} <b>{libraryCardCounts[value]}</b></button>)}
+            </div>
+            {libraryCardFilter && <p className="base-card-filter-status">Mostrando {visibleLibraryCards.length} cartas: {libraryCardFilter.kind === 'type' ? ({ normal: 'Normal', effect: 'Efecto', fusion: 'Fusión', ritual: 'Ritual', synchro: 'Sincronía', xyz: 'Xyz', link: 'Enlace', pendulum: 'Péndulo', spell: 'Mágicas', trap: 'Trampas' } as Record<string, string>)[libraryCardFilter.value] : ({ common: 'Común', silver: 'Plata', gold: 'Oro' } as Record<string, string>)[libraryCardFilter.value]} <button type="button" onClick={() => setLibraryCardFilter(null)}>Mostrar todas</button></p>}
+          </>}
           {libraryTab === 'collection' && <div className="card-search-filters library-collection-filters">
             <label>Tipo De Criatura
               <select value={cardSearchRace} onChange={e => setCardSearchRace(e.target.value)}>
@@ -2770,7 +2805,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
                   {adminAuthenticated && <p>Cartas recibidas del administrador o compradas por el jugador.</p>}
                   {availableCatalog.length === 0 ? <p className="empty-collection">No tienes cartas disponibles en tu biblioteca.</p> : (
                     <div className="deck-card-grid">
-                      {availableCatalog.filter(({key, card}) => {
+                      {visibleLibraryCards.filter(({key, card}) => {
                         const q = normalizeCardSearch(libraryFilter).replace(/\s/g, '')
                         const textMatches = !q || [card.name, card.cardCode || key].some(v => normalizeCardSearch(v).replace(/\s/g, '').includes(q))
                         const raceMatches = !cardSearchRace || normalizeCardSearch(card.race || '') === normalizeCardSearch(cardSearchRace)
