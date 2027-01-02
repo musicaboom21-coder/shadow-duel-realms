@@ -1975,7 +1975,13 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       setEnemyField(current => current.filter(card => card.boardId !== defender.boardId))
       setEnemyGraveyard(current => [...current, defender])
       if (defenderPosition === 'attack') setEnemyLp(value => Math.max(0, value - (attack - defense)))
-      setLog(`${attacker.name} destruyó a ${defender.name}.`)
+      else if (spiralPiercing) {
+        const damage = attack - defense
+        setEnemyLp(value => Math.max(0, value - damage))
+        setDirectAttack({ card: attacker, damage, id: Date.now(), direct: false })
+        if (isDragonChampion(attacker)) drawSpiralSpearCards('player')
+      }
+      setLog(spiralPiercing && defenderPosition === 'defense' ? attacker.name + ' destruyó a ' + defender.name + ' e infligió ' + (attack - defense) + ' puntos de daño de penetración.' : attacker.name + ' destruyó a ' + defender.name + '.')
     } else if (attack < defense && defenderPosition === 'attack') {
       triggerSuperiorMage([attacker])
       setPlayerField(current => current.filter(card => card.boardId !== attacker.boardId))
@@ -2148,6 +2154,12 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
         }
         setLog('El adversario activó Espadas de la Luz Reveladora.')
       }
+      const enemySpiral = nextEnemyHand.find(card => normalizeCardSearch(card.name) === 'golpe de lanza en espiral')
+      if (enemySpiral && !nextEnemyBackrow.some(card => normalizeCardSearch(card.name) === 'golpe de lanza en espiral' && !card.faceDown)) {
+        nextEnemyHand.splice(nextEnemyHand.findIndex(card => card.boardId === enemySpiral.boardId), 1)
+        nextEnemyBackrow.push({ ...enemySpiral, faceDown: false })
+        setLog('El adversario activó Golpe de Lanza en Espiral.')
+      }
       const backrowCard = nextEnemyHand.find(card => !isMonsterType(card.cardType))
       if (backrowCard && nextEnemyBackrow.length < 5) {
         nextEnemyBackrow.push({ ...backrowCard, faceDown: backrowCard.cardType === 'spell' && backrowCard.spellSubtype === 'field' ? false : true })
@@ -2180,7 +2192,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
         if (!best || best.score < 0) continue
         const defender = best.card
         const defense = defender.position === 'defense' ? effectiveDefense(defender) : ascendedMageAttack(defender)
-        const enemySpiralPiercing = hasSpiralSpearFor('enemy') && isSpiralSpearGaia(attacker) && defender.position === 'defense' && !defender.faceDown
+        const enemySpiralPiercing = nextEnemyBackrow.some(card => normalizeCardSearch(card.name) === 'golpe de lanza en espiral' && !card.faceDown) && isSpiralSpearGaia(attacker) && defender.position === 'defense' && !defender.faceDown
         const removeAttacker = () => {
           const i = nextEnemyField.findIndex(card => card.boardId === attacker.boardId)
           if (i >= 0) nextEnemyField.splice(i, 1)
@@ -2193,8 +2205,22 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
             const damage = ascendedMageAttack(attacker) - defense
             remainingPlayerLp = Math.max(0, remainingPlayerLp - damage)
             setDirectAttack({ card: attacker, damage, id: Date.now(), direct: false })
+          } else if (enemySpiralPiercing) {
+            const damage = ascendedMageAttack(attacker) - defense
+            remainingPlayerLp = Math.max(0, remainingPlayerLp - damage)
+            setDirectAttack({ card: attacker, damage, id: Date.now(), direct: false })
+            if (isDragonChampion(attacker)) {
+              const drawn = nextEnemyDeck.splice(0, 2)
+              if (drawn.length) {
+                const resultingHand = [...nextEnemyHand, ...drawn]
+                const discard = [...resultingHand].sort((a, b) => a.atk - b.atk || a.def - b.def)[0]
+                nextEnemyHand.splice(0, nextEnemyHand.length, ...resultingHand.filter(card => card.boardId !== discard.boardId))
+                nextEnemyGraveyard.push(discard)
+                setPotDrawAnimation({ side: 'enemy', cards: drawn })
+              }
+            }
           }
-          setLog(`${attacker.name} destruyó a ${defender.name}.`)
+          setLog(enemySpiralPiercing && defender.position === 'defense' ? attacker.name + ' destruyó a ' + defender.name + ' e infligió daño de penetración.' : attacker.name + ' destruyó a ' + defender.name + '.')
         } else if (defender.position !== 'defense') {
           if (ascendedMageAttack(attacker) === defense) {
             nextPlayerField.splice(best.index, 1)
