@@ -815,6 +815,18 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     ...CARD_POOL.map(card => savedCards.find(saved => saved.savedKey === `base:${card.id}`) ?? card).filter(card => card.destination !== 'library' && card.destination !== 'private'),
     ...savedCards.filter(card => card.savedKey.startsWith('base-created:') && card.destination !== 'library'),
   ], [savedCards])
+  const baseCardCounts = useMemo(() => ({
+    normal: baseCards.filter(card => card.cardType === 'normal').length,
+    effect: baseCards.filter(card => card.cardType === 'effect').length,
+    fusion: baseCards.filter(card => card.cardType === 'fusion').length,
+    ritual: baseCards.filter(card => card.cardType === 'ritual').length,
+    synchro: baseCards.filter(card => card.cardType === 'synchro').length,
+    xyz: baseCards.filter(card => card.cardType === 'xyz').length,
+    link: baseCards.filter(card => card.cardType === 'link').length,
+    pendulum: baseCards.filter(card => card.cardType === 'pendulum').length,
+    spell: baseCards.filter(card => card.cardType === 'spell').length,
+    trap: baseCards.filter(card => card.cardType === 'trap').length,
+  }), [baseCards])
   const customCards = savedCards.filter(card => !isRetiredCard(card) && card.destination !== 'private' && (card.savedKey !== 'base:10' && card.destination === 'library' || (!card.savedKey.startsWith('base:') && !card.savedKey.startsWith('base-created:'))))
   const cardCatalog = useMemo(() => [
     ...baseCards.map(card => ({ key: card.savedKey ?? `base:${card.id}`, card })),
@@ -2757,10 +2769,20 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
           </section>}
           {editorNotice && <p role="status">{editorNotice}</p>}
           <div className="inspect-layout"><div><section className="saved-cards">
-            <div className="saved-heading"><div><p className="eyebrow">ADMINISTRACIÓN</p><h3>Cartas base <span>{baseCards.length}</span></h3></div></div>
-            <p className="empty-collection">Consulta las cartas originales del juego.</p>
-            <div className="saved-grid">
-              {baseCards.map(card => {
+            <div className="saved-heading base-cards-heading"><div><p className="eyebrow">ADMINISTRACIÓN</p><h3>Cartas base <span>{baseCards.length}</span></h3></div><div className="base-card-type-counts" aria-label="Cantidad de cartas por categoría">
+              <span>Normal <b>{baseCardCounts.normal}</b></span>
+              <span>Efecto <b>{baseCardCounts.effect}</b></span>
+              <span>Fusión <b>{baseCardCounts.fusion}</b></span>
+              <span>Ritual <b>{baseCardCounts.ritual}</b></span>
+              <span>Sincronía <b>{baseCardCounts.synchro}</b></span>
+              <span>Xyz <b>{baseCardCounts.xyz}</b></span>
+              <span>Enlace <b>{baseCardCounts.link}</b></span>
+              <span>Péndulo <b>{baseCardCounts.pendulum}</b></span>
+              <span>Mágicas <b>{baseCardCounts.spell}</b></span>
+              <span>Trampas <b>{baseCardCounts.trap}</b></span>
+            </div></div>
+            <div className="saved-grid base-cards-grid">
+              {[...baseCards].reverse().map(card => {
                 const key = card.savedKey ?? `base:${card.id}`
                 const modified = key.startsWith('base:') && savedCards.some(saved => saved.savedKey === key)
                 return <article className="saved-card" key={key}>
