@@ -1308,7 +1308,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     if (isSlifer) {
       const weakened = enemyField.filter(monster => monster.position === 'attack' && !monster.faceDown).map(monster => ({ ...monster, atkModifier: (monster.atkModifier ?? 0) - 2000 }))
       const destroyed = weakened.filter(monster => monster.atk + (monster.atkModifier ?? 0) <= 0)
-      setEnemyField(current => current.map(monster => weakened.find(item => item.boardId === monster.boardId)).filter((monster): monster is DuelCard => !!monster && !destroyed.some(item => item.boardId === monster.boardId)))
+      setEnemyField(current => current.map(monster => weakened.find(item => item.boardId === monster.boardId) ?? monster).filter(monster => !destroyed.some(item => item.boardId === monster.boardId)))
       if (destroyed.length) setEnemyGraveyard(current => [...current, ...destroyed])
     }
     setPlayerHand(current => current.filter(item => item.boardId !== card.boardId))
@@ -1821,17 +1821,30 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       const power = (card: DuelCard) => Math.max(card.atk, card.def)
       const threat = (card: DuelCard) => card.faceDown ? 1500 : card.position === 'defense' ? effectiveDefense(card) : ascendedMageAttack(card)
       const strongest = Math.max(0, ...nextPlayerField.map(threat))
-      const candidates = nextEnemyHand.filter(card => isMonsterType(card.cardType) && card.cardType !== 'fusion')
+      const candidates = nextEnemyHand.filter(card => isMonsterType(card.cardType) && card.cardType !== 'fusion' && (normalizeCardSearch(card.name).replace(/\s/g, '') !== 'slifereldragondelcielo' || nextEnemyField.length >= 3))
       const summonScore = (card: DuelCard) => {
         const attack = card.atk > strongest ? card.atk + 1000 : card.atk
         const defense = card.def >= strongest ? card.def + 250 : card.def
         return Math.max(attack, defense) + power(card) * 0.05
       }
-      const summoned = !enemySummonedThisTurn && nextEnemyField.length < 5
+      const summoned = !enemySummonedThisTurn && (nextEnemyField.length < 5 || candidates.some(card => normalizeCardSearch(card.name).replace(/\s/g, '') === 'slifereldragondelcielo'))
         ? candidates.sort((a, b) => summonScore(b) - summonScore(a))[0] : undefined
       if (summoned) {
-        const defend = nextPlayerField.length > 0 && summoned.atk <= strongest && summoned.def > summoned.atk
-        nextEnemyField.push({ ...summoned, position: defend ? 'defense' : 'attack', faceDown: defend, fieldSlot: Array.from({ length: 5 }, (_, i) => i).find(i => !nextEnemyField.some(c => c.fieldSlot === i)) ?? 0 })
+        const isEnemySlifer = normalizeCardSearch(summoned.name).replace(/\s/g, '') === 'slifereldragondelcielo'
+        if (isEnemySlifer) {
+          const tributes = nextEnemyField.splice(0, 3)
+          nextEnemyGraveyard.push(...tributes)
+          for (let i = nextPlayerField.length - 1; i >= 0; i--) {
+            const monster = nextPlayerField[i]
+            if (monster.position === 'attack' && !monster.faceDown) {
+              const weakened = { ...monster, atkModifier: (monster.atkModifier ?? 0) - 2000 }
+              if (weakened.atk + (weakened.atkModifier ?? 0) <= 0) { nextPlayerField.splice(i, 1); nextPlayerGraveyard.push(weakened) }
+              else nextPlayerField[i] = weakened
+            }
+          }
+        }
+        const defend = !isEnemySlifer && nextPlayerField.length > 0 && summoned.atk <= strongest && summoned.def > summoned.atk
+        nextEnemyField.push({ ...summoned, position: isEnemySlifer ? 'attack' : defend ? 'defense' : 'attack', faceDown: defend, fieldSlot: Array.from({ length: 5 }, (_, i) => i).find(i => !nextEnemyField.some(c => c.fieldSlot === i)) ?? 0 })
         nextEnemyHand.splice(nextEnemyHand.findIndex(card => card.boardId === summoned.boardId), 1)
       }
 
