@@ -1321,9 +1321,10 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   const effectiveAttack = (card: DuelCard) => {
     const equipmentBonus = activeEquipments.filter(item => item.equippedTo === card.boardId).reduce((sum, item) => sum + (normalizeCardSearch(item.name).replace(/\s/g, '') === 'espadalegendaria' ? 300 : normalizeCardSearch(item.name).replace(/\s/g, '') === 'hojaderayos' ? 800 : 0), 0)
     const waterPenalty = card.element === 'Agua' && activeEquipments.some(item => normalizeCardSearch(item.name).replace(/\s/g, '') === 'hojaderayos') ? 500 : 0
-    return Math.max(0, card.atk + (card.atkModifier ?? 0) + (card.temporaryAtkBonus ?? 0) + equipmentBonus - waterPenalty)
+    const sliferBonus = normalizeCardSearch(card.name) === 'slifer el dragon del cielo' ? playerHand.length * 1000 : 0
+    return Math.max(0, card.atk + sliferBonus + (card.atkModifier ?? 0) + (card.temporaryAtkBonus ?? 0) + equipmentBonus - waterPenalty)
   }
-  const effectiveDefense = (card: DuelCard) => card.def + (card.defModifier ?? 0) + (activeEquipments.some(item => item.equippedTo === card.boardId && normalizeCardSearch(item.name).replace(/\s/g, '') === 'espadalegendaria') ? 300 : 0)
+  const effectiveDefense = (card: DuelCard) => card.def + (normalizeCardSearch(card.name) === 'slifer el dragon del cielo' ? playerHand.length * 1000 : 0) + (card.defModifier ?? 0) + (activeEquipments.some(item => item.equippedTo === card.boardId && normalizeCardSearch(item.name).replace(/\s/g, '') === 'espadalegendaria') ? 300 : 0)
   const arrangeBackrowSlots = (backrow: DuelCard[]) => {
     const slots: (DuelCard | null)[] = Array(5).fill(null)
     const unassigned: DuelCard[] = []
@@ -1481,6 +1482,19 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
 
   function activateResolvedSpell(card: DuelCard) {
     const name = normalizeCardSearch(card.name).replace(/\s/g, '')
+    if (name === 'eliminaciondeguerreros') {
+      const destroyedPlayer = playerField.filter(monster => normalizeCardSearch(monster.race || '') === 'guerrero')
+      const destroyedEnemy = enemyField.filter(monster => normalizeCardSearch(monster.race || '') === 'guerrero')
+      setPlayerField(current => current.filter(monster => normalizeCardSearch(monster.race || '') !== 'guerrero'))
+      setEnemyField(current => current.filter(monster => normalizeCardSearch(monster.race || '') !== 'guerrero'))
+      setPlayerGraveyard(current => [...current, ...destroyedPlayer])
+      setEnemyGraveyard(current => [...current, ...destroyedEnemy])
+      triggerSuperiorMage(destroyedPlayer)
+      setPlayerBackrow(current => current.filter(item => item.boardId !== card.boardId))
+      setPlayerGraveyard(current => [...current, card])
+      setLog('Eliminación de Guerreros destruyó todos los monstruos Guerrero en ambos campos.')
+      return
+    }
     if (name === 'olladelacodicia') { resolvePotOfGreed(card); return }
     if (name === 'medicinaroja') {
       setPlayerBackrow(current => current.filter(item => item.boardId !== card.boardId))
