@@ -3360,8 +3360,8 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
           </section>
           {ascendedMagePicker && selectedFieldCard && isAscendedMage(selectedFieldCard) && !ascendedMageChoice && <div className="summon-overlay" onClick={event => { if (event.target === event.currentTarget) setAscendedMagePicker(false) }}><section className="deck-card-dialog fusion-dialog mage-effect-dialog" role="dialog" aria-modal="true" aria-label="Invocar monstruo con Maga Luminosa-Ascendida"><h2>ELIGE UN MONSTRUO PARA INVOCAR</h2><p>Desde tu Deck o Deck Extra. Solo Guerrero o Lanzador De Conjuros.</p><div className="deck-card-grid">{ascendedMageCandidates.map(card => <article className="deck-card-item" key={card.boardId}><CardView card={card} compact onClick={() => setFusionInspect(card)} /><p>{playerFusion.some(item => item.boardId === card.boardId) ? 'Deck Extra' : 'Deck'}</p><button type="button" onClick={() => summonByAscendedMage(card)}>INVOCAR</button></article>)}</div><button type="button" onClick={() => setAscendedMagePicker(false)}>ATRÁS</button></section></div>}
           {ascendedMageChoice && <div className="special-choice-overlay" role="dialog" aria-label="Posición de invocación especial"><div className="special-choice-panel"><strong>¡INVOCACIÓN ESPECIAL!</strong><div className="special-choice-card"><CardView card={ascendedMageChoice} fullSize disabled /></div><p>{ascendedMageChoice.name}</p><button onClick={() => confirmAscendedMageSummon('attack')}>ATAQUE</button><button onClick={() => confirmAscendedMageSummon('defense')}>DEFENSA</button><button onClick={() => setAscendedMageChoice(null)}>ATRÁS</button></div></div>}
-          {selectedHandCard && screen === 'duel' && (
-            <div className=ick={event => {
+          {selectedFieldCard && (
+            <div className="card-lightbox" onClick={event => {
               if (event.target === event.currentTarget) setSelectedFieldCard(null)
             }}>
               <section className="field-card-dialog" role="dialog" aria-modal="true" aria-labelledby="field-card-title">
