@@ -2849,3 +2849,18 @@ button.card.original-card { position: relative; }
 .time-choice-emblem { margin:12px auto; width:90px; height:90px; display:grid; place-items:center; border:4px double #f6d77b; border-radius:50%; color:#ffe9a2; font-size:56px; background:radial-gradient(circle,#694c91,#17172e); box-shadow:0 0 28px #c697ff; animation:timeCoinReveal .6s ease-out; }
 .time-choice-options { display:flex; gap:16px; justify-content:center; }
 .time-choice-options button { min-width:105px; border:1px solid #e3ba6c; box-shadow:0 0 12px #a8793d; }
+
+
+/* Cementerio: encabezado arriba, cartas centradas y dimensiones originales. */
+.graveyard-dialog { width:min(1100px,96%); max-height:90vh; display:flex; flex-direction:column; align-items:stretch; gap:14px; overflow:hidden; }
+.graveyard-dialog h2 { width:100%; margin:0; text-align:center; flex:none; }
+.graveyard-dialog .deck-card-grid { width:100%; max-height:68vh; grid-template-columns:repeat(auto-fill,minmax(126px,1fr)); justify-items:center; align-content:start; overflow:auto; }
+.graveyard-dialog .deck-card-item { width:100%; box-sizing:border-box; }
+.graveyard-dialog .deck-card-item>.card { width:min(100%,118px); }
+.graveyard-dialog>button { align-self:center; flex:none; }
+
+/* Reflejo animado completo alrededor de los monstruos con efecto disponible. */
+button.card.effect-ready-glow { position:relative; isolation:isolate; outline:2px solid rgba(196,246,255,.92); outline-offset:2px; animation:effect-ready-pulse 1.8s ease-in-out infinite; }
+button.card.effect-ready-glow::after { content:""; position:absolute; inset:-5px; z-index:4; border:2px solid rgba(225,250,255,.95); border-radius:inherit; pointer-events:none; box-shadow:0 0 5px 2px rgba(150,229,255,.95),0 0 14px 5px rgba(77,190,255,.72),inset 0 0 7px rgba(218,250,255,.55); animation:effect-ready-edge 1.8s ease-in-out infinite; }
+@keyframes effect-ready-pulse { 0%,100% { outline-color:rgba(150,224,255,.68); } 50% { outline-color:rgba(255,255,255,1); } }
+@keyframes effect-ready-edge { 0%,100% { opacity:.68; filter:brightness(.9); } 50% { opacity:1; filter:brightness(1.45); } }

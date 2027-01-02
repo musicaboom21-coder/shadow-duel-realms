@@ -343,7 +343,7 @@ function OriginalCardArtwork({ src, atk, def, active }: { src: string; atk: numb
 
 let openCardPreview: ((card: Card) => void) | null = null
 
-function CardView({ card, onClick, compact = false, fullSize = false, faceDown = false, disabled = false, liveStats = false, liveAtk, liveDef }: { card: DuelCard | Card; onClick?: () => void; compact?: boolean; fullSize?: boolean; faceDown?: boolean; disabled?: boolean; liveStats?: boolean; liveAtk?: number; liveDef?: number }) {
+function CardView({ card, onClick, compact = false, fullSize = false, faceDown = false, disabled = false, liveStats = false, liveAtk, liveDef, effectReady = false }: { card: DuelCard | Card; onClick?: () => void; compact?: boolean; fullSize?: boolean; faceDown?: boolean; disabled?: boolean; liveStats?: boolean; liveAtk?: number; liveDef?: number; effectReady?: boolean }) {
   const previewClick = onClick ?? (() => openCardPreview?.(card))
   const interactionDisabled = disabled && !previewClick
   if (faceDown) {
@@ -355,7 +355,7 @@ function CardView({ card, onClick, compact = false, fullSize = false, faceDown =
     const shownAtk = liveAtk ?? card.atk
     const shownDef = liveDef ?? card.def
     const replacePrintedStats = liveStats && isMonsterType(card.cardType) && (shownAtk !== card.atk || shownDef !== card.def)
-    return <button className={`card original-card ${card.cardRarity ? `card-rarity-${card.cardRarity}` : ''} ${compact ? 'compact' : ''} ${fullSize ? 'full-size' : ''}`} style={{ padding: 0, overflow: 'visible', background: 'transparent', border: 0 }} disabled={interactionDisabled} onClick={previewClick} type="button" aria-label={card.name}>
+    return <button className={`card original-card ${card.cardRarity ? `card-rarity-${card.cardRarity}` : ''} ${compact ? 'compact' : ''} ${fullSize ? 'full-size' : ''} ${effectReady ? 'effect-ready-glow' : ''}`} style={{ padding: 0, overflow: 'visible', background: 'transparent', border: 0 }} disabled={interactionDisabled} onClick={previewClick} type="button" aria-label={card.name}>
       <OriginalCardArtwork src={imageSrc} atk={shownAtk} def={shownDef} active={replacePrintedStats} />
     </button>
   }
@@ -374,7 +374,7 @@ function CardView({ card, onClick, compact = false, fullSize = false, faceDown =
       : CARD_TYPE_LABELS[card.cardType]
 
   return (
-    <button className={`card card-${card.cardType} ${card.cardRarity ? `card-rarity-${card.cardRarity}` : ''} ${card.name.toLocaleLowerCase().includes('obelisk') ? 'card-divine-god' : ''} ${card.cardType === 'spell' ? `spell-${spellSubtype}` : ''} ${card.cardType === 'trap' ? `trap-${trapSubtype}` : ''} ${compact ? 'compact' : ''} ${fullSize ? 'full-size' : ''} element-${card.element.toLowerCase()}`} disabled={interactionDisabled} onClick={previewClick} type="button">
+    <button className={`card card-${card.cardType} ${card.cardRarity ? `card-rarity-${card.cardRarity}` : ''} ${card.name.toLocaleLowerCase().includes('obelisk') ? 'card-divine-god' : ''} ${card.cardType === 'spell' ? `spell-${spellSubtype}` : ''} ${card.cardType === 'trap' ? `trap-${trapSubtype}` : ''} ${compact ? 'compact' : ''} ${fullSize ? 'full-size' : ''} ${effectReady ? 'effect-ready-glow' : ''} element-${card.element.toLowerCase()}`} disabled={interactionDisabled} onClick={previewClick} type="button">
       <span className="card-heading">
         <span className="card-name">{card.name}</span>
         {isMonster && <span className="card-element" aria-label={card.element} title={card.element}>{elementSymbols[card.element]}</span>}
@@ -760,7 +760,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   const [timeWizardChoice, setTimeWizardChoice] = useState<DuelCard | null>(null)
   const [timeCinema, setTimeCinema] = useState<{ guess: 'cara' | 'cruz'; result: 'cara' | 'cruz'; success: boolean; targets: DuelCard[]; side: 'player' | 'enemy'; stage: number } | null>(null)
   const [graveView, setGraveView] = useState<'player' | 'enemy' | null>(null)
-  const [graveInspect, setGraveInspect] = useState<DuelCard | null>(null)
+  const [gravePreview, setGravePreview] = useState(false)
   const [enemyCinematics, setEnemyCinematics] = useState<DuelCard[]>([])
   const superiorMageDrawUsedTurn = useRef(-1)
   const [totalTurnCount, setTotalTurnCount] = useState(1)
@@ -1385,7 +1385,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     setPlayerTurnNumber(1)
     timeWizardUsedTurn.current = { player: -1, enemy: -1 }
     setTimeWizardChoice(null)
-    setTimeCinema(null); setGraveView(null); setGraveInspect(null); setEnemyCinematics([])
+    setTimeCinema(null); setGraveView(null); setGravePreview(false); setEnemyCinematics([])
     superiorMageDrawUsedTurn.current = -1
     setTotalTurnCount(1)
     const rivalCards = overrides[missions[index].id]?.deck
@@ -1671,6 +1671,27 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     } else if (card.cardType !== 'trap') return false
     if (card.cardType === 'spell' && card.faceDown && (card.positionTurn ?? playerTurnNumber) >= playerTurnNumber) return false
     return true
+  }
+  function canActivateMonsterEffect(card: DuelCard, side: 'player' | 'enemy'): boolean {
+    if (!isMonsterType(card.cardType) || card.faceDown) return false
+    const name = normalizeCardSearch(card.name).replace(/\\s/g, '')
+    if (name === 'magodeltiempo') {
+      const onField = (side === 'player' ? playerField : enemyField).some(item => item.boardId === card.boardId && !item.faceDown)
+      return onField && turn === side && (side === 'player' ? phase === 'Preparación' : true)
+        && timeWizardUsedTurn.current[side] !== totalTurnCount
+    }
+    if (name === 'magaoscurasuperior') {
+      return side === 'player' && playerField.some(item => item.boardId === card.boardId && !item.faceDown)
+        && turn === 'player' && phase === 'Preparación'
+        && playerDeck.some(item => item.cardType === 'spell')
+        && superiorMageDrawUsedTurn.current !== playerTurnNumber
+    }
+    if (name === 'magaluminosaascendida') {
+      return side === 'player' && playerField.some(item => item.boardId === card.boardId && !item.faceDown)
+        && turn === 'player' && phase === 'Preparación'
+        && playerField.length < 5 && ascendedMageCandidates.length > 0
+    }
+    return false
   }
   const selectedFusionMaterials = fusionCandidates.filter(c => fusionMaterials.includes(c.boardId))
   const fusionMaterialsValid = !!fusionTarget && isValidFusionMaterialSet(fusionTarget, selectedFusionMaterials)
@@ -3324,7 +3345,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
                 const card = enemyField.find(item => (item.fieldSlot ?? enemyField.indexOf(item)) === index)
                 return <div className={`board-slot ${card?.position === 'defense' ? 'defense-slot' : ''} ${card ? 'filled' : ''}`} key={index}>
                   <SlotFx card={card} graveyard={enemyGraveyard} />
-                  {card && <CardView key={card.boardId} card={card} liveAtk={ascendedMageAttack(card)} liveDef={effectiveDefense(card)} compact liveStats faceDown={card.faceDown} onClick={attackTargeting ? () => selectAttackTarget(card) : card.faceDown ? undefined : () => setSelectedFieldCard(card)} />}
+                  {card && <CardView key={card.boardId} card={card} liveAtk={ascendedMageAttack(card)} liveDef={effectiveDefense(card)} compact liveStats faceDown={card.faceDown} effectReady={canActivateMonsterEffect(card, 'enemy')} onClick={attackTargeting ? () => selectAttackTarget(card) : card.faceDown ? undefined : () => setSelectedFieldCard(card)} />}
 
                   {card && raigekiStrike && raigekiTargets.current.includes(card.boardId) && <div className="raigeki-strike" aria-hidden="true">
                     <svg className="raigeki-main-bolt" viewBox="0 0 100 160" preserveAspectRatio="none"><path className="raigeki-bolt" d="M58 -35 L30 40 L52 40 L29 100 L48 91 L39 145 L79 69 L57 74 L75 19 L54 24 L76 -35 Z"/><path className="raigeki-bolt-secondary" d="M8 -15 L35 45 L19 48 L52 111 L40 72 L61 75 L38 15 L52 20 L29 -20Z"/><path className="raigeki-bolt-secondary third" d="M91 -20 L65 39 L82 43 L55 105 L69 70 L48 75 L72 14 L57 18 L81 -25Z"/><path className="raigeki-branch" d="M48 35 L15 58 L30 61 L4 91"/><path className="raigeki-branch" d="M57 48 L88 70 L72 75 L98 105"/><path className="raigeki-branch" d="M42 82 L18 105 L34 108 L20 135"/><path className="raigeki-branch" d="M62 90 L83 112 L69 116 L84 143"/></svg>
@@ -3344,7 +3365,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
                   if (card?.faceDown) setFaceDownPreview(card)
                 }}>
                   <SlotFx card={card} graveyard={playerGraveyard} />
-                  {card && <CardView key={card.boardId} card={card} liveAtk={ascendedMageAttack(card)} liveDef={effectiveDefense(card)} compact liveStats faceDown={card.faceDown} onClick={() => card.faceDown ? setFaceDownPreview(card) : setSelectedFieldCard(card)} />}
+                  {card && <CardView key={card.boardId} card={card} liveAtk={ascendedMageAttack(card)} liveDef={effectiveDefense(card)} compact liveStats faceDown={card.faceDown} effectReady={canActivateMonsterEffect(card, 'player')} onClick={() => card.faceDown ? setFaceDownPreview(card) : setSelectedFieldCard(card)} />}
                 </div>
               })}
             </div>
@@ -3438,23 +3459,24 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
           </section>
           {ascendedMagePicker && selectedFieldCard && isAscendedMage(selectedFieldCard) && !ascendedMageChoice && <div className="summon-overlay" onClick={event => { if (event.target === event.currentTarget) setAscendedMagePicker(false) }}><section className="deck-card-dialog fusion-dialog mage-effect-dialog" role="dialog" aria-modal="true" aria-label="Invocar monstruo con Maga Luminosa-Ascendida"><h2>ELIGE UN MONSTRUO PARA INVOCAR</h2><p>Desde tu Deck o Deck Extra. Solo Guerrero o Lanzador De Conjuros.</p><div className="deck-card-grid">{ascendedMageCandidates.map(card => <article className="deck-card-item" key={card.boardId}><CardView card={card} compact onClick={() => setFusionInspect(card)} /><p>{playerFusion.some(item => item.boardId === card.boardId) ? 'Deck Extra' : 'Deck'}</p><button type="button" onClick={() => summonByAscendedMage(card)}>INVOCAR</button></article>)}</div><button type="button" onClick={() => setAscendedMagePicker(false)}>ATRÁS</button></section></div>}
           {ascendedMageChoice && <div className="special-choice-overlay" role="dialog" aria-label="Posición de invocación especial"><div className="special-choice-panel"><strong>¡INVOCACIÓN ESPECIAL!</strong><div className="special-choice-card"><CardView card={ascendedMageChoice} fullSize disabled /></div><p>{ascendedMageChoice.name}</p><button onClick={() => confirmAscendedMageSummon('attack')}>ATAQUE</button><button onClick={() => confirmAscendedMageSummon('defense')}>DEFENSA</button><button onClick={() => setAscendedMageChoice(null)}>ATRÁS</button></div></div>}
-          {graveView && <div className="summon-overlay" onClick={e => { if (e.target === e.currentTarget) { setGraveView(null); setGraveInspect(null) } }}><section className="deck-card-dialog" role="dialog" aria-modal="true" aria-label="Cementerio"><h2>CEMENTERIO · {graveView === 'player' ? 'TUYO' : 'OPONENTE'}</h2>
+          {graveView && <div className="summon-overlay" onClick={e => { if (e.target === e.currentTarget) { setGraveView(null); setGravePreview(false); setSelectedFieldCard(null) } }}><section className="deck-card-dialog graveyard-dialog" role="dialog" aria-modal="true" aria-label="Cementerio"><h2>CEMENTERIO · {graveView === 'player' ? 'TUYO' : 'OPONENTE'}</h2>
             {(graveView === 'player' ? playerGraveyard : enemyGraveyard).length === 0 && <p>Vacío</p>}
-            <div className="deck-card-grid">{(graveView === 'player' ? playerGraveyard : enemyGraveyard).map(card => <article className="deck-card-item" key={card.boardId}><CardView card={card} compact onClick={() => setGraveInspect(card)} /></article>)}</div>
-            <button type="button" onClick={() => { setGraveView(null); setGraveInspect(null) }}>CERRAR</button></section></div>}
-          {graveInspect && <div className="fusion-preview-overlay" onClick={() => setGraveInspect(null)} role="dialog" aria-modal="true" aria-label="Carta del cementerio"><div className="fusion-preview-card"><CardView card={graveInspect} fullSize onClick={() => setGraveInspect(null)} /></div></div>}
+            <div className="deck-card-grid">{(graveView === 'player' ? playerGraveyard : enemyGraveyard).map(card => <article className="deck-card-item" key={card.boardId}><CardView card={card} compact onClick={() => { setGravePreview(true); setSelectedFieldCard(card) }} /></article>)}</div>
+            <button type="button" onClick={() => { setGraveView(null); setGravePreview(false); setSelectedFieldCard(null) }}>CERRAR</button></section></div>}
           {timeWizardChoice && <div className="summon-overlay"><section className="deck-card-dialog" role="dialog" aria-modal="true" aria-label="Mago del Tiempo"><h2>MAGO DEL TIEMPO</h2><div className="time-choice-emblem" aria-hidden="true">◷</div><p>Elige el resultado de la moneda.</p><div className="time-choice-options"><button type="button" onClick={() => resolveTimeWizard(timeWizardChoice, 'cara')}>☀ CARA</button><button type="button" onClick={() => resolveTimeWizard(timeWizardChoice, 'cruz')}>☾ CRUZ</button></div><button type="button" onClick={() => setTimeWizardChoice(null)}>CANCELAR</button></section></div>}
           {selectedFieldCard && (
             <div className="card-lightbox" onClick={event => {
               if (event.target === event.currentTarget) {
+                if (gravePreview) { setSelectedFieldCard(null); setGravePreview(false); return }
                 setPendingCardAction(current => current?.source === 'hand' && current.card.boardId === selectedFieldCard.boardId ? null : current)
                 setSelectedFieldCard(null)
               }
             }}>
               <section className="field-card-dialog" role="dialog" aria-modal="true" aria-labelledby="field-card-title">
                 <div className="card-lightbox-heading">
-                  <div><p className="eyebrow">CARTA EN EL CAMPO</p><h2 id="field-card-title">{selectedFieldCard.name}</h2></div>
+                  <div><p className="eyebrow">{gravePreview ? 'CARTA DEL CEMENTERIO' : 'CARTA EN EL CAMPO'}</p><h2 id="field-card-title">{selectedFieldCard.name}</h2></div>
                   <button type="button" className="card-lightbox-close" onClick={() => {
+                    if (gravePreview) { setGravePreview(false); setSelectedFieldCard(null); return }
                     setPendingCardAction(current => current?.source === 'hand' && current.card.boardId === selectedFieldCard.boardId ? null : current)
                     setSelectedFieldCard(null)
                   }} aria-label="Cerrar carta ampliada">×</button>
@@ -3473,8 +3495,8 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
                     </>}
                     <p className="inspector-description-title"><b>{selectedFieldCard.cardType === 'fusion' ? 'Materiales' : 'Descripción / Efecto'}:</b></p>
                     <p className="inspector-description">{selectedFieldCard.effect}</p>
-                    {normalizeCardSearch(selectedFieldCard.name).replace(/\s/g, '') === 'magodeltiempo' && playerField.some(c => c.boardId === selectedFieldCard.boardId && !c.faceDown) && <button type="button" disabled={turn !== 'player' || phase !== 'Preparación' || timeWizardUsedTurn.current.player === totalTurnCount} onClick={() => { setTimeWizardChoice(selectedFieldCard); setSelectedFieldCard(null) }}>ACTIVAR EFECTO</button>}
-                    {selectedFieldCard.name === 'Maga Oscura Superior' && playerField.some(c => c.boardId === selectedFieldCard.boardId) && !selectedFieldCard.faceDown && <button type="button" disabled={turn !== 'player' || phase !== 'Preparación' || !playerDeck.some(c => c.cardType === 'spell') || superiorMageDrawUsedTurn.current === playerTurnNumber} onClick={() => {
+                    {!gravePreview && normalizeCardSearch(selectedFieldCard.name).replace(/\s/g, '') === 'magodeltiempo' && playerField.some(c => c.boardId === selectedFieldCard.boardId && !c.faceDown) && <button type="button" disabled={turn !== 'player' || phase !== 'Preparación' || timeWizardUsedTurn.current.player === totalTurnCount} onClick={() => { setTimeWizardChoice(selectedFieldCard); setSelectedFieldCard(null) }}>ACTIVAR EFECTO</button>}
+                    {!gravePreview && selectedFieldCard.name === 'Maga Oscura Superior' && playerField.some(c => c.boardId === selectedFieldCard.boardId) && !selectedFieldCard.faceDown && <button type="button" disabled={turn !== 'player' || phase !== 'Preparación' || !playerDeck.some(c => c.cardType === 'spell') || superiorMageDrawUsedTurn.current === playerTurnNumber} onClick={() => {
                       if (superiorMageDrawUsedTurn.current === playerTurnNumber) { setLog('Maga Oscura Superior solo puede activar este efecto una vez por turno.'); return }
                       const spell = playerDeck.find(c => c.cardType === 'spell')
                       if (!spell) return
@@ -3488,11 +3510,11 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
                         setLog(source.name + ' robó ' + spell.name + ' del Deck. No puede volver a activar este efecto hasta tu próximo turno.')
                       })
                     }}>ACTIVAR EFECTO</button>}
-                    {isAscendedMage(selectedFieldCard) && <button type="button" disabled={turn !== 'player' || phase !== 'Preparación' || playerField.length >= 5 || ascendedMageCandidates.length === 0} onClick={() => setAscendedMagePicker(true)}>ACTIVAR EFECTO</button>}
+                    {!gravePreview && isAscendedMage(selectedFieldCard) && <button type="button" disabled={turn !== 'player' || phase !== 'Preparación' || playerField.length >= 5 || ascendedMageCandidates.length === 0} onClick={() => setAscendedMagePicker(true)}>ACTIVAR EFECTO</button>}
                     {selectedFieldCard.cardCode && <p><b>Código impreso en la imagen:</b> {selectedFieldCard.cardCode}</p>}
                     <p className="inspector-serial"><b>Serial:</b> {selectedFieldCard.serial || 'Sin registrar'}</p>
                     <p><b>Edición:</b> {selectedFieldCard.edition || 'Sin registrar'}</p>
-                    {pendingCardAction?.source === 'hand' && pendingCardAction.card.boardId === selectedFieldCard.boardId && <div className="card-action-buttons">
+                    {!gravePreview && pendingCardAction?.source === 'hand' && pendingCardAction.card.boardId === selectedFieldCard.boardId && <div className="card-action-buttons">
                       {pendingCardAction.actions.map(action => <button key={action} type="button" onClick={() => {
                         resolvePendingCardAction(action)
                         setSelectedFieldCard(null)
@@ -3502,7 +3524,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
                     </div>}
                   </aside>
                 </div>
-                {playerField.some(card => card.boardId === selectedFieldCard.boardId)
+                {!gravePreview && playerField.some(card => card.boardId === selectedFieldCard.boardId)
                   && turn === 'player' && phase === 'Preparación'
                   && (selectedFieldCard.positionTurn ?? 0) < playerTurnNumber
                   && !selectedFieldCard.positionLocked
