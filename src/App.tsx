@@ -69,7 +69,7 @@ type Card = {
   destination?: 'base' | 'library' | 'private'
 }
 
-type DuelCard = Card & { boardId: number; position?: 'attack' | 'defense'; faceDown?: boolean; positionTurn?: number; turnsRemaining?: number; atkModifier?: number; defModifier?: number; temporaryAtkBonus?: number; equippedTo?: number; fieldSlot?: number }
+type DuelCard = Card & { boardId: number; position?: 'attack' | 'defense'; faceDown?: boolean; positionTurn?: number; turnsRemaining?: number; atkModifier?: number; defModifier?: number; temporaryAtkBonus?: number; equippedTo?: number; fieldSlot?: number; specialSummoned?: boolean; positionLocked?: boolean }
 type SavedCard = Card & { savedKey: string }
 type CardAction = 'attack' | 'defense' | 'activate' | 'set'
 
@@ -1210,6 +1210,14 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       return
     }
     if (card.cardType === 'fusion') { setLog('Un monstruo de fusión solo puede invocarse mediante un efecto.'); return }
+    const normalizedName = normalizeCardSearch(card.name).replace(/\s/g, '')
+    if (normalizedName === 'maliciosodragonblancodeojosazules') { setLog('Malicioso Dragón Blanco no puede Invocarse de Modo Normal ni Colocarse. Su efecto requiere desterrar Dragón Blanco de Ojos Azules desde tu Deck.'); return }
+    if (normalizedName === 'slifereldragondelcielo') {
+      if (playerField.length < 3) { setLog('Slifer requiere Sacrificar 3 monstruos para su Invocación Normal.'); return }
+      if (summonedThisTurn) { setLog('Ya invocaste un monstruo este turno.'); return }
+      setPendingCardAction({ card, actions: ['attack'], source: 'hand' })
+      return
+    }
     if (summonedThisTurn) {
       setLog('Ya invocaste un monstruo este turno.')
       return
@@ -1288,9 +1296,21 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
 
   function completeSummon(position: 'attack' | 'defense') {
     const pending = pendingCardAction?.card
-    if (!pending || pending.cardType === 'fusion' || !isMonsterType(pending.cardType) || turn !== 'player' || phase !== 'Preparación' || summonedThisTurn || playerField.length >= 5) return
-    const card = { ...pending, position, faceDown: position === 'defense', positionTurn: playerTurnNumber, fieldSlot: Array.from({ length: 5 }, (_, i) => i).find(i => !playerField.some(c => c.fieldSlot === i)) ?? 0 }
-    setPlayerField(current => [...current, card])
+    const isSlifer = !!pending && normalizeCardSearch(pending.name).replace(/\s/g, '') === 'slifereldragondelcielo'
+    if (!pending || pending.cardType === 'fusion' || !isMonsterType(pending.cardType) || turn !== 'player' || phase !== 'Preparación' || summonedThisTurn || (playerField.length >= 5 && !isSlifer)) return
+    if (normalizeCardSearch(pending.name).replace(/\s/g, '') === 'maliciosodragonblancodeojosazules') { setLog('Malicioso Dragón Blanco no puede ser Invocado de Modo Normal ni Colocado.'); return }
+    if (isSlifer && (position !== 'attack' || playerField.length < 3)) { setLog('Slifer requiere 3 Sacrificios y debe ser Invocado en posición de Ataque.'); return }
+    const tributes = isSlifer ? playerField.slice(0, 3) : []
+    const remainingField = playerField.filter(monster => !tributes.some(tribute => tribute.boardId === monster.boardId))
+    const card = { ...pending, position, faceDown: position === 'defense', positionTurn: playerTurnNumber, fieldSlot: Array.from({ length: 5 }, (_, i) => i).find(i => !remainingField.some(c => c.fieldSlot === i)) ?? 0 }
+    setPlayerField(current => [...current.filter(monster => !tributes.some(tribute => tribute.boardId === monster.boardId)), card])
+    if (tributes.length) setPlayerGraveyard(current => [...current, ...tributes])
+    if (isSlifer) {
+      const weakened = enemyField.filter(monster => monster.position === 'attack' && !monster.faceDown).map(monster => ({ ...monster, atkModifier: (monster.atkModifier ?? 0) - 2000 }))
+      const destroyed = weakened.filter(monster => monster.atk + (monster.atkModifier ?? 0) <= 0)
+      setEnemyField(current => current.map(monster => weakened.find(item => item.boardId === monster.boardId)).filter((monster): monster is DuelCard => !!monster && !destroyed.some(item => item.boardId === monster.boardId)))
+      if (destroyed.length) setEnemyGraveyard(current => [...current, ...destroyed])
+    }
     setPlayerHand(current => current.filter(item => item.boardId !== card.boardId))
     setSummonedThisTurn(true)
     setPendingCardAction(null)
@@ -1321,10 +1341,11 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   const effectiveAttack = (card: DuelCard) => {
     const equipmentBonus = activeEquipments.filter(item => item.equippedTo === card.boardId).reduce((sum, item) => sum + (normalizeCardSearch(item.name).replace(/\s/g, '') === 'espadalegendaria' ? 300 : normalizeCardSearch(item.name).replace(/\s/g, '') === 'hojaderayos' ? 800 : 0), 0)
     const waterPenalty = card.element === 'Agua' && activeEquipments.some(item => normalizeCardSearch(item.name).replace(/\s/g, '') === 'hojaderayos') ? 500 : 0
-    const sliferBonus = normalizeCardSearch(card.name) === 'slifer el dragon del cielo' ? playerHand.length * 1000 : 0
+    const sliferHandCount = playerField.some(monster => monster.boardId === card.boardId) ? playerHand.length : enemyHand.length
+    const sliferBonus = normalizeCardSearch(card.name) === 'slifer el dragon del cielo' ? sliferHandCount * 1000 : 0
     return Math.max(0, card.atk + sliferBonus + (card.atkModifier ?? 0) + (card.temporaryAtkBonus ?? 0) + equipmentBonus - waterPenalty)
   }
-  const effectiveDefense = (card: DuelCard) => card.def + (normalizeCardSearch(card.name) === 'slifer el dragon del cielo' ? playerHand.length * 1000 : 0) + (card.defModifier ?? 0) + (activeEquipments.some(item => item.equippedTo === card.boardId && normalizeCardSearch(item.name).replace(/\s/g, '') === 'espadalegendaria') ? 300 : 0)
+  const effectiveDefense = (card: DuelCard) => card.def + (normalizeCardSearch(card.name) === 'slifer el dragon del cielo' ? (playerField.some(monster => monster.boardId === card.boardId) ? playerHand.length : enemyHand.length) * 1000 : 0) + (card.defModifier ?? 0) + (activeEquipments.some(item => item.equippedTo === card.boardId && normalizeCardSearch(item.name).replace(/\s/g, '') === 'espadalegendaria') ? 300 : 0)
   const arrangeBackrowSlots = (backrow: DuelCard[]) => {
     const slots: (DuelCard | null)[] = Array(5).fill(null)
     const unassigned: DuelCard[] = []
@@ -1451,6 +1472,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   }, [fusionAnimation])
 
   const isRevealingSwords = (card: Card) => card.cardType === 'spell' && normalizeCardSearch(card.name).replace(/\s/g, '') === 'espadasdelaluzreveladora'
+  const isDragonCaptureJar = (card: Card) => normalizeCardSearch(card.name).replace(/\s/g, '') === 'jarradecapturadedragones'
   function activateSwords(card: DuelCard) {
     setPlayerBackrow(current => [...current.filter(c => c.boardId !== card.boardId), { ...card, faceDown: false, turnsRemaining: 3 }])
     if (enemyField.some(c => c.faceDown)) setEnemyField(current => current.map(c => ({ ...c, faceDown: false })))
@@ -1496,7 +1518,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       return
     }
     if (name === 'exorcismo') {
-      const targets = [...playerBackrow, ...enemyBackrow]
+      const targets = [...playerBackrow, ...enemyBackrow].filter(item => (!item.faceDown && item.cardType === 'spell') || item.faceDown)
       if (!targets.length) {
         setPlayerBackrow(current => current.filter(item => item.boardId !== card.boardId))
         setPlayerGraveyard(current => [...current, card])
@@ -1546,7 +1568,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       const targetIsPlayer = playerBackrow.some(item => item.boardId === target.boardId)
       const backrow = targetIsPlayer ? playerBackrow : enemyBackrow
       const selected = backrow.find(item => item.boardId === target.boardId)
-      if (!selected) return
+      if (!selected || !((!selected.faceDown && selected.cardType === 'spell') || selected.faceDown)) return
       if (selected.cardType === 'spell') {
         if (targetIsPlayer) {
           setPlayerBackrow(current => current.filter(item => item.boardId !== target.boardId))
@@ -1644,6 +1666,12 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       requestShuffleFromEffect(card, 'player')
       if (isRevealingSwords(card)) {
         activateSwords(card)
+      } else if (isDragonCaptureJar(card)) {
+        const lockDragons = (field: DuelCard[]) => field.map(monster => normalizeCardSearch(monster.race || '') === 'dragon' && !monster.faceDown ? { ...monster, position: 'defense' as const, faceDown: false, positionLocked: true } : monster)
+        setPlayerField(lockDragons)
+        setEnemyField(lockDragons)
+        setPlayerBackrow(current => current.map(item => item.boardId === card.boardId ? { ...item, faceDown: false } : item))
+        setLog('Jarra de Captura de Dragones permanece boca arriba: cambia los Dragones boca arriba a Defensa y bloquea sus cambios de posición.')
       } else {
         setPlayerBackrow(current => current.filter(item => item.boardId !== card.boardId))
         setPlayerGraveyard(current => [...current, card])
@@ -1763,6 +1791,12 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     if (expiredEnemy.length) setEnemyGraveyard(current => [...current, ...expiredEnemy])
     setPlayerField(current => current.map(card => card.temporaryAtkBonus ? { ...card, temporaryAtkBonus: 0 } : card))
     setEnemyField(current => current.map(card => card.temporaryAtkBonus ? { ...card, temporaryAtkBonus: 0 } : card))
+    const expiredSlifer = playerField.filter(card => card.specialSummoned && normalizeCardSearch(card.name).replace(/\s/g, '') === 'slifereldragondelcielo')
+    if (expiredSlifer.length) {
+      setPlayerField(current => current.filter(card => !expiredSlifer.some(expired => expired.boardId === card.boardId)))
+      setPlayerGraveyard(current => [...current, ...expiredSlifer])
+      setLog('Slifer, invocado especialmente, fue enviado al Cementerio durante la Fase Final.')
+    }
     setTurn('enemy')
     if (enemyDeck.length) {
       setDrawAnimation({ side: 'enemy' })
@@ -2896,7 +2930,9 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
                 {playerField.some(card => card.boardId === selectedFieldCard.boardId)
                   && turn === 'player' && phase === 'Preparación'
                   && (selectedFieldCard.positionTurn ?? 0) < playerTurnNumber
+                  && !selectedFieldCard.positionLocked
                   && <button className="primary-button field-card-attack" type="button" onClick={() => {
+                    if (selectedFieldCard.positionLocked) { setLog('Jarra de Captura de Dragones impide cambiar la posición de este monstruo.'); return }
                     const nextPosition = selectedFieldCard.position === 'defense' ? 'attack' : 'defense'
                     setPlayerField(current => current.map(card => card.boardId === selectedFieldCard.boardId
                       ? { ...card, position: nextPosition, faceDown: false, positionTurn: playerTurnNumber } : card))
@@ -2921,7 +2957,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
               <section className="deck-card-dialog fusion-dialog" role="dialog" aria-modal="true" aria-label="Seleccionar objetivo del efecto">
                 <h2>{effectTargetMode.effect === 'exorcism' ? 'ELIGE UNA MÁGICA O TRAMPA' : effectTargetMode.effect === 'rush' ? 'ELIGE UN MONSTRUO BOCA ARRIBA' : 'ELIGE UN MONSTRUO GUERRERO'}</h2>
                 <p>{effectTargetMode.effect === 'exorcism' ? 'Si seleccionas una Mágica, será destruida. Si seleccionas una carta colocada, primero se revelará.' : effectTargetMode.effect === 'rush' ? 'Ganará 700 ATQ hasta el final de este turno.' : effectTargetMode.effect === 'legendary' ? 'Ganará 300 ATQ y 300 DEF mientras esté equipado.' : 'Ganará 800 ATQ y todos los monstruos de AGUA perderán 500 ATQ mientras esté equipada.'}</p>
-                <div className="deck-card-grid">{(effectTargetMode.effect === 'exorcism' ? [...playerBackrow, ...enemyBackrow] : [...playerField, ...enemyField].filter(monster => !monster.faceDown && (effectTargetMode.effect === 'rush' || normalizeCardSearch(monster.race || '') === 'guerrero'))).map(monster => <article className="deck-card-item" key={monster.boardId}>
+                <div className="deck-card-grid">{(effectTargetMode.effect === 'exorcism' ? [...playerBackrow, ...enemyBackrow].filter(item => (!item.faceDown && item.cardType === 'spell') || item.faceDown) : [...playerField, ...enemyField].filter(monster => !monster.faceDown && (effectTargetMode.effect === 'rush' || normalizeCardSearch(monster.race || '') === 'guerrero'))).map(monster => <article className="deck-card-item" key={monster.boardId}>
                   <CardView card={monster} compact disabled />
                   <p>{playerField.some(item => item.boardId === monster.boardId) || playerBackrow.some(item => item.boardId === monster.boardId) ? 'Tu campo' : 'Campo rival'}</p>
                   <button type="button" onClick={() => chooseEffectTarget(monster)}>SELECCIONAR</button>
