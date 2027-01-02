@@ -2845,3 +2845,7 @@ button.card.original-card { position: relative; }
 @keyframes timeCoinReveal { from {transform:scale(.5);opacity:0} to {transform:scale(1);opacity:1} }
 @keyframes timeShatter { 0%,35% {transform:scale(1);filter:brightness(1);opacity:1} 55% {transform:scale(1.1);filter:brightness(3);opacity:1} 100% {transform:scale(.7) rotate(12deg);filter:brightness(2) blur(3px);opacity:0} }
 @media (prefers-reduced-motion:reduce) { .time-cinema-clock,.time-coin.spinning,.time-destruction > div { animation:none; } }
+
+.time-choice-emblem { margin:12px auto; width:90px; height:90px; display:grid; place-items:center; border:4px double #f6d77b; border-radius:50%; color:#ffe9a2; font-size:56px; background:radial-gradient(circle,#694c91,#17172e); box-shadow:0 0 28px #c697ff; animation:timeCoinReveal .6s ease-out; }
+.time-choice-options { display:flex; gap:16px; justify-content:center; }
+.time-choice-options button { min-width:105px; border:1px solid #e3ba6c; box-shadow:0 0 12px #a8793d; }
