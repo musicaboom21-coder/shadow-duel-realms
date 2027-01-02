@@ -1724,15 +1724,24 @@ button.card.original-card { position: relative; }
   box-shadow:0 3px 9px rgba(0,0,0,.2);
 }
 .admin-subscreen .admin-deck-row .admin-card-preview {
+  display:block;
+  width:100px;
+  max-width:100px;
   min-width:0;
-  min-height:42px;
-  padding:9px 12px;
+  min-height:0;
+  padding:0;
   border:0;
   background:transparent;
-  color:#eee4ce;
-  text-align:left;
-  line-height:1.45;
-  overflow-wrap:anywhere;
+  justify-self:start;
+  cursor:zoom-in;
+}
+.admin-subscreen .admin-deck-row .admin-card-preview > .card {
+  display:block;
+  width:100px;
+  max-width:100px;
+  height:auto;
+  aspect-ratio:1388 / 2026;
+  min-height:0;
 }
 .admin-subscreen .admin-deck-row > button:not(.admin-card-preview) {
   width:42px;
