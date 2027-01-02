@@ -773,6 +773,10 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   const [starterUseBase, setStarterUseBase] = useState(false)
   const [starterCardSearch, setStarterCardSearch] = useState('')
   const [starterCardSort, setStarterCardSort] = useState('name')
+  const [starterCardFilter, setStarterCardFilter] = useState<{ kind: 'type' | 'rarity'; value: string } | null>(null)
+  const [starterCardRace, setStarterCardRace] = useState('')
+  const [starterCardAttribute, setStarterCardAttribute] = useState('')
+  const [starterCardLevel, setStarterCardLevel] = useState('')
   const [editingStarter, setEditingStarter] = useState(false)
   const [starterNotice, setStarterNotice] = useState('')
   const [activeDeckKeys, setActiveDeckKeys] = useState(() => (playerTestMode ? [] : loadStoredList<string>(DECK_STORAGE_KEY, [], 'string')).filter(key => key !== 'base:10' && key !== 'base:1014' && key !== 'base:1022' && key !== 'base-created:71878cc9-d1f9-4a93-af69-277800dd03e2'))
@@ -857,6 +861,21 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   const isOwnedCard = (entry: { key: string; card: Card }) => ownedCardCount(entry.card, entry.key) > 0
   const availableCatalog = cardCatalog.filter(entry => !blockedCardKeys.includes(entry.key) && isOwnedCard(entry))
   const countOwnedCards = (predicate: (card: Card) => boolean) => availableCatalog.reduce((total, entry) => total + (predicate(entry.card) ? ownedCardCount(entry.card, entry.key) : 0), 0)
+  const starterCardCounts = {
+    normal: cardCatalog.filter(({card}) => card.cardType === 'normal').length,
+    effect: cardCatalog.filter(({card}) => card.cardType === 'effect').length,
+    fusion: cardCatalog.filter(({card}) => card.cardType === 'fusion').length,
+    ritual: cardCatalog.filter(({card}) => card.cardType === 'ritual').length,
+    synchro: cardCatalog.filter(({card}) => card.cardType === 'synchro').length,
+    xyz: cardCatalog.filter(({card}) => card.cardType === 'xyz').length,
+    link: cardCatalog.filter(({card}) => card.cardType === 'link').length,
+    pendulum: cardCatalog.filter(({card}) => card.cardType === 'pendulum').length,
+    spell: cardCatalog.filter(({card}) => card.cardType === 'spell').length,
+    trap: cardCatalog.filter(({card}) => card.cardType === 'trap').length,
+    common: cardCatalog.filter(({card}) => !card.cardRarity || card.cardRarity === 'common').length,
+    silver: cardCatalog.filter(({card}) => card.cardRarity === 'silver').length,
+    gold: cardCatalog.filter(({card}) => card.cardRarity === 'gold').length,
+  }
   const libraryCardCounts = {
     normal: countOwnedCards(card => card.cardType === 'normal'),
     effect: countOwnedCards(card => card.cardType === 'effect'),
@@ -2433,11 +2452,51 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
                     <option value="trap">Cartas de trampa primero</option>
                   </select>
                 </label>
+                <div className="base-card-type-counts library-card-type-counts" aria-label="Filtrar cartas del deck de inicio por categoría o rareza">
+                  {([
+                    ['normal', 'Normal'], ['effect', 'Efecto'], ['fusion', 'Fusión'], ['ritual', 'Ritual'],
+                    ['synchro', 'Sincronía'], ['xyz', 'Xyz'], ['link', 'Enlace'], ['pendulum', 'Péndulo'],
+                    ['spell', 'Mágicas'], ['trap', 'Trampas'],
+                  ] as const).map(([value, label]) => <button type="button" key={value} className={`base-card-filter ${starterCardFilter?.kind === 'type' && starterCardFilter.value === value ? 'active' : ''}`} aria-pressed={starterCardFilter?.kind === 'type' && starterCardFilter.value === value} onClick={() => setStarterCardFilter(current => current?.kind === 'type' && current.value === value ? null : { kind: 'type', value })}>{label} <b>{starterCardCounts[value]}</b></button>)}
+                  <span className="base-card-rarity-label">Rareza:</span>
+                  {([
+                    ['common', 'Común'], ['silver', 'Plata'], ['gold', 'Oro'],
+                  ] as const).map(([value, label]) => <button type="button" key={value} className={`base-card-filter rarity-filter rarity-${value} ${starterCardFilter?.kind === 'rarity' && starterCardFilter.value === value ? 'active' : ''}`} aria-pressed={starterCardFilter?.kind === 'rarity' && starterCardFilter.value === value} onClick={() => setStarterCardFilter(current => current?.kind === 'rarity' && current.value === value ? null : { kind: 'rarity', value })}>{label} <b>{starterCardCounts[value]}</b></button>)}
+                </div>
+                <div className="card-search-filters library-collection-filters">
+                  <label>Tipo De Criatura
+                    <select value={starterCardRace} onChange={e => setStarterCardRace(e.target.value)}>
+                      <option value="">Todos</option>
+                      {creatureTypeOptions.map(option => <option key={option} value={option}>{option}</option>)}
+                    </select>
+                  </label>
+                  <label>Atributo
+                    <select value={starterCardAttribute} onChange={e => setStarterCardAttribute(e.target.value)}>
+                      <option value="">Todos</option>
+                      {searchAttributeOptions.map(option => <option key={option} value={option}>{normalizeCardSearch(option) === 'divinidad' ? 'DIVINIDAD' : option.toLocaleUpperCase('es')}</option>)}
+                    </select>
+                  </label>
+                  <label>Nivel
+                    <select value={starterCardLevel} onChange={e => setStarterCardLevel(e.target.value)}>
+                      <option value="">Todos</option>
+                      {searchLevelOptions.map(option => <option key={option} value={String(option)}>{option}</option>)}
+                    </select>
+                  </label>
+                  {(starterCardFilter || starterCardRace || starterCardAttribute || starterCardLevel || starterCardSearch) && <button type="button" className="secondary-button" onClick={() => { setStarterCardSearch(''); setStarterCardFilter(null); setStarterCardRace(''); setStarterCardAttribute(''); setStarterCardLevel('') }}>LIMPIAR FILTROS</button>}
+                </div>
                 <div className="starter-deck-card-grid">
                   {cardCatalog.filter(({ key, card }) => {
-                    const normalize = (v: string) => normalizeCardSearch(v).replace(/\s/g, '')
+                    const normalize = (v: string) => normalizeCardSearch(v).replace(/\\s/g, '')
                     const query = normalize(starterCardSearch)
-                    return !query || [card.name, card.cardCode || '', key].some(v => normalize(v).includes(query))
+                    const textMatches = !query || [card.name, card.cardCode || '', key].some(v => normalize(v).includes(query))
+                    const typeMatches = !starterCardFilter || (starterCardFilter.kind === 'type'
+                      ? card.cardType === starterCardFilter.value
+                      : (card.cardRarity ?? 'common') === starterCardFilter.value)
+                    const raceMatches = !starterCardRace || normalizeCardSearch(card.race || '') === normalizeCardSearch(starterCardRace)
+                    const attributeMatches = !starterCardAttribute || normalizeCardSearch(card.element) === normalizeCardSearch(starterCardAttribute)
+                    const level = card.level ?? Math.max(1, Math.ceil(card.atk / 700))
+                    const levelMatches = !starterCardLevel || String(level) === starterCardLevel
+                    return textMatches && typeMatches && raceMatches && attributeMatches && levelMatches
                   }).sort((a, b) => {
                     const byName = a.card.name.localeCompare(b.card.name, 'es', { sensitivity: 'base' })
                     if (starterCardSort === 'attack') return b.card.atk - a.card.atk || byName
