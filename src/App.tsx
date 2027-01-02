@@ -806,7 +806,6 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   const [shopOwnedKeys, setShopOwnedKeys] = useState(() => loadStoredList<number>('shadow-shop-owned', [], 'number'))
   const [attackTargeting, setAttackTargeting] = useState<DuelCard | null>(null)
   const [selectedFieldCard, setSelectedFieldCard] = useState<DuelCard | null>(null)
-  const [selectedHandCard, setSelectedHandCard] = useState<DuelCard | null>(null)
   const [faceDownPreview, setFaceDownPreview] = useState<DuelCard | null>(null)
   const [deckCardPrompt, setDeckCardPrompt] = useState<{ card: Card; key: string; add: boolean } | null>(null)
   const resultProcessed = useRef(false)
@@ -3356,34 +3355,13 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
             </div>
             <p>TURNO · {playerTurnNumber} <span>· {playerHand.length} CARTAS</span></p>
             <div className="hand">{playerHand.map(card => <CardView key={card.boardId} card={card}
-              onClick={() => setSelectedHandCard(card)} />)}</div>
+              onClick={() => setSelectedFieldCard(card)} />)}</div>
             <div className="battle-log"><span>REGISTRO</span><p>{log}</p></div>
           </section>
           {ascendedMagePicker && selectedFieldCard && isAscendedMage(selectedFieldCard) && !ascendedMageChoice && <div className="summon-overlay" onClick={event => { if (event.target === event.currentTarget) setAscendedMagePicker(false) }}><section className="deck-card-dialog fusion-dialog mage-effect-dialog" role="dialog" aria-modal="true" aria-label="Invocar monstruo con Maga Luminosa-Ascendida"><h2>ELIGE UN MONSTRUO PARA INVOCAR</h2><p>Desde tu Deck o Deck Extra. Solo Guerrero o Lanzador De Conjuros.</p><div className="deck-card-grid">{ascendedMageCandidates.map(card => <article className="deck-card-item" key={card.boardId}><CardView card={card} compact onClick={() => setFusionInspect(card)} /><p>{playerFusion.some(item => item.boardId === card.boardId) ? 'Deck Extra' : 'Deck'}</p><button type="button" onClick={() => summonByAscendedMage(card)}>INVOCAR</button></article>)}</div><button type="button" onClick={() => setAscendedMagePicker(false)}>ATRÁS</button></section></div>}
           {ascendedMageChoice && <div className="special-choice-overlay" role="dialog" aria-label="Posición de invocación especial"><div className="special-choice-panel"><strong>¡INVOCACIÓN ESPECIAL!</strong><div className="special-choice-card"><CardView card={ascendedMageChoice} fullSize disabled /></div><p>{ascendedMageChoice.name}</p><button onClick={() => confirmAscendedMageSummon('attack')}>ATAQUE</button><button onClick={() => confirmAscendedMageSummon('defense')}>DEFENSA</button><button onClick={() => setAscendedMageChoice(null)}>ATRÁS</button></div></div>}
           {selectedHandCard && screen === 'duel' && (
-            <div className="card-lightbox" onClick={event => {
-              if (event.target === event.currentTarget) setSelectedHandCard(null)
-            }}>
-              <section className="field-card-dialog" role="dialog" aria-modal="true" aria-labelledby="hand-card-title">
-                <div className="card-lightbox-heading">
-                  <div><p className="eyebrow">CARTA EN TU MANO</p><h2 id="hand-card-title">{selectedHandCard.name}</h2></div>
-                  <button type="button" className="card-lightbox-close" onClick={() => setSelectedHandCard(null)} aria-label="Cerrar carta ampliada">×</button>
-                </div>
-                <div className="inspect-layout">
-                  <CardView card={selectedHandCard} fullSize />
-                  {cardInspector(selectedHandCard)}
-                </div>
-                <button type="button" className="primary-button" disabled={turn !== 'player' || phase !== 'Preparación' || drawAnimation?.side === 'player'} onClick={() => {
-                  const card = selectedHandCard
-                  setSelectedHandCard(null)
-                  chooseHandCard(card)
-                }}>USAR CARTA</button>
-              </section>
-            </div>
-          )}
-          {selectedFieldCard && (
-            <div className="card-lightbox" onClick={event => {
+            <div className=ick={event => {
               if (event.target === event.currentTarget) setSelectedFieldCard(null)
             }}>
               <section className="field-card-dialog" role="dialog" aria-modal="true" aria-labelledby="field-card-title">
