@@ -375,8 +375,14 @@
 .saved-grid.base-cards-grid { grid-template-columns:repeat(7,minmax(0,1fr));justify-content:center;gap:18px; }
 .base-cards-heading { align-items:flex-start;gap:16px;flex-wrap:wrap; }
 .base-card-type-counts { display:flex;flex-wrap:wrap;align-items:center;gap:7px 12px;max-width:100%;padding-top:4px; }
-.base-card-type-counts span { display:inline-flex;align-items:center;gap:5px;color:#bdb5a4;font-size:10px;white-space:nowrap; }
-.base-card-type-counts b { color:#e2c58d;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums; }
+.base-card-type-counts .base-card-filter { display:inline-flex;align-items:center;gap:5px;padding:4px 7px;border:1px solid rgba(176,148,98,.28);border-radius:5px;background:rgba(15,17,23,.72);color:#bdb5a4;font:inherit;font-size:10px;white-space:nowrap;cursor:pointer;transition:border-color .16s,background .16s,color .16s; }
+.base-card-type-counts .base-card-filter:hover,.base-card-type-counts .base-card-filter.active { border-color:#d8b66e;background:rgba(125,96,42,.22);color:#f0d8a6; }
+.base-card-type-counts .base-card-filter b { color:#e2c58d;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums; }
+.base-card-type-counts .base-card-rarity-label { display:inline-flex;align-items:center;color:#d2c3a1;font-size:10px;font-weight:700;margin-left:5px; }
+.base-card-type-counts .rarity-silver b { color:#dce2ed; }
+.base-card-type-counts .rarity-gold b { color:#f2ce68; }
+.base-card-filter-status { display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;color:#d7c7a5;font-size:11px; }
+.base-card-filter-status button { padding:4px 8px;border:1px solid #8b754b;border-radius:4px;background:transparent;color:#f0d8a6;font-size:10px;cursor:pointer; }
 .saved-card { display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 8px;border:1px solid rgba(176,148,98,.17);background:rgba(15,17,23,.7); }
 .saved-card > .card { width:min(100%,160px);grid-template-rows:20px 11px minmax(0,1fr) 10px 75px;cursor:zoom-in; }
 .saved-card-actions { display:flex;gap:8px; }
