@@ -3355,7 +3355,9 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
             </div>
             <p>TURNO · {playerTurnNumber} <span>· {playerHand.length} CARTAS</span></p>
             <div className="hand">{playerHand.map(card => <CardView key={card.boardId} card={card}
-              onClick={() => setSelectedFieldCard(card)} />)}</div>
+              onClick={() => turn === 'player' && phase === 'Preparación'
+                ? chooseHandCard(card)
+                : setSelectedFieldCard(card)} />)}</div>
             <div className="battle-log"><span>REGISTRO</span><p>{log}</p></div>
           </section>
           {ascendedMagePicker && selectedFieldCard && isAscendedMage(selectedFieldCard) && !ascendedMageChoice && <div className="summon-overlay" onClick={event => { if (event.target === event.currentTarget) setAscendedMagePicker(false) }}><section className="deck-card-dialog fusion-dialog mage-effect-dialog" role="dialog" aria-modal="true" aria-label="Invocar monstruo con Maga Luminosa-Ascendida"><h2>ELIGE UN MONSTRUO PARA INVOCAR</h2><p>Desde tu Deck o Deck Extra. Solo Guerrero o Lanzador De Conjuros.</p><div className="deck-card-grid">{ascendedMageCandidates.map(card => <article className="deck-card-item" key={card.boardId}><CardView card={card} compact onClick={() => setFusionInspect(card)} /><p>{playerFusion.some(item => item.boardId === card.boardId) ? 'Deck Extra' : 'Deck'}</p><button type="button" onClick={() => summonByAscendedMage(card)}>INVOCAR</button></article>)}</div><button type="button" onClick={() => setAscendedMagePicker(false)}>ATRÁS</button></section></div>}
