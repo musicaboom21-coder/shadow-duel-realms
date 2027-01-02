@@ -2,7 +2,7 @@ import GaleriaPersonajes from './GaleriaPersonajes'
 import StoryEditor from './StoryEditor'
 import { loadStory } from './story'
 import { readHeroes, DEFAULT_HEROES, type Hero } from './Intro'
-import { CountingLp, DuelReactions, SlotFx } from './DuelFx'
+import { AttackIncreaseFx, CountingLp, DuelReactions, SlotFx } from './DuelFx'
 import cardCatalogData from '../public/card-catalog.json'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -3305,6 +3305,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
         <section className="duel-screen" style={overrides[missions[stage]?.id]?.duelFieldImage ? { backgroundImage: 'url(' + overrides[missions[stage].id].duelFieldImage + '), radial-gradient(circle at 50% 45%,#24273a 0,#10131c 48%,#080a10 100%)', backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}>
           <div className={'duel-field-atmosphere ' + (overrides[missions[stage]?.id]?.duelFieldSettings?.effects ?? []).map(effect => 'effect-' + effect).join(' ')} aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /><i /></div>
           <DuelReactions key={stage} playerLp={playerLp} enemyLp={enemyLp} winner={winner} />
+          <AttackIncreaseFx entries={[...playerField.map(card => ({ key: 'player-' + card.boardId, name: card.name, attack: effectiveAttack(card) })), ...enemyField.map(card => ({ key: 'enemy-' + card.boardId, name: card.name, attack: effectiveAttack(card) }))]} />
           <aside className="duel-sidebar">
             <div className="duel-sidebar-heading"><button onClick={goBack} type="button">← ATRÁS</button>
             <p>DESAFÍO</p><h3>{rivals[stage].name}</h3></div>
