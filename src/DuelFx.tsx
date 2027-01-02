@@ -47,6 +47,45 @@ export function CountingLp({ value }: { value: number }) {
   return <>{shown.toLocaleString()}</>
 }
 
+// Cinemática compartida para cualquier aumento real de ATQ en el campo.
+type AttackEntry = { key: string; name: string; attack: number }
+export function AttackIncreaseFx({ entries }: { entries: AttackEntry[] }) {
+  const previous = useRef<Map<string, number> | null>(null)
+  const [boosts, setBoosts] = useState<Array<{ key: string; name: string; amount: number }>>([])
+  useEffect(() => {
+    const current = new Map(entries.map(entry => [entry.key, entry.attack]))
+    if (previous.current) {
+      const increased = entries.flatMap(entry => {
+        const before = previous.current?.get(entry.key)
+        return before !== undefined && entry.attack > before
+          ? [{ key: entry.key, name: entry.name, amount: entry.attack - before }]
+          : []
+      })
+      if (increased.length) setBoosts(increased)
+    }
+    previous.current = current
+  }, [entries])
+  useEffect(() => {
+    if (!boosts.length) return
+    const timer = window.setTimeout(() => setBoosts([]), 2500)
+    return () => window.clearTimeout(timer)
+  }, [boosts])
+  if (!boosts.length) return null
+  return <div className="attack-increase-cinema" aria-live="polite" aria-atomic="true">
+    <div className="attack-increase-vortex" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /><i /></div>
+    <div className="attack-increase-runes" aria-hidden="true">{Array.from({ length: 16 }, (_, index) => <i key={index} style={{ '--rune-index': index } as CSSProperties} />)}</div>
+    <div className="attack-increase-content">
+      <span className="attack-increase-kicker">✦ PODER DESATADO ✦</span>
+      {boosts.map(boost => <div className="attack-increase-result" key={boost.key}>
+        <strong>{boost.name}</strong><b>+{boost.amount.toLocaleString()} ATQ</b>
+      </div>)}
+      <small>¡EL PODER DEL MONSTRUO AUMENTA!</small>
+    </div>
+    <div className="attack-increase-shockwave" aria-hidden="true" />
+    <div className="attack-increase-particles" aria-hidden="true">{Array.from({ length: 24 }, (_, index) => <i key={index} style={{ '--particle-index': index } as CSSProperties} />)}</div>
+  </div>
+}
+
 // Temblor al recibir daño y reacciones del compañero.
 export function DuelReactions({ playerLp, enemyLp, winner }: { playerLp: number; enemyLp: number; winner: string | null }) {
   const last = useRef({ playerLp, enemyLp })
