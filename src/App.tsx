@@ -74,6 +74,16 @@ type DuelCard = Card & { boardId: number; position?: 'attack' | 'defense'; faceD
 type SavedCard = Card & { savedKey: string }
 type CardAction = 'attack' | 'defense' | 'activate' | 'set' | 'special'
 
+function appendUniqueGraveyard(current: DuelCard[], incoming: DuelCard[]): DuelCard[] {
+  const known = new Set(current.map(card => card.boardId))
+  const additions = incoming.filter(card => {
+    if (known.has(card.boardId)) return false
+    known.add(card.boardId)
+    return true
+  })
+  return additions.length ? [...current, ...additions] : current
+}
+
 type CardLibrary = {
   cards: SavedCard[]
   error: string
@@ -1012,7 +1022,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   }
   function navigateTo(next: typeof screen) {
     if (playerTestMode && next === 'editor') return
-    if (screen !== next) setScreenHistory(current => [...current, screen])
+    if (screen !== next) setScreenHistory(current => appendUniqueGraveyard(current, [screen]))
     setScreen(next)
   }
 
@@ -1261,7 +1271,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     const playerResult = reduceNewCards(playerField, newPlayerCards, enemySliferActive)
     if (playerResult.changed) {
       setPlayerField(playerResult.field)
-      if (playerResult.destroyed.length) setPlayerGraveyard(current => [...current, ...playerResult.destroyed])
+      if (playerResult.destroyed.length) setPlayerGraveyard(current => appendUniqueGraveyard(current, playerResult.destroyed))
       setLog(playerResult.destroyed.length
         ? 'Slifer redujo 2000 ATQ y destruyó los monstruos cuya fuerza llegó a 0 o menos.'
         : 'Slifer redujo 2000 ATQ a los monstruos del adversario recién invocados en Ataque.')
@@ -1270,7 +1280,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     const enemyResult = reduceNewCards(enemyField, newEnemyCards, playerSliferActive)
     if (enemyResult.changed) {
       setEnemyField(enemyResult.field)
-      if (enemyResult.destroyed.length) setEnemyGraveyard(current => [...current, ...enemyResult.destroyed])
+      if (enemyResult.destroyed.length) setEnemyGraveyard(current => appendUniqueGraveyard(current, enemyResult.destroyed))
       setLog(enemyResult.destroyed.length
         ? 'Slifer redujo 2000 ATQ y destruyó los monstruos cuya fuerza llegó a 0 o menos.'
         : 'Slifer redujo 2000 ATQ a los monstruos del adversario recién invocados en Ataque.')
@@ -1306,7 +1316,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       } else {
         const selected = [...candidates].sort((a, b) => b.def - a.def || a.atk - b.atk)[0]
         setEnemyDeck(current => current.filter(card => card.boardId !== selected.boardId))
-        setEnemyHand(current => [...current, selected])
+        setEnemyHand(current => appendUniqueGraveyard(current, [selected]))
         witchNameLocks.current.enemy = { name: normalizeCardSearch(selected.name), turnId: totalTurnCount }
         setLog('Bruja del Bosque Negro del adversario activó su efecto y añadió ' + selected.name + ' a su mano.')
       }
@@ -1321,7 +1331,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     const available = playerDeck.find(item => item.boardId === card.boardId)
     if (!available || available.def > 1500 || !isMonsterType(available.cardType)) { setWitchSearchChoice(null); return }
     setPlayerDeck(current => current.filter(item => item.boardId !== available.boardId))
-    setPlayerHand(current => [...current, available])
+    setPlayerHand(current => appendUniqueGraveyard(current, [available]))
     witchNameLocks.current.player = { name: normalizeCardSearch(available.name), turnId: totalTurnCount }
     setWitchSearchChoice(null)
     setLog('Bruja del Bosque Negro añadió ' + available.name + ' a tu mano. No podrás activar cartas o efectos con ese nombre durante el resto de este turno.')
@@ -1337,8 +1347,8 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     if (!playerMalicious.length && !enemyMalicious.length) return
     setPlayerField(current => current.filter(card => !playerMalicious.some(target => target.boardId === card.boardId)))
     setEnemyField(current => current.filter(card => !enemyMalicious.some(target => target.boardId === card.boardId)))
-    if (playerMalicious.length) setPlayerGraveyard(current => [...current, ...playerMalicious])
-    if (enemyMalicious.length) setEnemyGraveyard(current => [...current, ...enemyMalicious])
+    if (playerMalicious.length) setPlayerGraveyard(current => appendUniqueGraveyard(current, playerMalicious))
+    if (enemyMalicious.length) setEnemyGraveyard(current => appendUniqueGraveyard(current, enemyMalicious))
     setLog('Malicioso Dragón Blanco fue destruido porque no hay una Mágica de Campo boca arriba.')
   }, [playerBackrow, enemyBackrow, playerField, enemyField])
 
@@ -1482,7 +1492,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     if (!raigekiStrike) return
     const timer = window.setTimeout(() => {
       const ids = raigekiTargets.current
-      setEnemyGraveyard(current => [...current, ...enemyField.filter(card => ids.includes(card.boardId))])
+      setEnemyGraveyard(current => appendUniqueGraveyard(current, enemyField.filter(card => ids.includes(card.boardId))))
       setEnemyField(current => current.filter(card => !ids.includes(card.boardId)))
       setLog(`Raigeki destruyó ${ids.length} monstruo(s) del adversario y fue al cementerio.`)
       setRaigekiStrike(false)
@@ -1535,7 +1545,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     const baseCard = { ...pending, position, faceDown: position === 'defense', positionTurn: playerTurnNumber, summonCannotBeNegated: isSlifer, fieldSlot: Array.from({ length: 5 }, (_, i) => i).find(i => !remainingField.some(c => c.fieldSlot === i)) ?? 0 }
     const card = baseCard
     setPlayerField(current => [...current.filter(monster => !tributes.some(tribute => tribute.boardId === monster.boardId)), card])
-    if (tributes.length) setPlayerGraveyard(current => [...current, ...tributes])
+    if (tributes.length) setPlayerGraveyard(current => appendUniqueGraveyard(current, tributes))
     setPlayerHand(current => current.filter(item => item.boardId !== card.boardId))
     setSummonedThisTurn(true)
     setPendingCardAction(null)
@@ -1654,6 +1664,16 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     }
     return matchNext(0, available)
   }
+
+  const playerMonsterEffectReady = (card: DuelCard) => {
+    if (card.faceDown || !playerField.some(item => item.boardId === card.boardId) || turn !== 'player' || phase !== 'Preparación' || winner) return false
+    const name = normalizeCardSearch(card.name).replace(/\s/g, '')
+    if (name === 'magodeltiempo') return timeWizardUsedTurn.current.player !== totalTurnCount
+    if (name === 'magaoscurasuperior') return playerDeck.some(item => item.cardType === 'spell') && superiorMageDrawUsedTurn.current !== playerTurnNumber
+    if (isAscendedMage(card)) return playerField.length < 5 && ascendedMageCandidates.length > 0
+    return false
+  }
+
   const availableFusionTargets = playerFusion.filter(card => hasCompleteFusionMaterials(card))
   function canActivatePolymerization(): boolean { return availableFusionTargets.length > 0 }
   function canActivateCardEffect(card: DuelCard): boolean {
@@ -1687,7 +1707,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     setPlayerHand(current => current.filter(c => !fusionMaterials.includes(c.boardId)))
     setPlayerBackrow(current => current.filter(c => !fusionMaterials.includes(c.boardId)))
     setPlayerField(current => { const remaining = current.filter(c => !fusionMaterials.includes(c.boardId)); return [...remaining, { ...fusionTarget, position, faceDown: position === 'defense', positionTurn: playerTurnNumber, fieldSlot: Array.from({ length: 5 }, (_, i) => i).find(i => !remaining.some(c => c.fieldSlot === i)) ?? 0 }] })
-    setPlayerGraveyard(current => [...current, ...materials])
+    setPlayerGraveyard(current => appendUniqueGraveyard(current, materials))
     setPlayerFusion(current => current.filter(c => c.boardId !== fusionTarget.boardId))
     setLog('Polimerización invocó por Fusión a ' + fusionTarget.name + '.')
     setFusionView(false); setFusionChoice(false); setFusionInspect(null); setFusionTarget(null); setFusionMaterials([])
@@ -1721,11 +1741,11 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     const expiredEnemy = enemyBackrow.filter(item => item.equippedTo !== undefined && !activeIds.has(item.equippedTo))
     if (expiredPlayer.length) {
       setPlayerBackrow(current => current.filter(item => !expiredPlayer.some(expired => expired.boardId === item.boardId)))
-      setPlayerGraveyard(current => [...current, ...expiredPlayer])
+      setPlayerGraveyard(current => appendUniqueGraveyard(current, expiredPlayer))
     }
     if (expiredEnemy.length) {
       setEnemyBackrow(current => current.filter(item => !expiredEnemy.some(expired => expired.boardId === item.boardId)))
-      setEnemyGraveyard(current => [...current, ...expiredEnemy])
+      setEnemyGraveyard(current => appendUniqueGraveyard(current, expiredEnemy))
     }
   }, [playerField, enemyField, playerBackrow, enemyBackrow])
 
@@ -1733,7 +1753,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     const drawn = playerDeck.slice(0, 2)
     if (drawn.length < 2) { setLog('Olla de la Codicia necesita al menos 2 cartas en tu Deck para activarse.'); return }
     setPlayerDeck(current => current.slice(2))
-    setPlayerHand(current => [...current, ...drawn])
+    setPlayerHand(current => appendUniqueGraveyard(current, drawn))
     setPotDrawAnimation({ side: 'player', cards: drawn })
     setLog('Olla de la Codicia: robaste 2 cartas.')
   }
@@ -1760,11 +1780,11 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       setTimeCinema(null)
       if (success) {
         setEnemyField(current => current.filter(c => !ids.has(c.boardId)))
-        setEnemyGraveyard(current => [...current, ...targets])
+        setEnemyGraveyard(current => appendUniqueGraveyard(current, targets))
       } else {
         const damage = Math.floor(targets.reduce((sum, c) => sum + (c.faceDown ? c.atk : ascendedMageAttack(c)), 0) / 2)
         setPlayerField(current => current.filter(c => !ids.has(c.boardId)))
-        setPlayerGraveyard(current => [...current, ...targets])
+        setPlayerGraveyard(current => appendUniqueGraveyard(current, targets))
         setPlayerLp(current => Math.max(0, current - damage))
         triggerSuperiorMage(targets)
         setLog('Mago del Tiempo: salió ' + result + '. Fallaste; destruiste tus monstruos y recibiste ' + damage + ' de daño.')
@@ -1788,11 +1808,11 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       const destroyedEnemy = enemyField.filter(monster => normalizeCardSearch(monster.race || '') === 'guerrero')
       setPlayerField(current => current.filter(monster => normalizeCardSearch(monster.race || '') !== 'guerrero'))
       setEnemyField(current => current.filter(monster => normalizeCardSearch(monster.race || '') !== 'guerrero'))
-      setPlayerGraveyard(current => [...current, ...destroyedPlayer])
-      setEnemyGraveyard(current => [...current, ...destroyedEnemy])
+      setPlayerGraveyard(current => appendUniqueGraveyard(current, destroyedPlayer))
+      setEnemyGraveyard(current => appendUniqueGraveyard(current, destroyedEnemy))
       triggerSuperiorMage(destroyedPlayer)
       setPlayerBackrow(current => current.filter(item => item.boardId !== card.boardId))
-      setPlayerGraveyard(current => [...current, card])
+      setPlayerGraveyard(current => appendUniqueGraveyard(current, [card]))
       setLog('Eliminación de Guerreros destruyó todos los monstruos Guerrero en ambos campos.')
       return
     }
@@ -1800,12 +1820,12 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       const targets = enemyBackrow.filter(item => item.faceDown)
       if (!targets.length) {
         setPlayerBackrow(current => current.filter(item => item.boardId !== card.boardId))
-        setPlayerGraveyard(current => [...current, card])
+        setPlayerGraveyard(current => appendUniqueGraveyard(current, [card]))
         setLog('Exorcismo no encontró cartas boca abajo en la zona de Mágicas y Trampas del oponente.')
         return
       }
       setPlayerBackrow(current => current.filter(item => item.boardId !== card.boardId))
-      setPlayerGraveyard(current => [...current, card])
+      setPlayerGraveyard(current => appendUniqueGraveyard(current, [card]))
       setEffectTargetMode({ card, effect: 'exorcism' })
       setLog('Elige una carta boca abajo de la zona de Mágicas y Trampas del oponente. Si es Mágica, será destruida; si no, permanecerá.')
       return
@@ -1813,7 +1833,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     if (name === 'olladelacodicia') { resolvePotOfGreed(card); return }
     if (name === 'medicinaroja') {
       setPlayerBackrow(current => current.filter(item => item.boardId !== card.boardId))
-      setPlayerGraveyard(current => [...current, card])
+      setPlayerGraveyard(current => appendUniqueGraveyard(current, [card]))
       setPlayerLp(value => value + 500)
       setLog('Medicina Roja restauró 500 puntos de vida y fue al cementerio.')
       return
@@ -1823,20 +1843,20 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       const candidates = [...playerField, ...enemyField].filter(monster => !monster.faceDown && (kind === 'rush' || normalizeCardSearch(monster.race || '') === 'guerrero'))
       if (!candidates.length) {
         setPlayerBackrow(current => current.filter(item => item.boardId !== card.boardId))
-        setPlayerGraveyard(current => [...current, card])
+        setPlayerGraveyard(current => appendUniqueGraveyard(current, [card]))
         setLog(card.name + ': no hay un monstruo válido para seleccionar.')
         return
       }
       if (kind === 'rush') {
         setPlayerBackrow(current => current.filter(item => item.boardId !== card.boardId))
-        setPlayerGraveyard(current => [...current, card])
+        setPlayerGraveyard(current => appendUniqueGraveyard(current, [card]))
       }
       setEffectTargetMode({ card, effect: kind })
       setLog(kind === 'rush' ? 'Selecciona 1 monstruo boca arriba para aumentar su ATQ en 700 hasta el final del turno.' : 'Selecciona 1 monstruo Guerrero boca arriba para equiparle esta carta.')
       return
     }
     setPlayerBackrow(current => current.filter(item => item.boardId !== card.boardId))
-    setPlayerGraveyard(current => [...current, card])
+    setPlayerGraveyard(current => appendUniqueGraveyard(current, [card]))
     setLog(card.name + ' se activó: ' + card.effect)
   }
 
@@ -1848,7 +1868,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       if (!selected) return
       if (selected.cardType === 'spell') {
         setEnemyBackrow(current => current.filter(item => item.boardId !== target.boardId))
-        setEnemyGraveyard(current => [...current, { ...selected, faceDown: false }])
+        setEnemyGraveyard(current => appendUniqueGraveyard(current, [{ ...selected, faceDown: false }]))
         setLog('¡Adivinaste! Exorcismo reveló y destruyó la carta Mágica del oponente.')
       } else {
         setEnemyBackrow(current => current.map(item => item.boardId === target.boardId ? { ...item, faceDown: false } : item))
@@ -1887,7 +1907,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
         setLog(`${card.name} permanece boca arriba como Mágica de Campo.`)
       } else {
         setPlayerBackrow(current => current.filter(item => item.boardId !== card.boardId))
-        setPlayerGraveyard(current => [...current, card])
+        setPlayerGraveyard(current => appendUniqueGraveyard(current, [card]))
         if (card.cardType === 'spell' && card.name.trim().toLowerCase() === 'raigeki') {
           const targets = [...enemyField]
           if (targets.length === 0) {
@@ -1926,9 +1946,9 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       }
       const summoned = { ...card, position: 'attack' as const, faceDown: false, specialSummoned: true, positionTurn: playerTurnNumber, fieldSlot: Array.from({ length: 5 }, (_, i) => i).find(i => !playerField.some(c => c.fieldSlot === i)) ?? 0 }
       setPlayerDeck(current => current.filter(item => item.boardId !== target.boardId))
-      setPlayerBanished(current => [...current, target])
+      setPlayerBanished(current => appendUniqueGraveyard(current, [target]))
       setPlayerHand(current => current.filter(item => item.boardId !== card.boardId))
-      setPlayerField(current => [...current, summoned])
+      setPlayerField(current => appendUniqueGraveyard(current, [summoned]))
       setSummonedThisTurn(true)
       setPendingCardAction(null)
       setSpecialSummon(summoned)
@@ -1977,7 +1997,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
         setLog('Jarra de Captura de Dragones permanece boca arriba: cambia los Dragones boca arriba a Defensa y bloquea sus cambios de posición.')
       } else {
         setPlayerBackrow(current => current.filter(item => item.boardId !== card.boardId))
-        setPlayerGraveyard(current => [...current, card])
+        setPlayerGraveyard(current => appendUniqueGraveyard(current, [card]))
         if (card.cardType === 'spell' && card.name.trim().toLowerCase() === 'raigeki') {
           const targets = [...enemyField]
           if (targets.length === 0) {
@@ -2047,7 +2067,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     if (attack > defense) {
       triggerSuperiorMage([defender])
       setEnemyField(current => current.filter(card => card.boardId !== defender.boardId))
-      setEnemyGraveyard(current => [...current, defender])
+      setEnemyGraveyard(current => appendUniqueGraveyard(current, [defender]))
       if (defenderPosition === 'attack') setEnemyLp(value => Math.max(0, value - (attack - defense)))
       else if (spiralPiercing) {
         const damage = attack - defense
@@ -2059,7 +2079,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     } else if (attack < defense && defenderPosition === 'attack') {
       triggerSuperiorMage([attacker])
       setPlayerField(current => current.filter(card => card.boardId !== attacker.boardId))
-      setPlayerGraveyard(current => [...current, attacker])
+      setPlayerGraveyard(current => appendUniqueGraveyard(current, [attacker]))
       setPlayerLp(value => Math.max(0, value - (defense - attack)))
       setLog(`${attacker.name} fue destruido por ${defender.name}.`)
     } else if (attack < defense && defenderPosition === 'defense') {
@@ -2070,8 +2090,8 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       triggerSuperiorMage([attacker, defender])
       setPlayerField(current => current.filter(card => card.boardId !== attacker.boardId))
       setEnemyField(current => current.filter(card => card.boardId !== defender.boardId))
-      setPlayerGraveyard(current => [...current, attacker])
-      setEnemyGraveyard(current => [...current, defender])
+      setPlayerGraveyard(current => appendUniqueGraveyard(current, [attacker]))
+      setEnemyGraveyard(current => appendUniqueGraveyard(current, [defender]))
       setLog(`Ambos monstruos fueron destruidos en el combate.`)
     } else {
       setLog(`${defender.name} resistió el ataque sin ser destruido.`)
@@ -2083,7 +2103,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       const drawn = playerDeck.slice(0, 2)
       if (!drawn.length) { setLog('Golpe de Lanza en Espiral no pudo robar: tu Deck está vacío.'); return }
       setPlayerDeck(current => current.slice(drawn.length))
-      setPlayerHand(current => [...current, ...drawn])
+      setPlayerHand(current => appendUniqueGraveyard(current, drawn))
       setPotDrawAnimation({ side: 'player', cards: drawn })
       setSpiralDiscardChoice({ side, drawn })
       setLog('Gaia el Campeón Dragón infligió daño de penetración. Roba ' + drawn.length + ' carta(s) y descarta 1 carta de tu mano.')
@@ -2094,7 +2114,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       const discard = [...resultingHand].sort((a, b) => a.atk - b.atk || a.def - b.def)[0]
       setEnemyDeck(current => current.slice(drawn.length))
       setEnemyHand(resultingHand.filter(card => card.boardId !== discard.boardId))
-      setEnemyGraveyard(current => [...current, discard])
+      setEnemyGraveyard(current => appendUniqueGraveyard(current, [discard]))
       setPotDrawAnimation({ side: 'enemy', cards: drawn })
       setLog('Gaia el Campeón Dragón del adversario infligió daño de penetración: robó ' + drawn.length + ' y descartó 1 carta.')
     }
@@ -2105,7 +2125,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     const selected = playerHand.find(item => item.boardId === card.boardId)
     if (!selected) return
     setPlayerHand(current => current.filter(item => item.boardId !== selected.boardId))
-    setPlayerGraveyard(current => [...current, selected])
+    setPlayerGraveyard(current => appendUniqueGraveyard(current, [selected]))
     setSpiralDiscardChoice(null)
     setLog('Descartaste ' + selected.name + ' por el efecto de Golpe de Lanza en Espiral.')
   }
@@ -2132,7 +2152,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     // End Phase: count only turns of the opponent of each active Swords.
     const expiredEnemy = enemyBackrow.filter(c => isRevealingSwords(c) && !c.faceDown && (c.turnsRemaining ?? 3) <= 1)
     setEnemyBackrow(current => current.filter(c => !expiredEnemy.some(e => e.boardId === c.boardId)).map(c => isRevealingSwords(c) && !c.faceDown ? { ...c, turnsRemaining: (c.turnsRemaining ?? 3) - 1 } : c))
-    if (expiredEnemy.length) setEnemyGraveyard(current => [...current, ...expiredEnemy])
+    if (expiredEnemy.length) setEnemyGraveyard(current => appendUniqueGraveyard(current, expiredEnemy))
     setPlayerField(current => current.map(card => card.temporaryAtkBonus ? { ...card, temporaryAtkBonus: 0 } : card))
     setEnemyField(current => current.map(card => card.temporaryAtkBonus ? { ...card, temporaryAtkBonus: 0 } : card))
     setTurn('enemy')
@@ -2190,7 +2210,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
         const enemySpecial = { ...enemyMaliciousInHand, position: 'attack' as const, faceDown: false, specialSummoned: true, fieldSlot: Array.from({ length: 5 }, (_, i) => i).find(i => !nextEnemyField.some(c => c.fieldSlot === i)) ?? 0 }
         nextEnemyField.push(enemySpecial)
         nextEnemyHand.splice(nextEnemyHand.findIndex(card => card.boardId === enemyMaliciousInHand.boardId), 1)
-        setEnemyBanished(current => [...current, banishedBlueEyes])
+        setEnemyBanished(current => appendUniqueGraveyard(current, [banishedBlueEyes]))
         setLog('El adversario Invocó especialmente a Malicioso Dragón Blanco y desterró Dragón Blanco de Ojos Azules de su Deck.')
       }
 
@@ -3085,7 +3105,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
                           <div className="library-quantity">
                             <button type="button" aria-label="Quitar del deck" disabled={!activeDeckKeys.includes(key)} onClick={() => setActiveDeckKeys(current => current.filter((k, i) => k !== key || i !== current.indexOf(key)))}>−</button>
                             <span>{activeDeckKeys.filter(k => k === key).length}</span>
-                            <button type="button" aria-label="Agregar al deck" disabled={activeDeckKeys.filter(k => k === key).length >= Math.min(3, ownedCardCount(card, key)) || activeDeckEntries.filter(e => (e.card.cardType === 'fusion') === (card.cardType === 'fusion')).length >= (card.cardType === 'fusion' ? 10 : 40)} onClick={() => setActiveDeckKeys(current => [...current, key])}>+</button>
+                            <button type="button" aria-label="Agregar al deck" disabled={activeDeckKeys.filter(k => k === key).length >= Math.min(3, ownedCardCount(card, key)) || activeDeckEntries.filter(e => (e.card.cardType === 'fusion') === (card.cardType === 'fusion')).length >= (card.cardType === 'fusion' ? 10 : 40)} onClick={() => setActiveDeckKeys(current => appendUniqueGraveyard(current, [key]))}>+</button>
                           </div>
                         </article>
                       ))}
@@ -3340,7 +3360,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
               {Array.from({ length: 5 }, (_, index) => {
                 const card = playerField.find(item => (item.fieldSlot ?? playerField.indexOf(item)) === index)
                 const hasAttacked = card ? attackedCardIds.includes(card.boardId) : false
-                return <div className={`board-slot ${card?.position === 'defense' ? 'defense-slot' : ''} ${card ? 'filled' : ''} ${hasAttacked ? 'has-attacked' : ''}`} key={index} onClick={() => {
+                return <div className={`board-slot ${card?.position === 'defense' ? 'defense-slot' : ''} ${card ? 'filled' : ''} ${hasAttacked ? 'has-attacked' : ''} ${card && playerMonsterEffectReady(card) ? 'effect-ready' : ''}`} key={index} onClick={() => {
                   if (card?.faceDown) setFaceDownPreview(card)
                 }}>
                   <SlotFx card={card} graveyard={playerGraveyard} />
@@ -3440,9 +3460,9 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
           {ascendedMageChoice && <div className="special-choice-overlay" role="dialog" aria-label="Posición de invocación especial"><div className="special-choice-panel"><strong>¡INVOCACIÓN ESPECIAL!</strong><div className="special-choice-card"><CardView card={ascendedMageChoice} fullSize disabled /></div><p>{ascendedMageChoice.name}</p><button onClick={() => confirmAscendedMageSummon('attack')}>ATAQUE</button><button onClick={() => confirmAscendedMageSummon('defense')}>DEFENSA</button><button onClick={() => setAscendedMageChoice(null)}>ATRÁS</button></div></div>}
           {graveView && <div className="summon-overlay" onClick={e => { if (e.target === e.currentTarget) { setGraveView(null); setGraveInspect(null) } }}><section className="deck-card-dialog" role="dialog" aria-modal="true" aria-label="Cementerio"><h2>CEMENTERIO · {graveView === 'player' ? 'TUYO' : 'OPONENTE'}</h2>
             {(graveView === 'player' ? playerGraveyard : enemyGraveyard).length === 0 && <p>Vacío</p>}
-            <div className="deck-card-grid">{(graveView === 'player' ? playerGraveyard : enemyGraveyard).map(card => <article className="deck-card-item" key={card.boardId}><CardView card={card} compact onClick={() => setGraveInspect(card)} /></article>)}</div>
+            <div className="deck-card-grid graveyard-card-grid">{(graveView === 'player' ? playerGraveyard : enemyGraveyard).map(card => <article className="deck-card-item" key={card.boardId}><CardView card={card} compact onClick={() => { setGraveView(null); setSelectedFieldCard(card) }} /></article>)}</div>
             <button type="button" onClick={() => { setGraveView(null); setGraveInspect(null) }}>CERRAR</button></section></div>}
-          {graveInspect && <div className="fusion-preview-overlay" onClick={() => setGraveInspect(null)} role="dialog" aria-modal="true" aria-label="Carta del cementerio"><div className="fusion-preview-card"><CardView card={graveInspect} fullSize onClick={() => setGraveInspect(null)} /></div></div>}
+          
           {timeWizardChoice && <div className="summon-overlay"><section className="deck-card-dialog" role="dialog" aria-modal="true" aria-label="Mago del Tiempo"><h2>MAGO DEL TIEMPO</h2><div className="time-choice-emblem" aria-hidden="true">◷</div><p>Elige el resultado de la moneda.</p><div className="time-choice-options"><button type="button" onClick={() => resolveTimeWizard(timeWizardChoice, 'cara')}>☀ CARA</button><button type="button" onClick={() => resolveTimeWizard(timeWizardChoice, 'cruz')}>☾ CRUZ</button></div><button type="button" onClick={() => setTimeWizardChoice(null)}>CANCELAR</button></section></div>}
           {selectedFieldCard && (
             <div className="card-lightbox" onClick={event => {
@@ -3453,7 +3473,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
             }}>
               <section className="field-card-dialog" role="dialog" aria-modal="true" aria-labelledby="field-card-title">
                 <div className="card-lightbox-heading">
-                  <div><p className="eyebrow">CARTA EN EL CAMPO</p><h2 id="field-card-title">{selectedFieldCard.name}</h2></div>
+                  <div><p className="eyebrow">{(playerGraveyard.some(card => card.boardId === selectedFieldCard.boardId) || enemyGraveyard.some(card => card.boardId === selectedFieldCard.boardId)) ? 'CARTA EN EL CEMENTERIO' : 'CARTA EN EL CAMPO'}</p><h2 id="field-card-title">{selectedFieldCard.name}</h2></div>
                   <button type="button" className="card-lightbox-close" onClick={() => {
                     setPendingCardAction(current => current?.source === 'hand' && current.card.boardId === selectedFieldCard.boardId ? null : current)
                     setSelectedFieldCard(null)
@@ -3483,7 +3503,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
                       setSelectedFieldCard(null)
                       revealEffect(source, () => {
                         setPlayerDeck(current => current.filter(c => c.boardId !== spell.boardId))
-                        setPlayerHand(current => [...current, spell])
+                        setPlayerHand(current => appendUniqueGraveyard(current, [spell]))
                         setDrawAnimation({ side: 'player', card: spell })
                         setLog(source.name + ' robó ' + spell.name + ' del Deck. No puede volver a activar este efecto hasta tu próximo turno.')
                       })
