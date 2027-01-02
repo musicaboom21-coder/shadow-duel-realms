@@ -59,6 +59,7 @@ type Card = {
   atkDisplay?: string
   defDisplay?: string
   rarity?: string
+  cardRarity?: 'common' | 'silver' | 'gold'
   artData?: string
   template?: TemplateKey
   fullCardImage?: string
@@ -354,7 +355,7 @@ function CardView({ card, onClick, compact = false, fullSize = false, faceDown =
     const shownAtk = liveAtk ?? card.atk
     const shownDef = liveDef ?? card.def
     const replacePrintedStats = liveStats && isMonsterType(card.cardType) && (shownAtk !== card.atk || shownDef !== card.def)
-    return <button className={`card original-card ${compact ? 'compact' : ''} ${fullSize ? 'full-size' : ''}`} style={{ padding: 0, overflow: 'hidden', background: 'transparent', border: 0 }} disabled={interactionDisabled} onClick={previewClick} type="button" aria-label={card.name}>
+    return <button className={`card original-card ${card.cardRarity ? `card-rarity-${card.cardRarity}` : ''} ${compact ? 'compact' : ''} ${fullSize ? 'full-size' : ''}`} style={{ padding: 0, overflow: 'hidden', background: 'transparent', border: 0 }} disabled={interactionDisabled} onClick={previewClick} type="button" aria-label={card.name}>
       <OriginalCardArtwork src={imageSrc} atk={shownAtk} def={shownDef} active={replacePrintedStats} />
     </button>
   }
@@ -373,7 +374,7 @@ function CardView({ card, onClick, compact = false, fullSize = false, faceDown =
       : CARD_TYPE_LABELS[card.cardType]
 
   return (
-    <button className={`card card-${card.cardType} ${card.name.toLocaleLowerCase().includes('obelisk') ? 'card-divine-god' : ''} ${card.cardType === 'spell' ? `spell-${spellSubtype}` : ''} ${card.cardType === 'trap' ? `trap-${trapSubtype}` : ''} ${compact ? 'compact' : ''} ${fullSize ? 'full-size' : ''} element-${card.element.toLowerCase()}`} disabled={interactionDisabled} onClick={previewClick} type="button">
+    <button className={`card card-${card.cardType} ${card.cardRarity ? `card-rarity-${card.cardRarity}` : ''} ${card.name.toLocaleLowerCase().includes('obelisk') ? 'card-divine-god' : ''} ${card.cardType === 'spell' ? `spell-${spellSubtype}` : ''} ${card.cardType === 'trap' ? `trap-${trapSubtype}` : ''} ${compact ? 'compact' : ''} ${fullSize ? 'full-size' : ''} element-${card.element.toLowerCase()}`} disabled={interactionDisabled} onClick={previewClick} type="button">
       <span className="card-heading">
         <span className="card-name">{card.name}</span>
         {isMonster && <span className="card-element" aria-label={card.element} title={card.element}>{elementSymbols[card.element]}</span>}
