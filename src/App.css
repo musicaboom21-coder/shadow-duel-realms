@@ -2849,14 +2849,3 @@ button.card.original-card { position: relative; }
 .time-choice-emblem { margin:12px auto; width:90px; height:90px; display:grid; place-items:center; border:4px double #f6d77b; border-radius:50%; color:#ffe9a2; font-size:56px; background:radial-gradient(circle,#694c91,#17172e); box-shadow:0 0 28px #c697ff; animation:timeCoinReveal .6s ease-out; }
 .time-choice-options { display:flex; gap:16px; justify-content:center; }
 .time-choice-options button { min-width:105px; border:1px solid #e3ba6c; box-shadow:0 0 12px #a8793d; }
-
-
-/* Cementerio: encabezado encima de las cartas y galería centrada de cinco columnas. */
-.duel-screen .graveyard-dialog > h2 { text-align:center; width:100%; margin:0 0 18px; }
-.duel-screen .graveyard-card-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); justify-items:center; align-items:start; gap:clamp(8px,1.4vw,18px); width:100%; }
-.duel-screen .graveyard-card-grid .deck-card-item { width:100%; min-width:0; display:flex; justify-content:center; }
-.duel-screen .graveyard-card-grid .deck-card-item > .card { width:100%; max-width:150px; }
-/* Señal tenue y exclusiva del propietario: borde pulsante mientras el efecto está disponible. */
-.duel-screen .player-field .board-slot.effect-ready > .card { animation:owner-effect-ready 1.9s ease-in-out infinite; }
-@keyframes owner-effect-ready { 0%,100% { filter:drop-shadow(0 0 1px currentColor); } 50% { filter:drop-shadow(0 0 4px currentColor) brightness(1.035); } }
-@media(prefers-reduced-motion:reduce) { .duel-screen .player-field .board-slot.effect-ready > .card { animation:none; outline:1px solid currentColor; outline-offset:1px; } }
