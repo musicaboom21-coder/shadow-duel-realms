@@ -2852,7 +2852,7 @@ button.card.original-card { position: relative; }
 
 
 /* Cementerio: encabezado encima de las cartas y galería centrada de cinco columnas. */
-.duel-screen .deck-card-dialog > h2 { text-align:center; width:100%; margin:0 0 18px; }
+.duel-screen .graveyard-dialog > h2 { text-align:center; width:100%; margin:0 0 18px; }
 .duel-screen .graveyard-card-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); justify-items:center; align-items:start; gap:clamp(8px,1.4vw,18px); width:100%; }
 .duel-screen .graveyard-card-grid .deck-card-item { width:100%; min-width:0; display:flex; justify-content:center; }
 .duel-screen .graveyard-card-grid .deck-card-item > .card { width:100%; max-width:150px; }
