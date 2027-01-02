@@ -778,6 +778,9 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   const [cardSearchOpen, setCardSearchOpen] = useState(false)
   const [cardSearchMode, setCardSearchMode] = useState<'name' | 'serial'>('name')
   const [cardSearchText, setCardSearchText] = useState('')
+  const [cardSearchRace, setCardSearchRace] = useState('')
+  const [cardSearchAttribute, setCardSearchAttribute] = useState('')
+  const [cardSearchLevel, setCardSearchLevel] = useState('')
   const [drawAnimation, setDrawAnimation] = useState<{ side: 'player' | 'enemy'; card?: DuelCard } | null>(null)
   const [deckNotice, setDeckNotice] = useState('')
   const [storeNotice, setStoreNotice] = useState('')
@@ -849,9 +852,28 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
   const availableCatalog = cardCatalog.filter(entry => !blockedCardKeys.includes(entry.key) && isOwnedCard(entry))
   const activeDeckEntries = activeDeckKeys.flatMap(key => { const entry = availableCatalog.find(item => item.key === key); return entry ? [entry] : [] })
   const activeDeckCards = activeDeckEntries.map(entry => entry.card)
-  const librarySearchResults = cardSearchText.trim() ? availableCatalog.filter(({card, key}) => cardSearchMode === 'name'
-    ? normalizeCardSearch(cardSearchText).split(' ').filter(Boolean).every(word => normalizeCardSearch(card.name).includes(word))
-    : normalizeCardSearch(card.cardCode || key).includes(normalizeCardSearch(cardSearchText))) : []
+  const creatureTypeOptions = [...new Set(availableCatalog.filter(({card}) => isMonsterType(card.cardType)).map(({card}) => card.race?.trim()).filter((value): value is string => !!value))].sort((a, b) => {
+    if (normalizeCardSearch(a) === 'bestia divina') return -1
+    if (normalizeCardSearch(b) === 'bestia divina') return 1
+    return a.localeCompare(b, 'es')
+  })
+  const searchAttributeOptions = [...new Set(availableCatalog.filter(({card}) => isMonsterType(card.cardType)).map(({card}) => card.element))].sort((a, b) => {
+    if (normalizeCardSearch(a) === 'divinidad') return -1
+    if (normalizeCardSearch(b) === 'divinidad') return 1
+    return a.localeCompare(b, 'es')
+  })
+  const searchLevelOptions = [...new Set(availableCatalog.filter(({card}) => isMonsterType(card.cardType)).map(({card}) => card.level ?? Math.max(1, Math.ceil(card.atk / 700))))].sort((a, b) => a - b)
+  const hasCardSearchFilters = !!cardSearchText.trim() || !!cardSearchRace || !!cardSearchAttribute || !!cardSearchLevel
+  const librarySearchResults = hasCardSearchFilters ? availableCatalog.filter(({card, key}) => {
+    const textMatches = !cardSearchText.trim() || (cardSearchMode === 'name'
+      ? normalizeCardSearch(cardSearchText).split(' ').filter(Boolean).every(word => normalizeCardSearch(card.name).includes(word))
+      : normalizeCardSearch(card.cardCode || key).includes(normalizeCardSearch(cardSearchText)))
+    const raceMatches = !cardSearchRace || normalizeCardSearch(card.race || '') === normalizeCardSearch(cardSearchRace)
+    const attributeMatches = !cardSearchAttribute || normalizeCardSearch(card.element) === normalizeCardSearch(cardSearchAttribute)
+    const level = card.level ?? Math.max(1, Math.ceil(card.atk / 700))
+    const levelMatches = !cardSearchLevel || String(level) === cardSearchLevel
+    return textMatches && raceMatches && attributeMatches && levelMatches
+  }) : []
   useEffect(() => {
     if (!cloudConfigured) return
     let active = true
@@ -2652,6 +2674,27 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
                 <button type="button" className="secondary-button" onClick={() => { setCardSearchMode('serial'); setCardSearchText('') }}>SERIAL</button>
               </div>
               <input aria-label="Buscar carta" placeholder={cardSearchMode === 'name' ? 'Buscar por nombre…' : 'Buscar por serial…'} value={cardSearchText} onChange={e => setCardSearchText(e.target.value)} />
+              <div className="card-search-filters">
+                <label>Tipo De Criatura
+                  <select value={cardSearchRace} onChange={e => setCardSearchRace(e.target.value)}>
+                    <option value="">Todos</option>
+                    {creatureTypeOptions.map(option => <option key={option} value={option}>{option}</option>)}
+                  </select>
+                </label>
+                <label>Atributo
+                  <select value={cardSearchAttribute} onChange={e => setCardSearchAttribute(e.target.value)}>
+                    <option value="">Todos</option>
+                    {searchAttributeOptions.map(option => <option key={option} value={option}>{normalizeCardSearch(option) === 'divinidad' ? 'DIVINIDAD' : option.toLocaleUpperCase('es')}</option>)}
+                  </select>
+                </label>
+                <label>Nivel
+                  <select value={cardSearchLevel} onChange={e => setCardSearchLevel(e.target.value)}>
+                    <option value="">Todos</option>
+                    {searchLevelOptions.map(option => <option key={option} value={String(option)}>{option}</option>)}
+                  </select>
+                </label>
+                {(cardSearchRace || cardSearchAttribute || cardSearchLevel || cardSearchText) && <button type="button" className="secondary-button" onClick={() => { setCardSearchText(''); setCardSearchRace(''); setCardSearchAttribute(''); setCardSearchLevel('') }}>LIMPIAR FILTROS</button>}
+              </div>
               <div className="card-search-results">
                 {librarySearchResults.map(({ key, card }) => (
                   <article key={key} className="card-search-result">
