@@ -615,8 +615,8 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
     const [opponentCardSearch, setOpponentCardSearch] = useState('')
   const [opponentCardSort, setOpponentCardSort] = useState('name')
   const [enemyDeck, setEnemyDeck] = useState<DuelCard[]>([])
-  const [playerBanished, setPlayerBanished] = useState<DuelCard[]>([])
-  const [enemyBanished, setEnemyBanished] = useState<DuelCard[]>([])
+  const [, setPlayerBanished] = useState<DuelCard[]>([])
+  const [, setEnemyBanished] = useState<DuelCard[]>([])
   const [missions, setMissions] = useState(loadCampaign)
   const [campaignAdmin, setCampaignAdmin] = useState(false)
   const [missionDraft, setMissionDraft] = useState<Mission[]>([])
@@ -1884,7 +1884,7 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       const power = (card: DuelCard) => Math.max(card.atk, card.def)
       const threat = (card: DuelCard) => card.faceDown ? 1500 : card.position === 'defense' ? effectiveDefense(card) : ascendedMageAttack(card)
       const strongest = Math.max(0, ...nextPlayerField.map(threat))
-      const candidates = nextEnemyHand.filter(card => isMonsterType(card.cardType) && card.cardType !== 'fusion' && (normalizeCardSearch(card.name).replace(/\s/g, '') !== 'slifereldragondelcielo' || nextEnemyField.length >= 3))
+      const candidates = nextEnemyHand.filter(card => isMonsterType(card.cardType) && card.cardType !== 'fusion' && normalizeCardSearch(card.name).replace(/\s/g, '') !== 'maliciosodragonblancodeojosazules' && (normalizeCardSearch(card.name).replace(/\s/g, '') !== 'slifereldragondelcielo' || nextEnemyField.length >= 3))
       const summonScore = (card: DuelCard) => {
         const attack = card.atk > strongest ? card.atk + 1000 : card.atk
         const defense = card.def >= strongest ? card.def + 250 : card.def
