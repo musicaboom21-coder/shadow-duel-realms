@@ -1892,6 +1892,9 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       requestShuffleFromEffect(card, 'player')
       if (isRevealingSwords(card)) {
         activateSwords(card)
+      } else if (normalizeCardSearch(card.name) === 'golpe de lanza en espiral') {
+        setPlayerBackrow(current => current.map(item => item.boardId === card.boardId ? { ...item, faceDown: false } : item))
+        setLog('Golpe de Lanza en Espiral permanece boca arriba y habilita el daño de penetración de tus monstruos Gaia.')
       } else if (card.cardType === 'spell' && card.spellSubtype === 'field') {
         setPlayerBackrow(current => current.map(item => item.boardId === card.boardId ? { ...item, faceDown: false } : item))
         setLog(`${card.name} permanece boca arriba como Mágica de Campo.`)
@@ -1989,17 +1992,9 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       setPlayerLp(value => Math.max(0, value - (defense - attack)))
       setLog(`${attacker.name} fue destruido por ${defender.name}.`)
     } else if (attack < defense && defenderPosition === 'defense') {
-      if (spiralPiercing) {
-        const damage = attack
-        setEnemyLp(value => Math.max(0, value - damage))
-        setDirectAttack({ card: attacker, damage, id: Date.now(), direct: false })
-        if (isDragonChampion(attacker)) drawSpiralSpearCards('player')
-        setLog(`${attacker.name} infligió ${damage} puntos de daño de penetración gracias a Golpe de Lanza en Espiral.`)
-      } else {
-        const damage = defense - attack
-        setPlayerLp(value => Math.max(0, value - damage))
-        setLog(`${attacker.name} no pudo superar la defensa de ${defender.name}. Pierdes ${damage} puntos de vida.`)
-      }
+      const damage = defense - attack
+      setPlayerLp(value => Math.max(0, value - damage))
+      setLog(`${attacker.name} no pudo superar la defensa de ${defender.name}. Pierdes ${damage} puntos de vida.`)
     } else if (attack === defense && defenderPosition === 'attack') {
       triggerSuperiorMage([attacker, defender])
       setPlayerField(current => current.filter(card => card.boardId !== attacker.boardId))
@@ -2154,9 +2149,10 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
         }
         setLog('El adversario activó Espadas de la Luz Reveladora.')
       }
-      const enemySpiral = nextEnemyHand.find(card => normalizeCardSearch(card.name) === 'golpe de lanza en espiral')
+      const enemySpiral = [...nextEnemyHand, ...nextEnemyBackrow].find(card => normalizeCardSearch(card.name) === 'golpe de lanza en espiral' && card.faceDown)
       if (enemySpiral && !nextEnemyBackrow.some(card => normalizeCardSearch(card.name) === 'golpe de lanza en espiral' && !card.faceDown)) {
         nextEnemyHand.splice(nextEnemyHand.findIndex(card => card.boardId === enemySpiral.boardId), 1)
+        nextEnemyBackrow.splice(nextEnemyBackrow.findIndex(card => card.boardId === enemySpiral.boardId), 1)
         nextEnemyBackrow.push({ ...enemySpiral, faceDown: false })
         setLog('El adversario activó Golpe de Lanza en Espiral.')
       }
@@ -2232,27 +2228,10 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
             setDirectAttack({ card: attacker, damage: defense - attacker.atk, id: Date.now(), direct: false })
           }
         } else if (effectiveDefense(defender) > ascendedMageAttack(attacker)) {
-          if (enemySpiralPiercing) {
-            const damage = ascendedMageAttack(attacker)
-            remainingPlayerLp = Math.max(0, remainingPlayerLp - damage)
-            setDirectAttack({ card: attacker, damage, id: Date.now(), direct: false })
-            if (isDragonChampion(attacker)) {
-              const drawn = nextEnemyDeck.splice(0, 2)
-              if (drawn.length) {
-                const resultingHand = [...nextEnemyHand, ...drawn]
-                const discard = [...resultingHand].sort((a, b) => a.atk - b.atk || a.def - b.def)[0]
-                nextEnemyHand.splice(0, nextEnemyHand.length, ...resultingHand.filter(card => card.boardId !== discard.boardId))
-                nextEnemyGraveyard.push(discard)
-                setPotDrawAnimation({ side: 'enemy', cards: drawn })
-              }
-            }
-            setLog(`${attacker.name} infligió ${damage} puntos de daño de penetración gracias a Golpe de Lanza en Espiral.`)
-          } else {
-            const damage = effectiveDefense(defender) - ascendedMageAttack(attacker)
-            remainingPlayerLp = Math.max(0, remainingPlayerLp - damage)
-            setDirectAttack({ card: attacker, damage, id: Date.now(), direct: false })
-            setLog(`${attacker.name} chocó contra la defensa de ${defender.name}. ${rivals[stage].enemy} pierde ${damage} puntos de vida.`)
-          }
+          const damage = effectiveDefense(defender) - ascendedMageAttack(attacker)
+          remainingPlayerLp = Math.max(0, remainingPlayerLp - damage)
+          setDirectAttack({ card: attacker, damage, id: Date.now(), direct: false })
+          setLog(`${attacker.name} chocó contra la defensa de ${defender.name}. ${rivals[stage].enemy} pierde ${damage} puntos de vida.`)
         }
       }
       const expiredSwords = playerBackrow.filter(c => isRevealingSwords(c) && !c.faceDown && (c.turnsRemaining ?? 3) <= 1)
