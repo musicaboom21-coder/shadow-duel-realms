@@ -903,5 +903,43 @@
     "glyph": "✦",
     "fullCardImage": "/cards/Malicioso%20Drag%C3%B3n%20Blanco%20de%20Ojos%20Azules%20%E2%80%94%20JHA1-01507.jpeg",
     "cardRarity": "common"
+  },
+  {
+    "id": 1055,
+    "name": "Gaia el Caballero Feroz",
+    "cardType": "normal",
+    "element": "Tierra",
+    "race": "Guerrero",
+    "level": 7,
+    "atk": 2300,
+    "def": 2100,
+    "effect": "Un caballero cuyo caballo galopa más rápido que el viento. Su carga en la batalla es una fuerza a considerar.",
+    "rarity": "",
+    "cardRarity": "common",
+    "cardCode": "JHA1-00201",
+    "codePrefix": "JHA1",
+    "serial": "06368038",
+    "edition": "1ª Edición",
+    "glyph": "✦",
+    "fullCardImage": "/cards/Gaia%20el%20Caballero%20Feroz%20%E2%80%94%20JHA1-00201.jpeg"
+  },
+  {
+    "id": 1056,
+    "name": "Gaia el Caballero Feroz Rápido",
+    "cardType": "effect",
+    "element": "Oscuridad",
+    "race": "Guerrero",
+    "level": 7,
+    "atk": 2300,
+    "def": 2100,
+    "effect": "Si esta es la única carta en tu mano, puedes Invocar esta carta de Modo Normal sin Sacrificar.",
+    "rarity": "",
+    "cardRarity": "common",
+    "cardCode": "JHA1-00210",
+    "codePrefix": "JHA1",
+    "serial": "16589042",
+    "edition": "1ª Edición",
+    "glyph": "✦",
+    "fullCardImage": "/cards/Gaia%20el%20Caballero%20Feroz%20R%C3%A1pido%20%E2%80%94%20JHA1-00210.jpeg"
   }
 ]
