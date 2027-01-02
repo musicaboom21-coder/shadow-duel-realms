@@ -1902,8 +1902,8 @@ function Game({ heroImage, heroLabel, heroTitle, heroEditing, handleHeroImage, s
       }
 
       // Malicioso's effect is a Special Summon, not the rival's Normal Summon.
-      const enemyMaliciousInHand = nextEnemyHand.find(card => normalizeCardSearch(card.name).replace(/\\s/g, '') === 'maliciosodragonblancodeojosazules')
-      const enemyBlueEyesIndex = nextEnemyDeck.findIndex(card => normalizeCardSearch(card.name).replace(/\\s/g, '') === 'dragonblancodeojosazules')
+      const enemyMaliciousInHand = nextEnemyHand.find(card => normalizeCardSearch(card.name).replace(/\s/g, '') === 'maliciosodragonblancodeojosazules')
+      const enemyBlueEyesIndex = nextEnemyDeck.findIndex(card => normalizeCardSearch(card.name).replace(/\s/g, '') === 'dragonblancodeojosazules')
       const anyMaliciousOnField = [...nextEnemyField, ...nextPlayerField].some(card => normalizeCardSearch(card.name).includes('malicioso'))
       const enemyHasFieldSpell = nextEnemyBackrow.some(card => card.cardType === 'spell' && card.spellSubtype === 'field' && !card.faceDown)
         || playerBackrow.some(card => card.cardType === 'spell' && card.spellSubtype === 'field' && !card.faceDown)
